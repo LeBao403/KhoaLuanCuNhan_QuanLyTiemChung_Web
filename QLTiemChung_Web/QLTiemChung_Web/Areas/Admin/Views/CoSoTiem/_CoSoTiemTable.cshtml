@@ -1,0 +1,53 @@
+﻿@model IEnumerable<QLTiemChung_Web.Models.CoSoTiem>
+
+@if (Model == null || !Model.Any())
+{
+    <tr>
+        <td colspan="7" class="text-center">
+            Hiện chưa có cơ sở tiêm nào trong hệ thống.
+        </td>
+    </tr>
+}
+else
+{
+    foreach (var cs in Model)
+    {
+        <tr>
+            <td>@cs.MaCoSo</td>
+            <td>@cs.TenCoSo</td>
+            <td>@cs.DiaChi</td>
+            <td>@cs.SDT</td>
+            <td>@cs.Email</td>
+
+            <td>
+                @if (cs.TrangThai)
+                {
+                    <span class="badge rounded-pill bg-success-subtle text-success-emphasis">
+                        Hoạt động
+                    </span>
+                }
+                else
+                {
+                    <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis">
+                        Tạm ngưng
+                    </span>
+                }
+            </td>
+
+            <td class="text-center">
+                <div class="d-flex justify-content-center gap-2">
+
+                    <a href="@Url.Action("Details", "CoSoTiem", new { id = cs.MaCoSo })"
+                       class="btn btn-info btn-sm" title="Xem chi tiết">
+                        <i class="bi bi-eye"></i>
+                    </a>
+
+                    <a href="@Url.Action("Edit", "CoSoTiem", new { id = cs.MaCoSo })"
+                       class="btn btn-warning btn-sm" title="Sửa">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                </div>
+            </td>
+        </tr>
+    }
+}

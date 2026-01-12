@@ -1,0 +1,105 @@
+﻿@model QLTiemChung_Web.Models.Vaccine
+@{
+    ViewBag.Title = "Chi tiết Vaccine - " + Model.TenVacXin;
+    Layout = "~/Areas/Admin/Views/Shared/_Layout_Admin.cshtml";
+}
+
+<div class="container py-4">
+
+    @* --- NÚT QUAY LẠI ĐÃ BỊ XÓA KHỎI ĐÂY --- *@
+
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+        <div class="card-body p-4 p-md-5">
+
+            @* Phần Header *@
+            <div class="d-flex justify-content-between align-items-start mb-4 border-bottom pb-3 flex-wrap gap-2">
+                <div>
+                    <h2 class="mb-1 text-uppercase fw-bold text-primary"><i class="bi bi-shield-check me-2"></i>@Model.TenVacXin</h2>
+                    <p class="mb-0 text-muted fs-6">Mã Vaccine: @Model.MaVaccine</p>
+                </div>
+                <div class="flex-shrink-0">
+                    <a href="@Url.Action("EditVaccine", "Vaccine", new { id = Model.MaVaccine.Trim(), area = "Admin" })"
+                       class="btn btn-outline-secondary btn-sm me-1" title="Chỉnh sửa">
+                        <i class="bi bi-pencil-square"></i> Sửa
+                    </a>
+                    <a href="@Url.Action("DeleteVaccine", "Vaccine", new { id = Model.MaVaccine.Trim(), area = "Admin" })"
+                       class="btn btn-outline-danger btn-sm" title="Xóa"
+                       onclick="return confirm('Bạn có chắc chắn muốn xóa vaccine @Model.TenVacXin (@Model.MaVaccine) không?');">
+                        <i class="bi bi-trash"></i> Xóa
+                    </a>
+                </div>
+            </div>
+
+            <div class="row g-4 g-lg-5">
+                @* Cột thông tin cơ bản *@
+                <div class="col-lg-7">
+                    <h5 class="text-primary fw-semibold mb-3">Thông tin chi tiết</h5>
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4 text-muted fw-normal">Tên Vaccine:</dt>
+                        <dd class="col-sm-8 fw-semibold">@Model.TenVacXin</dd>
+
+                        <dt class="col-sm-4 text-muted fw-normal">Mã Vaccine:</dt>
+                        <dd class="col-sm-8">@Model.MaVaccine</dd>
+
+                        <dt class="col-sm-4 text-muted fw-normal">Loại Vaccine:</dt>
+                        <dd class="col-sm-8">@(Model.LoaiVaccine?.TenLoaiVaccine ?? "Chưa phân loại")</dd>
+
+                        <dt class="col-sm-4 text-muted fw-normal">Nhà sản xuất:</dt>
+                        <dd class="col-sm-8">
+                            @(Model.NhaSanXuat?.TenNSX ?? "Không rõ")
+                            @if (!string.IsNullOrEmpty(Model.NhaSanXuat?.QuocGia))
+                            {
+                                <span class="text-muted">(@Model.NhaSanXuat.QuocGia)</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4 text-muted fw-normal">Số mũi khuyến nghị:</dt>
+                        <dd class="col-sm-8">@(Model.SoMuiKhuyenNghi.HasValue ? Model.SoMuiKhuyenNghi.Value.ToString() : "Không có")</dd>
+                        <dt class="col-sm-4 text-muted fw-normal">Giá vaccine:</dt>
+                        <dd class="col-sm-8 fw-semibold text-danger">
+                            @String.Format("{0:N0} đ", Model.Gia)
+                        </dd>
+                        <dt class="col-sm-4 text-muted fw-normal">Mô tả:</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.MoTa) ? "Chưa có mô tả." : Model.MoTa)</dd>
+                    </dl>
+                </div>
+
+                @* Cột Phác đồ tiêm *@
+                <div class="col-lg-5 border-start ps-lg-4">
+                    <h5 class="text-primary fw-semibold mb-3">Phác đồ tiêm chủng</h5>
+                    @if (Model.PhacDo != null && Model.PhacDo.Any())
+                    {
+                        <ul class="list-group list-group-flush">
+                            @foreach (var pd in Model.PhacDo.OrderBy(p => p.MuiThu))
+                            {
+                                <li class="list-group-item px-0 py-2">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1 fw-bold">Mũi thứ @pd.MuiThu</h6>
+                                        <small class="text-muted">Cách mũi trước: @pd.KhoangCachNgay ngày</small>
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(pd.GhiChu))
+                                    {
+                                        <p class="mb-0 text-muted small fst-italic">@pd.GhiChu</p>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <div class="alert alert-light border-0" role="alert">
+                            <i class="bi bi-info-circle me-2"></i> Chưa có thông tin phác đồ tiêm.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-4">
+        <a href="@Url.Action("DanhSachVaccine", "Vaccine", new { area = "Admin" })"
+           class="btn btn-primary rounded-pill px-4 fw-semibold">
+            <i class="bi bi-arrow-left me-1"></i> Quay lại Danh sách
+        </a>
+    </div>
+</div>

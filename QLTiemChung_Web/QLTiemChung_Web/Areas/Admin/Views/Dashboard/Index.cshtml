@@ -1,0 +1,462 @@
+﻿@using Newtonsoft.Json
+@{
+    ViewBag.Title = "Dashboard Quản trị";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout_Admin.cshtml";
+    bool isAdmin = ViewBag.IsAdmin ?? false;
+    // Logo mới
+    string logoUrl = "https://img.gotit.vn/compress/brand/1684830079_YW3uy.png";
+}
+
+@section Styles {
+    <style>
+        :root {
+            --primary-color: #0056b3;
+            --secondary-bg: #f8f9fa;
+        }
+
+        /* 1. Header */
+        .page-header {
+            background-color: #fff;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            border: 1px solid #eee;
+        }
+
+        .page-header-logo {
+            height: 60px; /* Tăng kích thước logo */
+            width: auto;
+            object-fit: contain;
+        }
+
+        /* 2. Filter Card */
+        .filter-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+            margin-bottom: 2rem;
+        }
+
+        .filter-title {
+            font-size: 1rem;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 1rem;
+            border-bottom: 1px dashed #dee2e6;
+            padding-bottom: 0.5rem;
+        }
+
+        .filter-input {
+            border-radius: 6px !important;
+            border: 1px solid #ced4da;
+            padding: 0.6rem 1rem;
+        }
+
+            .filter-input:focus {
+                border-color: #80bdff;
+                box-shadow: 0 0 0 0.2rem rgba(0,123,255,.15);
+            }
+
+        /* 3. Summary Cards (KPI) */
+        .summary-card {
+            border: none;
+            border-radius: 12px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            background-color: #fff;
+            overflow: hidden; /* Để icon chìm không bị lòi ra */
+            height: 100%;
+        }
+
+            .summary-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            }
+
+        /* Màu nền nhẹ cho từng loại card */
+        .card-success-subtle {
+            background: linear-gradient(145deg, #fff, #f0fff4);
+            border-left: 5px solid #198754;
+        }
+
+        .card-warning-subtle {
+            background: linear-gradient(145deg, #fff, #fff8e1);
+            border-left: 5px solid #ffc107;
+        }
+
+        .card-info-subtle {
+            background: linear-gradient(145deg, #fff, #e0f7fa);
+            border-left: 5px solid #0dcaf0;
+        }
+
+        .card-primary-subtle {
+            background: linear-gradient(145deg, #fff, #e7f1ff);
+            border-left: 5px solid #0d6efd;
+        }
+
+        .card-danger-subtle {
+            background: linear-gradient(145deg, #fff, #ffebe9);
+            border-left: 5px solid #dc3545;
+        }
+
+        .card-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: #343a40;
+            margin-bottom: 0;
+        }
+
+        .icon-bg {
+            position: absolute;
+            bottom: -10px;
+            right: 10px;
+            font-size: 5rem;
+            opacity: 0.1;
+            transform: rotate(-15deg);
+        }
+
+        /* 4. Chart */
+        .chart-container {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        .chart-header {
+            background-color: #fff;
+            border-bottom: 1px solid #f0f0f0;
+            padding: 1.25rem;
+            border-radius: 12px 12px 0 0;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/material_blue.css">
+}
+
+<div class="container-fluid p-4" style="background-color: #f8f9fa; min-height: 100vh;">
+
+    <div class="page-header mb-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <div class="d-flex align-items-center">
+            <img src="@logoUrl" alt="VNVC Logo" class="page-header-logo me-3">
+            <div>
+                <h2 class="mb-0 fw-bold text-dark" style="font-size: 1.5rem;">Dashboard Tổng quan</h2>
+                <p class="text-muted small mb-0">Hệ thống quản trị tiêm chủng</p>
+            </div>
+        </div>
+
+        <div class="ms-auto">
+            @if (isAdmin)
+            {
+                <div class="input-group shadow-sm">
+                    <span class="input-group-text bg-white text-primary border-end-0"><i class="bi bi-buildings-fill"></i></span>
+                    <select id="ddlCoSo" class="form-select border-start-0 fw-bold text-primary" style="min-width: 200px; cursor: pointer;">
+                        @if (ViewBag.ListCoSo != null)
+                        {
+                            foreach (var item in ViewBag.ListCoSo as IEnumerable<SelectListItem>)
+                            {
+                                <option value="@item.Value" selected="@item.Selected">@item.Text</option>
+                            }
+                        }
+                    </select>
+                </div>
+            }
+            else
+            {
+                <button class="btn btn-white fw-bold text-primary border shadow-sm" disabled>
+                    <i class="bi bi-building-check me-2"></i>
+                    @(ViewBag.ListCoSo != null ? ((IEnumerable<SelectListItem>)ViewBag.ListCoSo).FirstOrDefault()?.Text : "Cơ sở của bạn")
+                </button>
+                <input type="hidden" id="ddlCoSo" value="@ViewBag.SelectedCoSo" />
+            }
+        </div>
+    </div>
+
+    <div class="card filter-card">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="filter-title mb-0"><i class="bi bi-funnel-fill me-2"></i>Bộ lọc dữ liệu</h6>
+                <button id="btnReset" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i> Đặt lại
+                </button>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-12 col-md-4">
+                    <label class="form-label small fw-bold text-muted">Từ ngày</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0"><i class="bi bi-calendar-event text-primary"></i></span>
+                        <input type="text" id="fromDate" class="form-control filter-input border-start-0" placeholder="Chọn ngày...">
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <label class="form-label small fw-bold text-muted">Đến ngày</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0"><i class="bi bi-calendar-check text-primary"></i></span>
+                        <input type="text" id="toDate" class="form-control filter-input border-start-0" placeholder="Chọn ngày...">
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <label class="form-label small fw-bold text-muted">Xem theo</label>
+                    <select id="type" class="form-select filter-input">
+                        <option value="day">Ngày</option>
+                        <option value="week">Tuần</option>
+                        <option value="month" selected>Tháng</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="loadingBar" class="progress mt-3" style="height: 3px; display: none;">
+                <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 100%"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-12 col-md-4">
+            <div class="summary-card card-success-subtle p-4">
+                <div class="d-flex justify-content-between align-items-start position-relative z-1">
+                    <div>
+                        <div class="card-label text-success">Tổng Doanh Thu</div>
+                        <div id="totalRevenue" class="card-value">...</div>
+                        <div class="small text-muted mt-1">Thực thu (Đã thanh toán)</div>
+                    </div>
+                    <div class="bg-white p-2 rounded-circle shadow-sm text-success">
+                        <i class="bi bi-cash-coin fs-3"></i>
+                    </div>
+                </div>
+                <i class="bi bi-graph-up-arrow icon-bg text-success"></i>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="summary-card card-warning-subtle p-4">
+                <div class="d-flex justify-content-between align-items-start position-relative z-1">
+                    <div>
+                        <div class="card-label text-warning">Gói Vắc Xin</div>
+                        <div id="revenueGoi" class="card-value">...</div>
+                        <span class="badge bg-warning text-dark mt-2 rounded-pill">
+                            <i class="bi bi-bag-check"></i> <span id="countGoi">0</span> gói
+                        </span>
+                    </div>
+                    <div class="bg-white p-2 rounded-circle shadow-sm text-warning">
+                        <i class="bi bi-box-seam fs-3"></i>
+                    </div>
+                </div>
+                <i class="bi bi-gift icon-bg text-warning"></i>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="summary-card card-info-subtle p-4">
+                <div class="d-flex justify-content-between align-items-start position-relative z-1">
+                    <div>
+                        <div class="card-label text-info">Vắc Xin Lẻ</div>
+                        <div id="revenueLe" class="card-value">...</div>
+                        <span class="badge bg-info text-white mt-2 rounded-pill">
+                            <i class="bi bi-eyedropper"></i> <span id="countLe">0</span> mũi
+                        </span>
+                    </div>
+                    <div class="bg-white p-2 rounded-circle shadow-sm text-info">
+                        <i class="bi bi-capsule fs-3"></i>
+                    </div>
+                </div>
+                <i class="bi bi-capsule icon-bg text-info"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-12 col-md-4">
+            <div class="summary-card card-primary-subtle p-3">
+                <div class="d-flex align-items-center">
+                    <div class="bg-white p-3 rounded me-3 shadow-sm text-primary">
+                        <i class="bi bi-heart-pulse-fill fs-4"></i>
+                    </div>
+                    <div>
+                        <div class="text-primary fw-bold text-uppercase small">Mũi Tiêm Hoàn Thành</div>
+                        <div id="totalInjections" class="fs-3 fw-bold text-dark">...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="summary-card card-secondary p-3 bg-white shadow-sm border-start border-4 border-secondary">
+                <div class="d-flex align-items-center">
+                    <div class="bg-light p-3 rounded me-3 text-secondary">
+                        <i class="bi bi-truck fs-4"></i>
+                    </div>
+                    <div>
+                        <div class="text-secondary fw-bold text-uppercase small">Phiếu Nhập Kho</div>
+                        <div id="totalImport" class="fs-3 fw-bold text-dark">...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="summary-card card-danger-subtle p-3">
+                <div class="d-flex align-items-center">
+                    <div class="bg-white p-3 rounded me-3 shadow-sm text-danger">
+                        <i class="bi bi-box-arrow-up fs-4"></i>
+                    </div>
+                    <div>
+                        <div class="text-danger fw-bold text-uppercase small">Phiếu Xuất Kho</div>
+                        <div id="totalExport" class="fs-3 fw-bold text-dark">...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card chart-container mb-5">
+        <div class="chart-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold text-dark"><i class="bi bi-graph-up-arrow text-primary me-2"></i>Biểu đồ Doanh thu</h5>
+            <span class="badge bg-light text-success border border-success px-3 py-2 rounded-pill">
+                <i class="bi bi-dot fs-5 align-middle"></i> Realtime Update
+            </span>
+        </div>
+        <div class="card-body p-4">
+            <div style="height: 400px;">
+                <canvas id="mixedChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/vn.js"></script>
+
+    <script>
+        // ... (Code JS cũ của bạn vẫn dùng tốt, không cần sửa logic) ...
+        // Chỉ cần copy lại đoạn script JS từ bài trước vào đây là được.
+        // Để đảm bảo, tôi paste lại JS ở dưới cho bạn copy 1 lần.
+        $(document).ready(function () {
+            let myChart = null;
+            let isLoading = false;
+
+            const fpConfig = {
+                dateFormat: "d/m/Y",
+                locale: "vn",
+                allowInput: true,
+                onChange: function(selectedDates) {
+                    if (selectedDates.length > 0) loadData();
+                }
+            };
+
+            const today = new Date();
+            const lastMonth = new Date(new Date().setDate(today.getDate() - 30));
+
+            const fpFrom = flatpickr("#fromDate", { ...fpConfig, defaultDate: lastMonth });
+            const fpTo = flatpickr("#toDate", { ...fpConfig, defaultDate: today });
+
+            function loadData() {
+                if (isLoading) return;
+                const d1 = fpFrom.selectedDates[0];
+                const d2 = fpTo.selectedDates[0];
+                if (!d1 || !d2) return;
+
+                const fromDate = new Date(d1.getTime() - (d1.getTimezoneOffset() * 60000)).toISOString();
+                const toDate = new Date(d2.getTime() - (d2.getTimezoneOffset() * 60000)).toISOString();
+                const maCoSo = $('#ddlCoSo').val();
+                const viewType = $('#type').val();
+
+                isLoading = true;
+                $('#loadingBar').show();
+                $('body').css('cursor', 'wait');
+
+                $.post('@Url.Action("GetDashboardData", "Dashboard")', { from: fromDate, to: toDate, maCoSo: maCoSo, viewType: viewType })
+                .done(function (res) {
+                    if (res.success) updateUI(res.data);
+                })
+                .always(function () {
+                    isLoading = false;
+                    $('#loadingBar').hide();
+                    $('body').css('cursor', 'default');
+                });
+            }
+
+            function updateUI(data) {
+                $('#totalRevenue').text(data.totalRevenue + ' ₫');
+                $('#revenueLe').text(data.revenueLe + ' ₫');
+                $('#countLe').text(data.countLe);
+                $('#revenueGoi').text(data.revenueGoi + ' ₫');
+                $('#countGoi').text(data.countGoi);
+                $('#totalInjections').text(data.totalInjections);
+                $('#totalImport').text(data.totalImport);
+                $('#totalExport').text(data.totalExport);
+                renderMixedChart(data.chartLabels, data.chartValues);
+            }
+
+            function renderMixedChart(labels, values) {
+                const ctx = document.getElementById('mixedChart').getContext('2d');
+                if (myChart) myChart.destroy();
+
+                myChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                type: 'line',
+                                label: 'Xu hướng',
+                                data: values,
+                                borderColor: '#ffc107',
+                                backgroundColor: 'rgba(255, 193, 7, 0.2)',
+                                borderWidth: 3,
+                                tension: 0.4,
+                                pointRadius: 4,
+                                fill: true,
+                                order: 1
+                            },
+                            {
+                                type: 'bar',
+                                label: 'Doanh thu',
+                                data: values,
+                                backgroundColor: 'rgba(13, 110, 253, 0.8)',
+                                borderRadius: 6, // Bo góc cột
+                                barPercentage: 0.6,
+                                order: 2
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'top', labels: { usePointStyle: true, padding: 20 } }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true, grid: { color: '#f0f0f0' },
+                                ticks: { callback: function(value) { return new Intl.NumberFormat('vi-VN', { notation: "compact" }).format(value) + '₫'; } }
+                            },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+
+            $('#ddlCoSo, #type').change(loadData);
+
+            $('#btnReset').click(function() {
+                fpFrom.setDate(lastMonth);
+                fpTo.setDate(today);
+                $('#type').val('month');
+                if ($('#ddlCoSo').is(':enabled')) $('#ddlCoSo').val('0');
+                loadData();
+            });
+
+            loadData();
+        });
+    </script>
+}

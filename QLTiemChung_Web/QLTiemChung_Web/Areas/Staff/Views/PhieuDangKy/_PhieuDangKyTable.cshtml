@@ -1,0 +1,58 @@
+﻿@model IEnumerable<QLTiemChung_Web.Models.PhieuDangKyViewModel>
+
+@if (Model != null && Model.Any())
+{
+    foreach (var item in Model)
+    {
+        <tr>
+            <td><strong>@item.MaPhieuDK</strong></td>
+            <td>
+                <div class="registrant-info">
+                    @item.TenNguoiDangKy
+                    <small class="d-block">@item.SDTNguoiDangKy</small>
+                </div>
+            </td>
+            <td>@item.NgayDangKy.ToString("dd/MM/yyyy")</td>
+            <td>
+                @if (item.HinhThucDangKy == "Online")
+                {
+                    <span class="badge bg-success">@item.HinhThucDangKy</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">@item.HinhThucDangKy</span>
+                }
+            </td>
+            <td class="text-center">@item.SoNguoiTiem</td>
+            <td>
+                @if (item.TrangThai == "Đã xác nhận")
+                {
+                    <span class="badge bg-primary">@item.TrangThai</span>
+                }
+                else if (item.TrangThai == "Chờ xử lý")
+                {
+                    <span class="badge bg-warning text-dark">@item.TrangThai</span>
+                }
+                else
+                {
+                    <span class="badge bg-danger">@item.TrangThai</span>
+                }
+            </td>
+            <td class="text-center">
+                @* Sửa Controller và Action cho phù hợp với trang Chi tiết của bạn *@
+                <a href="@Url.Action("ChiTietPhieu", "PhieuDangKy", new { id = item.MaPhieuDK })" class="btn btn-sm btn-info" title="Xem chi tiết">
+                    <i class="bi bi-eye"></i>
+                </a>
+            </td>
+        </tr>
+    }
+}
+else
+{
+    <tr>
+        <td colspan="7" class="text-center text-muted p-4">
+            <i class="bi bi-info-circle-fill fs-3 d-block mb-2"></i>
+            Không tìm thấy phiếu đăng ký nào phù hợp.
+        </td>
+    </tr>
+}

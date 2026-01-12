@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.9.34723.18
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QLTiemChung_Web", "QLTiemChung_Web\QLTiemChung_Web.csproj", "{6A8F5108-747A-48EF-ACAA-9A6AA405D6D2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QLTiemChung_Web.Tests", "QLTiemChung_Web.Tests\QLTiemChung_Web.Tests.csproj", "{6ADF93B3-84D0-411D-9FA0-D0DD29CA2D7D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6A8F5108-747A-48EF-ACAA-9A6AA405D6D2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6A8F5108-747A-48EF-ACAA-9A6AA405D6D2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6A8F5108-747A-48EF-ACAA-9A6AA405D6D2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6A8F5108-747A-48EF-ACAA-9A6AA405D6D2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6ADF93B3-84D0-411D-9FA0-D0DD29CA2D7D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6ADF93B3-84D0-411D-9FA0-D0DD29CA2D7D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6ADF93B3-84D0-411D-9FA0-D0DD29CA2D7D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6ADF93B3-84D0-411D-9FA0-D0DD29CA2D7D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {98BE354F-6173-434E-B1D6-88D14948967A}
+	EndGlobalSection
+EndGlobal

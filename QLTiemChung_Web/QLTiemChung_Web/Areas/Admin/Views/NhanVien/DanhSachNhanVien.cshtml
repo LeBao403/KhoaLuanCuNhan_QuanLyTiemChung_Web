@@ -1,0 +1,194 @@
+﻿@model IEnumerable<QLTiemChung_Web.Models.NhanVienManageViewModel>
+@using QLTiemChung_Web.Models
+
+@{
+    ViewBag.Title = "Quản lý Nhân viên";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout_Admin.cshtml";
+
+    var chucVuList = ViewBag.ChucVuList as List<ChucVu> ?? new List<ChucVu>();
+    var coSoTiemList = ViewBag.CoSoTiemList as List<CoSoTiem> ?? new List<CoSoTiem>();
+
+    int? currentMaChucVu = ViewBag.CurrentMaChucVu;
+    int? currentMaCoSo = ViewBag.CurrentMaCoSo;
+    string currentKeyword = ViewBag.CurrentKeyword ?? "";
+}
+
+<style>
+    .password-toggle-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+        max-width: 200px;
+    }
+
+    .password-field {
+        padding-right: 2.5rem !important;
+        background-color: transparent !important;
+        border: none !important;
+        cursor: default;
+        user-select: none;
+    }
+
+        .password-field:focus {
+            box-shadow: none !important;
+        }
+
+    .toggle-password-icon {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #6c757d;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h4 class="mb-0 text-primary fw-bold">
+                <i class="bi bi-person-workspace me-2"></i> Quản lý Nhân viên
+            </h4>
+            <a href="@Url.Action("Create","NhanVien", new {Area="Admin"})" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Thêm nhân viên
+            </a>
+        </div>
+
+        <div class="card-body">
+            @* HÀNG TÌM KIẾM + LỌC (LIVE SEARCH, KHÔNG SUBMIT FORM) *@
+            <div class="row g-2 mb-4">
+                <div class="col-md-4">
+                    <input id="txtNvKeyword"
+                           name="keyword"
+                           value="@currentKeyword"
+                           class="form-control"
+                           placeholder="Tìm theo Mã, Tên, SĐT..."
+                           data-url="@Url.Action("LiveSearch","NhanVien",new { area="Admin" })"
+                           data-target="#nvResult" />
+                </div>
+
+                <div class="col-md-4">
+                    <select id="ddlNvChucVu"
+                            name="maChucVu"
+                            class="form-select nv-filter"
+                            data-target="#nvResult">
+                        <option value="">-- Lọc theo Chức vụ --</option>
+                        @foreach (var cv in chucVuList)
+                        {
+                            <option value="@cv.MaChucVu" @(cv.MaChucVu == currentMaChucVu ? "selected" : "")>
+                                @cv.TenChucVu
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <select id="ddlNvCoSo"
+                            name="maCoSo"
+                            class="form-select nv-filter"
+                            data-target="#nvResult">
+                        <option value="">-- Lọc theo Cơ sở tiêm --</option>
+                        @foreach (var cs in coSoTiemList)
+                        {
+                            <option value="@cs.MaCoSo" @(cs.MaCoSo == currentMaCoSo ? "selected" : "")>
+                                @cs.TenCoSo
+                            </option>
+                        }
+                    </select>
+                </div>
+                @* Không còn nút Tìm kiếm *@
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover table-striped align-middle bg-white">
+                    <thead class="table-primary">
+                        <tr>
+                            <th style="width: 80px;">Mã NV</th>
+                            <th>Họ tên</th>
+                            <th>Chức vụ</th>
+                            <th>SĐT / Email</th>
+                            <th>Giới tính</th>
+                            <th>Username</th>
+                            <th>Mật khẩu</th>
+                            <th class="text-center" style="width: 150px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="nvResult">
+                        @Html.Partial("_NhanVienTable", Model)
+                    </tbody>
+                </table>
+            </div>
+
+            @* Phân trang cũ vẫn giữ – click trang sẽ load lại bằng query string *@
+            @Html.Partial("~/Views/Shared/_Layout_Pagination.cshtml", new PagerViewModel
+            {
+                Page = ViewBag.Page,
+                PageSize = ViewBag.PageSize,
+                TotalCount = ViewBag.TotalCount,
+                DisplayPages = 5,
+                ActionName = "DanhSachNhanVien",
+                RouteValues = new
+                {
+                    area = "Admin",
+                    keyword = ViewBag.CurrentKeyword,
+                    maChucVu = ViewBag.CurrentMaChucVu,
+                    maCoSo = ViewBag.CurrentMaCoSo
+                }
+            })
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            var timer;
+
+            function reloadNhanVien() {
+                var $kw = $("#txtNvKeyword");
+                var url = $kw.data("url");
+                var target = $kw.data("target");
+
+                var keyword = $kw.val();
+                var maChucVu = $("#ddlNvChucVu").val();
+                var maCoSo = $("#ddlNvCoSo").val();
+
+                $.get(url, {
+                    keyword: keyword,
+                    maChucVu: maChucVu,
+                    maCoSo: maCoSo
+                }, function (html) {
+                    $(target).html(html);
+                });
+            }
+
+            // Gõ từ khóa -> search sau 300ms
+            $("#txtNvKeyword").on("keyup", function () {
+                clearTimeout(timer);
+                timer = setTimeout(reloadNhanVien, 300);
+            });
+
+            // Đổi filter -> search ngay
+            $("#ddlNvChucVu, #ddlNvCoSo").on("change", function () {
+                reloadNhanVien();
+            });
+
+            // Toggle mật khẩu trong bảng
+            $('#nvResult').on('click', '.toggle-password-icon', function () {
+                var icon = $(this);
+                var input = icon.siblings('.password-field');
+                var type = input.attr('type');
+
+                if (type === 'password') {
+                    input.attr('type', 'text');
+                    input.css('user-select', 'auto');
+                    icon.removeClass('bi-eye-slash').addClass('bi-eye');
+                } else {
+                    input.attr('type', 'password');
+                    input.css('user-select', 'none');
+                    icon.removeClass('bi-eye').addClass('bi-eye-slash');
+                }
+            });
+        });
+    </script>
+}

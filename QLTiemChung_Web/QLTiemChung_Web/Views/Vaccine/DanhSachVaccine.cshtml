@@ -1,0 +1,333 @@
+﻿@model IEnumerable<QLTiemChung_Web.Models.Vaccine>
+@using QLTiemChung_Web.Models
+
+@{
+    ViewBag.Title = "Danh sách Vắc xin";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var filter = ViewBag.CurrentFilter as VaccineFilterModel;
+    var loaiVaccineList = ViewBag.LoaiVaccineList as List<LoaiVaccine> ?? new List<LoaiVaccine>();
+    var nhaSanXuatList = ViewBag.NhaSanXuatList as List<NhaSanXuat> ?? new List<NhaSanXuat>();
+
+    int page = ViewBag.Page ?? 1;
+    // Vẫn giữ 9 card một trang (3x3)
+    int pageSize = ViewBag.PageSize ?? 9;
+    int totalCount = ViewBag.TotalCount ?? 0;
+
+    decimal maxPrice = 10000000;
+    decimal currentGiaTu = filter?.GiaTu ?? 0;
+    decimal currentGiaDen = filter?.GiaDen ?? maxPrice;
+}
+
+<style>
+    /* === CSS FILTER & SLIDER (Giữ nguyên) === */
+    .range-filter-container {
+        padding: 1.5rem;
+        background: #fff;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+
+    .form-range {
+        -webkit-appearance: none;
+        width: 100%;
+        height: 6px;
+        background: #e9ecef;
+        border-radius: 5px;
+        margin-top: 10px;
+    }
+
+        .form-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #0d6efd;
+            border: 4px solid #fff;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+            .form-range::-webkit-slider-thumb:hover {
+                transform: scale(1.1);
+            }
+
+    #priceRangeSliderMin {
+        margin-bottom: -16px;
+    }
+
+    /* === CSS CARD VACCINE - PHIÊN BẢN TINH GỌN === */
+    .vaccine-card-custom {
+        transition: all 0.3s ease;
+        border: 1px solid #f0f0f0;
+        background: #fff;
+        border-radius: 12px; /* Bo góc nhỏ lại chút */
+        overflow: hidden;
+        position: relative;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+        .vaccine-card-custom:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.08) !important;
+            border-color: transparent;
+        }
+
+    /* 1. Header ảnh: Giảm chiều cao xuống 180px */
+    .card-img-wrapper {
+        height: 180px; /* Đã giảm từ 220px */
+        background: linear-gradient(135deg, #f0f7ff 0%, #e6f0fa 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+    }
+
+    /* Icon trang trí nền: Giảm size */
+    .card-icon-big {
+        font-size: 4rem; /* Đã giảm từ 5rem */
+        color: #0d6efd;
+        opacity: 0.12;
+        transition: transform 0.4s;
+    }
+
+    .vaccine-card-custom:hover .card-icon-big {
+        transform: scale(1.1) rotate(10deg);
+        opacity: 0.2;
+    }
+
+    /* Icon chính giữa: Giảm size và padding */
+    .card-icon-center {
+        position: absolute;
+        font-size: 2rem; /* Đã giảm từ 2.5rem */
+        color: #0d6efd;
+        z-index: 2;
+        background: #fff;
+        padding: 12px; /* Đã giảm từ 15px */
+        border-radius: 50%;
+        box-shadow: 0 6px 12px rgba(0,0,0,0.06);
+    }
+
+    /* 2. Body card: Giảm padding để nội dung gọn hơn */
+    .card-body-custom {
+        padding: 1.25rem; /* Đã giảm từ 1.5rem */
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Badges: Nhỏ lại xíu */
+    .badge-custom {
+        font-weight: 500;
+        padding: 5px 8px;
+        font-size: 0.7rem;
+        border-radius: 6px;
+    }
+
+    .badge-loai {
+        background-color: #e8f5e9;
+        color: #1b5e20;
+    }
+
+    .badge-nsx {
+        background-color: #fff8e1;
+        color: #f57f17;
+    }
+
+    /* Tiêu đề: Giảm font size và margin */
+    .card-title-link {
+        color: #2c3e50;
+        font-weight: 700;
+        font-size: 1.1rem; /* Đã giảm từ 1.15rem */
+        line-height: 1.3;
+        margin-bottom: 0.5rem; /* Kéo gần mô tả hơn */
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    /* Mô tả: Giảm font size */
+    .card-desc {
+        color: #6c757d;
+        font-size: 0.875rem; /* Đã giảm xuống size chuẩn nhỏ */
+        line-height: 1.5;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        margin-bottom: 1rem;
+        min-height: 3.9em; /* Điều chỉnh lại chiều cao tối thiểu */
+    }
+
+    /* Footer: Giảm padding top */
+    .card-footer-custom {
+        margin-top: auto;
+        padding-top: 0.75rem; /* Đã giảm từ 1rem */
+        border-top: 1px dashed #e9ecef;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    /* Giá tiền: Nhỏ lại xíu */
+    .price-text {
+        color: #dc3545;
+        font-weight: 700;
+        font-size: 1.15rem; /* Đã giảm từ 1.25rem */
+    }
+
+    /* Nút đặt lịch: Gọn lại */
+    .btn-dat-lich {
+        position: relative;
+        z-index: 2;
+        background-color: #0d6efd;
+        color: white;
+        border: none;
+        padding: 6px 16px; /* Nút nhỏ gọn hơn */
+        font-size: 0.9rem;
+        border-radius: 6px;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+
+        .btn-dat-lich:hover {
+            background-color: #0b5ed7;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(13, 110, 253, 0.2);
+        }
+
+    .stretched-link::after {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1;
+        content: "";
+    }
+</style>
+
+<div class="container py-5 mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-primary m-0">
+            <i class="fas fa-list-ul me-2"></i>Danh sách Vắc xin
+        </h3>
+        <span class="text-muted small">Hiển thị @Model.Count() kết quả</span>
+    </div>
+
+    @* FORM LỌC (Giữ nguyên cấu trúc) *@
+    @using (Html.BeginForm("DanhSachVaccine", "Vaccine", FormMethod.Get, new { @class = "row g-3 mb-5", id = "filterForm" }))
+    {
+        <div class="col-md-4">
+            <div class="input-group">
+                <span class="input-group-text bg-white border-end-0"><i class="fas fa-search text-muted"></i></span>
+                @Html.TextBoxFor(m => filter.Keyword, new { @class = "form-control border-start-0 live-search-input", id = "liveSearchInput", placeholder = "Tìm tên vắc xin...", data_url = Url.Action("SearchVaccineAjax", "Vaccine"), data_target = "#vaccineListContainer" })
+            </div>
+            @Html.HiddenFor(m => filter.Keyword, new { id = "hiddenKeyword" })
+        </div>
+
+        <div class="col-md-3">
+            @Html.DropDownListFor(m => filter.MaLoai, new SelectList(loaiVaccineList, "MaLoaiVaccine", "TenLoaiVaccine", filter.MaLoai), "-- Tất cả Loại --", new { @class = "form-select filter-dropdown" })
+        </div>
+
+        <div class="col-md-3">
+            @Html.DropDownListFor(m => filter.MaNSX, new SelectList(nhaSanXuatList, "MaNSX", "TenNSX", filter.MaNSX), "-- Tất cả Nhà SX --", new { @class = "form-select filter-dropdown" })
+        </div>
+
+        <div class="col-md-2 d-grid">
+            <a href="@Url.Action("DanhSachVaccine", "Vaccine")" class="btn btn-light border">
+                <i class="fas fa-sync-alt me-1"></i> Làm mới
+            </a>
+        </div>
+
+        <div class="col-12">
+            <div class="range-filter-container">
+                <div class="row align-items-center">
+                    <div class="col-md-3 col-lg-2 border-end">
+                        <label class="form-label text-muted small mb-1">Khoảng giá:</label>
+                        <div id="priceRangeDisplay" class="fw-bold text-dark" style="font-size: 0.95rem;">@currentGiaTu.ToString("N0") - @currentGiaDen.ToString("N0") đ</div>
+                    </div>
+                    <div class="col-md-9 col-lg-10 position-relative pt-2 pt-md-0">
+                        <input type="range" class="form-range price-slider" id="priceRangeSliderMin" min="0" max="@maxPrice" step="100000" value="@currentGiaTu" oninput="updatePriceRangeDisplay()" onmouseup="performLiveSearch()" ontouchend="performLiveSearch()">
+                        <input type="range" class="form-range price-slider" id="priceRangeSliderMax" min="0" max="@maxPrice" step="100000" value="@currentGiaDen" oninput="updatePriceRangeDisplay()" onmouseup="performLiveSearch()" ontouchend="performLiveSearch()">
+                        @Html.HiddenFor(m => filter.GiaTu, new { id = "hiddenGiaTu" })
+                        @Html.HiddenFor(m => filter.GiaDen, new { id = "hiddenGiaDen" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @* DANH SÁCH CARD *@
+    <div id="vaccineListContainer">
+        @Html.Partial("_VaccineCardList", Model)
+    </div>
+
+    @* PHÂN TRANG *@
+    <div class="mt-4">
+        @* Giảm margin top phân trang *@
+        @Html.Partial("~/Views/Shared/_Layout_Pagination.cshtml", new PagerViewModel
+        {
+            Page = ViewBag.Page,
+            PageSize = ViewBag.PageSize,
+            TotalCount = ViewBag.TotalCount,
+            DisplayPages = 5,
+            ActionName = "DanhSachVaccine",
+            RouteValues = new { Keyword = filter.Keyword, MaLoai = filter.MaLoai, MaNSX = filter.MaNSX, GiaTu = filter.GiaTu, GiaDen = filter.GiaDen }
+        })
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        // (Giữ nguyên đoạn script JS từ phiên bản trước)
+        const maxPriceValue = @maxPrice;
+        const urlAjax = '@Url.Action("SearchVaccineAjax", "Vaccine")';
+        const paginationContainer = $('.pagination').parent();
+        const searchInput = $('.live-search-input');
+        const targetContainer = $('#vaccineListContainer');
+        let currentTimeout = null;
+
+        function formatCurrency(num) { return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+
+        function updatePriceRangeDisplay() {
+            const minSlider = document.getElementById('priceRangeSliderMin');
+            const maxSlider = document.getElementById('priceRangeSliderMax');
+            const hiddenGiaTu = document.getElementById('hiddenGiaTu');
+            const hiddenGiaDen = document.getElementById('hiddenGiaDen');
+            let minVal = parseInt(minSlider.value);
+            let maxVal = parseInt(maxSlider.value);
+            if (minVal > maxVal) { [minVal, maxVal] = [maxVal, minVal]; minSlider.value = minVal; maxSlider.value = maxVal; }
+            document.getElementById('priceRangeDisplay').textContent = `${formatCurrency(minVal)} - ${formatCurrency(maxVal)} đ`;
+            hiddenGiaTu.value = minVal; hiddenGiaDen.value = maxVal;
+        }
+        document.addEventListener('DOMContentLoaded', updatePriceRangeDisplay);
+
+        function performLiveSearch() {
+            const keyword = searchInput.val().trim();
+            const filterData = { Keyword: keyword, MaLoai: $('#filter_MaLoai').val(), MaNSX: $('#filter_MaNSX').val(), GiaTu: $('#hiddenGiaTu').val(), GiaDen: $('#hiddenGiaDen').val() };
+            if (currentTimeout) clearTimeout(currentTimeout);
+            const delay = searchInput.is(':focus') ? 300 : 50;
+            currentTimeout = setTimeout(function() {
+                $.ajax({
+                    url: urlAjax, type: 'GET', data: filterData,
+                    success: function (data) {
+                        targetContainer.html(data);
+                        if (keyword.length > 0) paginationContainer.hide(); else paginationContainer.show();
+                    },
+                    error: function () { targetContainer.html('<div class="alert alert-danger">Lỗi tải dữ liệu.</div>'); }
+                });
+            }, delay);
+        }
+        $(document).ready(function () {
+            searchInput.on('input', performLiveSearch);
+            $('.filter-dropdown').on('change', function () { updatePriceRangeDisplay(); $(this).closest('form').submit(); });
+        });
+    </script>
+}

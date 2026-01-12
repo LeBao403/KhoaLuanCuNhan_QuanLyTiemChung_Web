@@ -1,0 +1,90 @@
+﻿@model QLTiemChung_Web.Models.KhachHangRegisterModel
+@{
+    ViewBag.Title = "Đăng ký";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+
+@section TopLeftActions {
+    <div class="mb-3">
+        <a href="@Url.Action("Index", "Home")" style="color:var(--dark-text); text-decoration:none; font-weight:500;">
+            <i class="fas fa-arrow-left me-1"></i> Quay về Trang chủ
+        </a>
+    </div>
+}
+
+<h2 class="form-title">Tạo tài khoản</h2>
+
+@using (Html.BeginForm("Register", "Account", FormMethod.Post, new { id = "form-register-razor" }))
+{
+    @Html.AntiForgeryToken()
+
+
+        @Html.ValidationSummary(false, null, new
+        {
+            @class = "text-danger alert alert-danger p-2 mb-3 validation-alert",
+            @style = "display: none;",
+            id = "validation-summary-register"
+        })
+
+
+        <div class="form-floating mb-3">
+            @Html.TextBoxFor(m => m.HoTen, new { @class = "form-control", id = "regName", placeholder = "Họ và tên", required = "required" })
+            <label for="regName">Họ và tên</label>
+            @Html.ValidationMessageFor(m => m.HoTen, "", new { @class = "text-danger small" })
+        </div>
+
+
+    <div class="form-floating mb-3">
+        @Html.TextBoxFor(m => m.SDT, new { @class = "form-control", id = "regPhone", placeholder = "Số điện thoại", required = "required", type = "tel" })
+        <label for="regPhone">Số điện thoại (Tên đăng nhập)</label>
+        @Html.ValidationMessageFor(m => m.SDT, "", new { @class = "text-danger small" })
+    </div>
+
+    <div class="form-floating mb-3">
+        @Html.TextBoxFor(m => m.Email, new { @class = "form-control", id = "regEmail", placeholder = "Email", required = "required", type = "email" })
+        <label for="regEmail">Email <span class="text-danger">*</span></label>
+        @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger small" })
+    </div>
+
+    <div class="form-floating mb-3 position-relative">
+        @Html.PasswordFor(m => m.Password, new { @class = "form-control", id = "regPassword", placeholder = "Mật khẩu", required = "required" })
+        <label for="regPassword">Mật khẩu</label>
+        <span class="password-toggle-icon" id="toggleRegPassword">
+            <i class="fas fa-eye"></i>
+        </span>
+        @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger small" })
+    </div>
+
+    <div class="form-floating mb-4 position-relative">
+        @Html.PasswordFor(m => m.ConfirmPassword, new { @class = "form-control", id = "regConfirmPassword", placeholder = "Nhập lại mật khẩu", required = "required" })
+        <label for="regConfirmPassword">Nhập lại mật khẩu</label>
+        <span class="password-toggle-icon" id="toggleRegConfirmPassword">
+            <i class="fas fa-eye"></i>
+        </span>
+        @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "text-danger small" })
+    </div>
+
+    <button type="submit" class="btn btn-submit w-100">Tạo tài khoản</button>
+
+    <div class="toggle-link mt-3 text-center">
+        <span id="toggle-text">Đã có tài khoản?</span>
+        <a href="@Url.Action("Login", "Account")">Đăng nhập</a>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const validationSummary = document.getElementById('validation-summary-register');
+
+            if (validationSummary) {
+                // Kiểm tra xem Validation Summary có nội dung văn bản (lỗi) được render bởi MVC không.
+                // Nếu Controller đã thêm ModelState.AddModelError("", "...") thì textContent sẽ có nội dung.
+                if (validationSummary.textContent.trim().length > 0) {
+                    // Nếu có lỗi, gỡ bỏ thuộc tính 'display: none;'
+                    validationSummary.style.display = 'block';
+                }
+            }
+        });
+    </script>
+}

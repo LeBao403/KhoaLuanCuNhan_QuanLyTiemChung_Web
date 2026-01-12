@@ -1,0 +1,81 @@
+﻿@model QLTiemChung_Web.Models.LoVaccine
+@{
+    ViewBag.Title = "Sửa lô " + Model.MaLo;
+    Layout = "~/Areas/Admin/Views/Shared/_Layout_Admin.cshtml";
+}
+
+<div class="container mt-4">
+    <h4 class="mb-3 text-primary">
+        <i class="bi bi-box-seam"></i> Sửa lô vaccine: @Model.MaLo
+    </h4>
+
+    @* CHỈ CẦN BeginForm() KHÔNG THAM SỐ → POST lên đúng /Admin/Kho/EditLo *@
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.MaLo)
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body row g-3">
+
+                @* MÃ LÔ: KHÔNG ĐƯỢC ĐỔI *@
+                <div class="col-md-4">
+                    @Html.LabelFor(m => m.MaLo, "Mã lô", new { @class = "form-label" })
+                    @Html.TextBoxFor(m => m.MaLo,
+                        new { @class = "form-control bg-light", @readonly = "readonly" })
+                </div>
+
+                <div class="col-md-8">
+                    @Html.LabelFor(m => m.MaVaccine, "Vaccine", new { @class = "form-label" })
+                    @Html.DropDownListFor(m => m.MaVaccine,
+                        (SelectList)ViewBag.VaccineList,
+                        "-- Chọn vaccine --",
+                        new { @class = "form-select" })
+                </div>
+
+                <div class="col-md-4">
+                    @Html.LabelFor(m => m.HanSuDung, "Hạn sử dụng", new { @class = "form-label" })
+                    @Html.TextBoxFor(m => m.HanSuDung, "{0:yyyy-MM-dd}",
+                        new { @class = "form-control", type = "date" })
+                </div>
+
+                <div class="col-md-4">
+                    @Html.LabelFor(m => m.SoLuongNhap, "Số lượng nhập", new { @class = "form-label" })
+                    @Html.EditorFor(m => m.SoLuongNhap,
+                        new { htmlAttributes = new { @class = "form-control" } })
+                </div>
+
+                <div class="col-md-4">
+                    @Html.LabelFor(m => m.DonGia, "Đơn giá", new { @class = "form-label" })
+                    @Html.EditorFor(m => m.DonGia,
+                        new { htmlAttributes = new { @class = "form-control" } })
+                </div>
+
+                <div class="col-md-4">
+                    @Html.LabelFor(m => m.TinhTrang, "Tình trạng", new { @class = "form-label" })
+                    @Html.DropDownListFor(m => m.TinhTrang,
+                        new SelectList(new[]
+                        {
+                            "Thành công",
+                            "Lỗi",
+                            "Hết hạn sử dụng",
+                            "Đã hết vaccine"
+                        }, Model.TinhTrang),
+                        "-- Chọn tình trạng --",
+                        new { @class = "form-select" })
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mb-4">
+            <a href="@Url.Action("DetailsLo", "Kho", new { area = "Admin", id = Model.MaLo.Trim() })"
+               class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Hủy
+            </a>
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save"></i> Lưu thay đổi
+            </button>
+        </div>
+
+    }
+</div>

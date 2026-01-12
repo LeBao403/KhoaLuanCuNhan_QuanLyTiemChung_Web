@@ -1,0 +1,232 @@
+﻿@model QLTiemChung_Web.Models.GoiVaccine
+@{
+    ViewBag.Title = "Thêm gói vaccine mới";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout_Admin.cshtml";
+}
+
+<link href="~/Areas/Admin/Content/goi-vaccine.css" rel="stylesheet" />
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="text-primary fw-bold mb-0"><i class="bi bi-plus-circle"></i> Thêm gói vaccine mới</h4>
+                <a href="@Url.Action("DanhSachGoiTiem", "Vaccine", new { area = "Admin" })" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Quay lại
+                </a>
+            </div>
+
+            @using (Html.BeginForm("ThemGoiTiem", "Vaccine", FormMethod.Post, new { area = "Admin", @id = "formCreateGoi" }))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Tên gói <span class="text-danger">*</span></label>
+                        <input type="text" name="TenGoi" class="form-control" placeholder="Nhập tên gói..." required />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Giá (VNĐ)</label>
+                        <input type="number" name="Gia" class="form-control" placeholder="VD: 950000" min="0" />
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Mô tả gói</label>
+                        <textarea name="MoTa" rows="2" class="form-control" placeholder="Mô tả ngắn..."></textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="form-label fw-semibold mb-0">Danh sách vaccine trong gói</label>
+                            <div>
+                                <button type="button" id="btnAddVaccine" class="btn btn-sm btn-success">
+                                    <i class="bi bi-plus-lg"></i> Thêm vaccine
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- container chứa các vaccine (JS sẽ thêm block vaccine vào đây) -->
+                        <div id="vaccineContainer"></div>
+                    </div>
+                </div>
+
+                <div class="text-end mt-4">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-save"></i> Lưu gói
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+(function(){
+    // Dữ liệu mẫu để chọn vaccine (bạn có thể thay bằng dữ liệu thật từ server)
+    const vaccineOptions = [
+        { code: 'VX001', name: 'Vaccine Viêm gan B' },
+        { code: 'VX002', name: 'Vaccine DTP' },
+        { code: 'VX003', name: 'Vaccine MMR' },
+        { code: 'VX004', name: 'Vaccine Cúm' },
+        { code: 'VX005', name: 'Vaccine COVID-19' }
+    ];
+
+    const container = document.getElementById('vaccineContainer');
+    const btnAddV = document.getElementById('btnAddVaccine');
+
+    // track index to generate proper name attributes for model binding
+    let vaccineIndex = 0;
+
+    function createVaccineBlock(existing) {
+        const idx = vaccineIndex++;
+        const data = existing || { MaVaccine: '', TenVacXin: '', SoMuiKhuyenNghi: '', MoTa: '', PhacDo: [] };
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'card mb-3 p-3 vaccine-block';
+        wrapper.dataset.index = idx;
+
+        wrapper.innerHTML = `
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="fw-semibold">Vaccine #<span class="vaccine-order">${idx+1}</span></div>
+                <div class="text-end">
+                    <button type="button" class="btn btn-sm btn-danger btn-remove-vaccine"><i class="bi bi-trash"></i> Xóa</button>
+                </div>
+            </div>
+
+            <div class="row g-2 align-items-center">
+                <div class="col-md-5">
+                    <label class="form-label small mb-1">Chọn vaccine</label>
+                    <select class="form-select form-select-sm vaccine-select" name="VaccineList[${idx}].MaVaccine" required>
+                        <option value="">-- Chọn vaccine --</option>
+                        ${vaccineOptions.map(v=>`<option value="${v.code}" ${v.code===data.MaVaccine?'selected':''}>${v.name}</option>`).join('')}
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label small mb-1">Số mũi khuyến nghị</label>
+                    <input type="number" min="1" class="form-control form-control-sm" name="VaccineList[${idx}].SoMuiKhuyenNghi" value="${data.SoMuiKhuyenNghi || ''}" />
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label small mb-1">Tên hiển thị (tùy chọn)</label>
+                    <input type="text" class="form-control form-control-sm" name="VaccineList[${idx}].TenVacXin" value="${data.TenVacXin || ''}" placeholder="Tên vaccine hiển thị" />
+                </div>
+
+                <div class="col-12 mt-2">
+                    <label class="form-label small mb-1">Mô tả vaccine (tùy chọn)</label>
+                    <input type="text" class="form-control form-control-sm" name="VaccineList[${idx}].MoTa" value="${data.MoTa || ''}" />
+                </div>
+            </div>
+
+            <div class="mt-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="fw-semibold small">Phác đồ tiêm</div>
+                    <button type="button" class="btn btn-sm btn-outline-success btn-add-phacdo">Thêm mũi</button>
+                </div>
+                <div class="phacdo-list"></div>
+            </div>
+
+            <!-- hidden field to keep Model binder happy for nested lists -->
+            <input type="hidden" name="VaccineList[${idx}].MaGoi" value="" />
+        `;
+
+        // add existing phác đồ if có
+        const phacdoList = wrapper.querySelector('.phacdo-list');
+        if (data.PhacDo && data.PhacDo.length) {
+            data.PhacDo.forEach((pd, j) => {
+                addPhacDoRow(phacdoList, idx, pd);
+            });
+        }
+
+        // events
+        wrapper.querySelector('.btn-remove-vaccine').addEventListener('click', function(){
+            if (!confirm('Xóa vaccine này khỏi gói?')) return;
+            wrapper.remove();
+            refreshIndexes();
+        });
+
+        wrapper.querySelector('.btn-add-phacdo').addEventListener('click', function(){
+            addPhacDoRow(phacdoList, idx);
+        });
+
+        container.appendChild(wrapper);
+    }
+
+    function addPhacDoRow(listEl, vaccineIdx, existing) {
+        // find current count for this vaccine
+        const currentRows = listEl.querySelectorAll('.phacdo-row').length;
+        const pdIdx = currentRows; // zero-based
+
+        const row = document.createElement('div');
+        row.className = 'd-flex gap-2 align-items-center mb-2 phacdo-row';
+
+        row.innerHTML = `
+            <input type="number" min="1" name="VaccineList[${vaccineIdx}].PhacDo[${pdIdx}].MuiThu" class="form-control form-control-sm" style="width:80px" placeholder="Mũi" value="${existing?existing.MuiThu:''}" required />
+            <input type="number" min="0" name="VaccineList[${vaccineIdx}].PhacDo[${pdIdx}].KhoangCachNgay" class="form-control form-control-sm" style="width:140px" placeholder="Khoảng cách (ngày)" value="${existing?existing.KhoangCachNgay:''}" />
+            <input type="text" name="VaccineList[${vaccineIdx}].PhacDo[${pdIdx}].GhiChu" class="form-control form-control-sm" placeholder="Ghi chú" value="${existing?existing.GhiChu:''}" />
+            <button type="button" class="btn btn-sm btn-outline-danger btn-remove-phacdo" title="Xóa mũi"> <i class="bi bi-trash"></i> </button>
+        `;
+
+        listEl.appendChild(row);
+
+        // remove event
+        row.querySelector('.btn-remove-phacdo').addEventListener('click', function(){
+            if (!confirm('Xóa mũi tiêm này?')) return;
+            row.remove();
+            // reindex phác đồ names for this vaccine
+            reindexPhacDo(listEl, vaccineIdx);
+        });
+    }
+
+    function reindexPhacDo(listEl, vaccineIdx) {
+        const rows = listEl.querySelectorAll('.phacdo-row');
+        rows.forEach((r, i) => {
+            // MuiThu
+            const mui = r.querySelector('[name^="VaccineList"]');
+            // update each input name explicitly:
+            r.querySelectorAll('input').forEach((inp, colIdx) => {
+                if (colIdx === 0) inp.name = `VaccineList[${vaccineIdx}].PhacDo[${i}].MuiThu`;
+                if (colIdx === 1) inp.name = `VaccineList[${vaccineIdx}].PhacDo[${i}].KhoangCachNgay`;
+                if (colIdx === 2) inp.name = `VaccineList[${vaccineIdx}].PhacDo[${i}].GhiChu`;
+            });
+        });
+    }
+
+    function refreshIndexes() {
+        // Recompute vaccineIndex and rename all vaccine blocks' inputs to consecutive indexes
+        const blocks = Array.from(container.querySelectorAll('.vaccine-block'));
+        vaccineIndex = 0;
+        blocks.forEach((blk, newIdx) => {
+            blk.dataset.index = newIdx;
+            blk.querySelector('.vaccine-order').textContent = newIdx+1;
+            // update names inside this block
+            // select elements
+            const select = blk.querySelector('.vaccine-select');
+            if (select) select.name = `VaccineList[${newIdx}].MaVaccine`;
+            const soMui = blk.querySelector('input[name^="VaccineList"][name$="SoMuiKhuyenNghi"]') || blk.querySelector(`input[name*="SoMuiKhuyenNghi"]`);
+            if (soMui) soMui.name = `VaccineList[${newIdx}].SoMuiKhuyenNghi`;
+            const ten = blk.querySelector('input[name^="VaccineList"][name$="TenVacXin"]');
+            if (ten) ten.name = `VaccineList[${newIdx}].TenVacXin`;
+            const mota = blk.querySelector('input[name^="VaccineList"][name$="MoTa"]');
+            if (mota) mota.name = `VaccineList[${newIdx}].MoTa`;
+
+            // reindex phacdo rows for this vaccine
+            const phList = blk.querySelector('.phacdo-list');
+            if (phList) reindexPhacDo(phList, newIdx);
+
+            vaccineIndex++;
+        });
+    }
+
+    // init: add one blank vaccine block by default
+    createVaccineBlock();
+
+    // add event
+    btnAddV.addEventListener('click', function(){ createVaccineBlock(); });
+
+    // optional: if you want to prefill from server-side Model (when using Edit), code will create blocks with existing data
+})();
+    </script>
+}

@@ -1,0 +1,192 @@
+﻿@model QLTiemChung_Web.Models.ChiTietPhieuViewModel
+@using QLTiemChung_Web.Models
+
+@{
+    ViewBag.Title = "Chi tiết Phiếu tiêm hoàn thành #" + Model.MaPhieuTiem;
+    Layout = "~/Areas/Staff/Views/Shared/_Layout_Staff.cshtml";
+}
+
+@section Styles {
+    <link href="@Url.Content("~/Styles/_ThucHienTiem.css")" rel="stylesheet" />
+    <style>
+        /* Thêm style cho các box thông tin bên trái */
+        .info-list {
+            list-style: none;
+            padding-left: 0;
+            margin-bottom: 0;
+        }
+
+            .info-list li {
+                padding: 0.5rem 0;
+                border-bottom: 1px solid #eee;
+                display: flex;
+                justify-content: space-between;
+            }
+
+                .info-list li:last-child {
+                    border-bottom: none;
+                }
+
+                .info-list li strong {
+                    color: #333;
+                    margin-right: 10px;
+                }
+    </style>
+}
+
+<div class="container-fluid py-4 page-wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="page-title">
+            <i class="bi bi-file-earmark-medical text-success"></i>
+            Chi Tiết Phiếu Tiêm (Đã Hoàn Thành)
+        </h1>
+        <a href="@Url.Action("HoanThanhTiem")" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Quay lại danh sách
+        </a>
+    </div>
+
+    @* (Hiển thị TempData nếu có lỗi - Bạn có thể thêm code hiển thị TempData ở đây nếu cần) *@
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+
+            <section class="view-section mb-4">
+                <h5 class="section-title"><i class="bi bi-person-fill me-2"></i> Thông tin bệnh nhân</h5>
+                @if (Model.BenhNhanInfo != null)
+                {
+                    <ul class="info-list">
+                        <li>
+                            <strong>Họ tên:</strong>
+                            <span class="fw-bold">@Model.BenhNhanInfo.HoTen</span>
+                        </li>
+                        <li>
+                            <strong>Ngày sinh:</strong>
+                            <span>@Model.BenhNhanInfo.NgaySinh.ToString("dd/MM/yyyy")</span>
+                        </li>
+                        <li>
+                            <strong>Giới tính:</strong>
+                            <span>@Model.BenhNhanInfo.GioiTinh</span>
+                        </li>
+                        <li>
+                            <strong>Số điện thoại:</strong>
+                            <span>@Model.BenhNhanInfo.SDT</span>
+                        </li>
+                        <li>
+                            <strong>Địa chỉ:</strong>
+                            <span class="text-end">@Model.BenhNhanInfo.DiaChi</span>
+                        </li>
+                    </ul>
+                }
+            </section>
+
+            <section class="view-section mb-4">
+                <h5 class="section-title"><i class="bi bi-clipboard2-pulse-fill me-2"></i> Khám sàng lọc</h5>
+                @if (Model.KhamSangLocInfo != null)
+                {
+                    <ul class="info-list">
+                        <li>
+                            <strong>Bác sĩ khám:</strong>
+                            <span>@Model.KhamSangLocInfo.TenBacSiKham</span>
+                        </li>
+                        <li>
+                            <strong>Kết luận:</strong>
+                            @if (Model.KhamSangLocInfo.KetLuan.Contains("Đủ điều kiện"))
+                            {
+                                <span class="badge bg-success fs-6">@Model.KhamSangLocInfo.KetLuan</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark fs-6">@Model.KhamSangLocInfo.KetLuan</span>
+                            }
+                        </li>
+                        <li>
+                            <strong>Ghi chú BS:</strong>
+                            <span class="text-end">@(string.IsNullOrEmpty(Model.KhamSangLocInfo.GhiChu) ? "Không có" : Model.KhamSangLocInfo.GhiChu)</span>
+                        </li>
+                    </ul>
+                }
+            </section>
+
+            <section class="view-section">
+                <h5 class="section-title"><i class="bi bi-journal-medical me-2"></i> Tiền sử bệnh</h5>
+                @if (Model.TienSuBenhNhan != null && Model.TienSuBenhNhan.Any())
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var tienSu in Model.TienSuBenhNhan)
+                        {
+                            <li class="list-group-item">
+                                <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>
+                                @tienSu
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">Không có tiền sử bệnh.</p>
+                }
+            </section>
+
+        </div>
+
+        <div class="col-lg-7">
+            <section class="view-section">
+                <h5 class="section-title">
+                    Các mũi tiêm trong phiếu #@Model.MaPhieuTiem
+                    <span class="badge bg-success float-end">ĐÃ HOÀN THÀNH</span>
+                </h5>
+
+                @foreach (var muiTiem in Model.DanhSachMuiTiem)
+                {
+                    <div class="vaccine-card @(muiTiem.DaTiem ? "card-completed" : "")">
+                        <div class="vaccine-card-header">
+                            <h6 class="vaccine-title">
+                                <i class="bi bi-syringe-fill"></i>
+                                @muiTiem.TenVaccine
+                            </h6>
+                            <span class="badge bg-light text-dark">@muiTiem.LoaiTiem</span>
+                        </div>
+                        <div class="vaccine-card-body">
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <strong>Số lô:</strong> @muiTiem.MaLo
+                                </div>
+                                <div class="col-sm-6">
+                                    <strong>HSD:</strong> @muiTiem.HanSuDung.ToString("dd/MM/yyyy")
+                                </div>
+                            </div>
+
+                            <div class="injection-result mt-3 pt-3 border-top">
+                                <p class="mb-1">
+                                    <strong>Bác sĩ tiêm:</strong>
+                                    <span class="text-success fw-bold">@muiTiem.TenBacSiTiem</span>
+                                </p>
+                                <p class="mb-1">
+                                    <strong>Tình trạng sau tiêm:</strong>
+                                    @muiTiem.TinhTrangSauTiem
+                                </p>
+                                <p class="mb-0">
+                                    <strong>Ghi chú:</strong>
+                                    @(string.IsNullOrEmpty(muiTiem.GhiChu) ? "Không có" : muiTiem.GhiChu)
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <div class="text-end mt-4">
+                    <a href="@Url.Action("InChungNhan", "PhieuDangKy", new { id = Model.MaPhieuTiem })"
+                       class="btn btn-info btn-lg"
+                       target="_blank">
+                        <i class="bi bi-printer-fill me-2"></i> In Giấy Chứng Nhận
+                    </a>
+                </div>
+
+            </section>
+        </div>
+    </div>
+</div>

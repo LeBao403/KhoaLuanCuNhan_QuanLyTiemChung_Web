@@ -1,0 +1,376 @@
+﻿@* File: ~/Views/Home/Index.cshtml *@
+@{
+    ViewBag.Title = "Trang chủ";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // ĐÃ SỬA LỖI: Đọc từ SESSION (giống hệt AccountController)
+    var lichHenJsonRaw = Session["LichHenSapToiJson"] as string ?? "[]";
+
+    // Xóa SESSION ngay sau khi đọc để nó không hiện lại khi refresh
+    if (Session["LichHenSapToiJson"] != null)
+    {
+        Session.Remove("LichHenSapToiJson");
+    }
+}
+
+@using QLTiemChung_Web.Models
+
+<link href="~/Styles/HomePage.css" rel="stylesheet" />
+
+<section class="hero-section" id="home">
+    <div id="heroCarousel" class="carousel slide" data-bs-ride="carousel">
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+        </div>
+        <div class="carousel-inner">
+            <div class="carousel-item active" style="background-image: url('https://images.unsplash.com/photo-1631815589968-fdb09a223b1e?w=1600');">
+                <div class="carousel-caption">
+                    <h1 class="animate-fade-in">Bảo vệ sức khỏe toàn diện</h1>
+                    <p class="animate-fade-in">Hệ thống tiêm chủng uy tín hàng đầu Việt Nam với hơn 50+ trung tâm trên toàn quốc</p>
+                    <a href="#vaccines" class="btn btn-hero btn-hero-primary me-3">Xem vắc xin</a>
+
+                    <a href="@Url.Action("Create", "DatLich")" class="btn btn-hero" style="background: var(--accent-color); color: white;">Đặt lịch ngay</a>
+
+                </div>
+            </div>
+            <div class="carousel-item" style="background-image: url('https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?w=1600');">
+                <div class="carousel-caption">
+                    <h1 class="animate-fade-in">Gói vắc xin cho trẻ 0-2 tuổi</h1>
+                    <p class="animate-fade-in">Chương trình tiêm chủng đầy đủ, an toàn cho bé yêu của bạn</p>
+                    <a href="#packages" class="btn btn-hero btn-hero-primary">Xem chi tiết gói</a>
+                </div>
+            </div>
+            <div class="carousel-item" style="background-image: url('https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=1600');">
+                <div class="carousel-caption">
+                    <h1 class="animate-fade-in">Ưu đãi đặc biệt tháng 10</h1>
+                    <p class="animate-fade-in">Giảm giá lên đến 20% cho các gói vắc xin trọn gói</p>
+                    <a href="#packages" class="btn btn-hero btn-hero-primary">Nhận ưu đãi ngay</a>
+                </div>
+            </div>
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev" aria-label="Previous Slide">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next" aria-label="Next Slide">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        </button>
+    </div>
+</section>
+
+<div class="container">
+    <div class="quick-actions">
+        <div class="row">
+
+            <div class="col-md-3 col-6">
+                <a href="@Url.Action("Create", "DatLich")" class="quick-action-item" style="text-decoration: none; display: block;">
+                    <i class="fas fa-calendar-plus"></i>
+                    <h5>Đặt lịch tiêm</h5>
+                </a>
+            </div>
+
+            <div class="col-md-3 col-6">
+                <div class="quick-action-item">
+                    <i class="fas fa-search-location"></i>
+                    <h5>Tra cứu kết quả</h5>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <a href="@Url.Action("DanhSachCoSo", "Home")" class="quick-action-item" style="text-decoration: none; display: block;">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <h5>Tìm trung tâm</h5>
+                </a>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="quick-action-item">
+                    <i class="fas fa-phone-volume"></i>
+                    <h5>Hotline tư vấn</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section id="vaccines" style="background: var(--light-bg);">
+    <div class="container">
+        <div class="section-title">
+            <h2>Các loại vắc xin phổ biến</h2>
+            <p>Vắc xin chính hãng, nhập khẩu từ các hãng uy tín hàng đầu thế giới</p>
+        </div>
+        <div class="row g-4">
+            @if (ViewBag.TopVaccines != null && ((List<TopSellingVaccineViewModel>)ViewBag.TopVaccines).Any())
+            {
+                foreach (var vaccine in (List<TopSellingVaccineViewModel>)ViewBag.TopVaccines)
+                {
+                    <div class="col-md-4">
+                        <div class="vaccine-card">
+                            <div class="vaccine-card-img">
+                                <i class="fas fa-shield-virus"></i>
+                            </div>
+                            <div class="vaccine-card-body">
+                                <h5>@vaccine.TenVacXin</h5>
+                                <p>@vaccine.MoTa</p>
+                                <div class="vaccine-price">@vaccine.Price.ToString("N0")đ</div>
+                                <a href="@Url.Action("ChiTietVaccine", "Vaccine", new { id = vaccine.MaVaccine.Trim() })" class="btn btn-vaccine btn-vaccine-primary">Xem chi tiết</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="text-center col-12">Hiện chưa có vắc xin nào nổi bật.</p>
+            }
+        </div>
+        <div class="text-center mt-5">
+            <a href="@Url.Action("DanhSachVaccine", "Vaccine")" class="btn-view-all">
+                <i class="fas fa-th-large me-2"></i>Xem tất cả vắc xin
+            </a>
+        </div>
+    </div>
+</section>
+
+<section id="packages">
+    <div class="container">
+        <div class="section-title">
+            <h2>Các gói vắc xin đặc biệt</h2>
+            <p>Bảo vệ toàn diện với gói vắc xin tiết kiệm, phù hợp từng độ tuổi</p>
+        </div>
+        <div class="row g-4">
+            @if (ViewBag.CacGoiDacBiet != null && ((List<GoiVaccineTrangChuViewModel>)ViewBag.CacGoiDacBiet).Any())
+            {
+                foreach (var goi in (List<GoiVaccineTrangChuViewModel>)ViewBag.CacGoiDacBiet)
+                {
+                    string iconClass;
+                    switch (goi.MaGoi)
+                    {
+                        case 1:
+                            iconClass = "fas fa-baby";
+                            break;
+                        case 2:
+                            iconClass = "fas fa-child";
+                            break;
+                        case 30:
+                            iconClass = "fas fa-user-friends";
+                            break;
+                        default:
+                            iconClass = "fas fa-box-open"; // Luôn có một trường hợp mặc định
+                            break;
+                    }
+                    <div class="col-md-4">
+                        <div class="package-card">
+                            <div class="package-icon">
+                                <i class="@iconClass"></i>
+                            </div>
+                            <h5>@goi.TenGoi</h5>
+                            <ul class="package-features">
+                                @foreach (var tenLoai in goi.TenLoaiVaccineList)
+                                {
+                                    <li><i class="fas fa-check-circle"></i> @tenLoai</li>
+                                }
+                                @if (goi.TenLoaiVaccineList.Count >= 4)
+                                {
+                                    <li><i class="fas fa-check-circle"></i> Tặng kèm sổ tiêm chủng</li>
+                                }
+                                else if (goi.TenLoaiVaccineList.Count == 3)
+                                {
+                                    <li><i class="fas fa-check-circle"></i> Khám sàng lọc miễn phí</li>
+                                    <li><i class="fas fa-check-circle"></i> Tặng kèm sổ tiêm chủng</li>
+                                }
+                            </ul>
+                            <div class="vaccine-price text-center">@goi.Gia.ToString("N0")đ</div>
+                            <a href="@Url.Action("ChiTietGoiVaccine", "Vaccine", new { id = goi.MaGoi })" class="btn btn-vaccine btn-vaccine-primary">Xem chi tiết gói</a>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="text-center col-12">Hiện chưa có gói vắc xin nào.</p>
+            }
+        </div>
+        <div class="text-center mt-5">
+            <a href="@Url.Action("DanhSachGoiVaccine", "Vaccine")#packages" class="btn-view-all">
+                <i class="fas fa-box-open me-2"></i>Xem tất cả các gói vắc xin
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="trust-section">
+    <div class="container">
+        <div class="section-title">
+            <h2 style="color: white;">Tại sao chọn VNVC?</h2>
+            <p style="color: rgba(255,255,255,0.9);">Hơn 15 năm kinh nghiệm trong lĩnh vực tiêm chủng</p>
+        </div>
+        <div class="row">
+            <div class="col-md-3 col-6">
+                <div class="trust-item">
+                    <div class="trust-icon">
+                        <i class="fas fa-certificate"></i>
+                    </div>
+                    <h5>Vắc xin chính hãng</h5>
+                    <p>100% vắc xin nhập khẩu từ các hãng uy tín hàng đầu thế giới</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="trust-item">
+                    <div class="trust-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h5>Quy trình an toàn</h5>
+                    <p>Tuân thủ nghiêm ngặt quy trình tiêm chủng của Bộ Y tế</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="trust-item">
+                    <div class="trust-icon">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <h5>Đội ngũ chuyên nghiệp</h5>
+                    <p>Bác sĩ, y tá được đào tạo bài bản, tận tâm với nghề</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="trust-item">
+                    <div class="trust-icon">
+                        <i class="fas fa-hospital"></i>
+                    </div>
+                    <h5>Cơ sở hiện đại</h5>
+                    <p>Hệ thống 50+ trung tâm trên toàn quốc, trang thiết bị hiện đại</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="news" style="background: var(--light-bg);">
+    <div class="container">
+        <div class="section-title">
+            <h2>Tin tức & Cẩm nang tiêm chủng</h2>
+            <p>Cập nhật thông tin y tế mới nhất từ các chuyên gia</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="news-card">
+                    <div class="news-img">
+                        <i class="fas fa-newspaper"></i>
+                    </div>
+                    <div class="news-body">
+                        <div class="news-meta">
+                            <i class="far fa-calendar"></i> 20/10/2025
+                            <span class="mx-2">|</span>
+                            <i class="far fa-user"></i> BS. Nguyễn Văn A
+                        </div>
+                        <h5>Lịch tiêm chủng mở rộng 2025 - Những thay đổi quan trọng</h5>
+                        <p>Bộ Y tế vừa công bố lịch tiêm chủng mở rộng mới nhất cho trẻ em...</p>
+                        <a href="@Url.Action("ChiTietTinTuc", "TinTuc", new { id = "news-1" })" class="btn btn-sm" style="color: var(--primary-color); font-weight: 600;">Đọc thêm <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="news-card">
+                    <div class="news-img">
+                        <i class="fas fa-stethoscope"></i>
+                    </div>
+                    <div class="news-body">
+                        <div class="news-meta">
+                            <i class="far fa-calendar"></i> 18/10/2025
+                            <span class="mx-2">|</span>
+                            <i class="far fa-user"></i> TS. Trần Thị B
+                        </div>
+                        <h5>Vắc xin HPV - Lá chắn bảo vệ phụ nữ khỏi ung thư cổ tử cung</h5>
+                        <p>Ung thư cổ tử cung là căn bệnh có thể phòng ngừa được nhờ vắc xin HPV...</p>
+                        <a href="@Url.Action("ChiTietTinTuc", "TinTuc", new { id = "news-2" })" class="btn btn-sm" style="color: var(--primary-color); font-weight: 600;">Đọc thêm <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="news-card">
+                    <div class="news-img">
+                        <i class="fas fa-syringe"></i>
+                    </div>
+                    <div class="news-body">
+                        <div class="news-meta">
+                            <i class="far fa-calendar"></i> 15/10/2025
+                            <span class="mx-2">|</span>
+                            <i class="far fa-user"></i> BS. Lê Văn C
+                        </div>
+                        <h5>5 điều cần biết trước khi tiêm vắc xin cho trẻ sơ sinh</h5>
+                        <p>Tiêm chủng là cách hiệu quả nhất để bảo vệ trẻ khỏi các bệnh nguy hiểm...</p>
+                        <a href="@Url.Action("ChiTietTinTuc", "TinTuc", new { id = "news-3" })" class="btn btn-sm" style="color: var(--primary-color); font-weight: 600;">Đọc thêm <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-5">
+            <a href="@Url.Action("Index", "TinTuc")" class="btn-view-all">
+                <i class="fas fa-book-open me-2"></i>Xem tất cả tin tức
+            </a>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        if (typeof bootstrap !== 'undefined') {
+            const carouselElement = document.querySelector('#heroCarousel');
+            if (carouselElement) {
+                const bsCarousel = new bootstrap.Carousel(carouselElement, {
+                    interval: 5000,
+                    wrap: true
+                });
+                carouselElement.addEventListener('mouseenter', () => bsCarousel.pause());
+                carouselElement.addEventListener('mouseleave', () => bsCarousel.cycle());
+            }
+        } else {
+            console.error('Bootstrap is not loaded.');
+        }
+
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animation = 'fadeInUp 0.8s ease forwards';
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.vaccine-card, .package-card, .news-card, .trust-item').forEach(el => {
+            observer.observe(el);
+        });
+
+
+        $(document).ready(function () {
+            // --- KÍCH HOẠT TOAST SAU KHI ĐĂNG NHẬP ---
+
+            // 1. Gán chuỗi JSON RAZOR (biến lichHenJsonRaw từ đầu file)
+            const lichHenJsonFromSession = '@Html.Raw(lichHenJsonRaw)';
+
+            // 2. Kiểm tra và gọi Toast Utility
+            if (lichHenJsonFromSession && lichHenJsonFromSession !== '[]') {
+                try {
+                    const lichHenData = JSON.parse(lichHenJsonFromSession);
+
+                    lichHenData.forEach(function(hen) {
+                        const ngayHen = new Date(hen.NgayHen).toLocaleDateString('vi-VN');
+
+                        const title = "Lịch hẹn tiêm sắp tới!";
+                        const message = `Mũi tiêm ${hen.MuiThuMay} (${hen.TenVaccine}) tại ${hen.CoSoTiem} có hẹn vào ngày <b>${ngayHen}</b>.`;
+
+                        // Kích hoạt Toast, hiện 7 giây
+                        showToast('warning', title, message, 7000);
+                    });
+
+                } catch (e) {
+                    console.error("Lỗi parsing dữ liệu lịch hẹn từ Session:", e);
+                }
+            }
+        });
+    </script>
+}

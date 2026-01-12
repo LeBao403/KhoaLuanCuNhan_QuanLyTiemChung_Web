@@ -1,0 +1,98 @@
+﻿@model QLTiemChung_Web.Models.ProfileViewModel
+@using System.Web.Mvc
+@{
+    ViewBag.Title = "Chỉnh sửa thông tin tài khoản";
+    ViewBag.ActiveMenu = "info"; // để sidebar highlight đúng
+    Layout = "~/Views/Shared/_LayoutProfile.cshtml";
+}
+
+@section PageHeader {
+    <div class="content-header">
+        <div>
+            <h2>Chỉnh sửa thông tin tài khoản</h2>
+            <div class="text-muted mt-1">
+                Mã khách hàng: <strong>@Model.MaKH</strong>
+            </div>
+        </div>
+    </div>
+}
+
+@if (ViewBag.Success != null)
+{
+    <div class="alert alert-success">
+        @ViewBag.Success
+    </div>
+}
+
+@Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+@using (Html.BeginForm("EditProfile", "KhachHang", FormMethod.Post, new { @class = "row g-4" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="col-md-6">
+        <h5 class="form-section-title">Thông tin cá nhân</h5>
+
+        <div class="mb-3">
+            @Html.LabelFor(m => m.HoTen, new { @class = "form-label fw-bold" })
+            @Html.TextBoxFor(m => m.HoTen, new { @class = "form-control", placeholder = "Nhập họ tên" })
+            @Html.ValidationMessageFor(m => m.HoTen, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="mb-3">
+            @Html.LabelFor(m => m.NgaySinh, new { @class = "form-label fw-bold" })
+            @Html.TextBoxFor(m => m.NgaySinh, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+            @Html.ValidationMessageFor(m => m.NgaySinh, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="mb-3">
+            @Html.LabelFor(m => m.GioiTinh, new { @class = "form-label fw-bold" })
+            @Html.DropDownListFor(
+                m => m.GioiTinh,
+                new SelectList(new[]
+                {
+                    new { Value = "", Text = "-- Chọn giới tính --"},
+                    new { Value = "Nam", Text = "Nam"},
+                    new { Value = "Nữ", Text = "Nữ"},
+                    new { Value = "Khác", Text = "Khác"}
+                }, "Value", "Text", Model.GioiTinh),
+                new { @class = "form-select" }
+            )
+            @Html.ValidationMessageFor(m => m.GioiTinh, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="mb-3">
+            @Html.LabelFor(m => m.CCCD, new { @class = "form-label fw-bold" })
+            @Html.TextBoxFor(m => m.CCCD, new { @class = "form-control", placeholder = "Số CCCD/CMND" })
+            @Html.ValidationMessageFor(m => m.CCCD, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <h5 class="form-section-title">Thông tin liên hệ</h5>
+
+        <div class="mb-3">
+            @Html.LabelFor(m => m.SDT, new { @class = "form-label fw-bold" })
+            @Html.TextBoxFor(m => m.SDT, new { @class = "form-control", placeholder = "Số điện thoại" })
+            @Html.ValidationMessageFor(m => m.SDT, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="mb-3">
+            @Html.LabelFor(m => m.Email, new { @class = "form-label fw-bold" })
+            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "Địa chỉ email" })
+            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="mb-3">
+            @Html.LabelFor(m => m.DiaChi, new { @class = "form-label fw-bold" })
+            @Html.TextAreaFor(m => m.DiaChi, 3, 50, new { @class = "form-control", placeholder = "Địa chỉ liên hệ" })
+            @Html.ValidationMessageFor(m => m.DiaChi, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="text-end mt-4">
+            <button type="submit" class="btn btn-save-profile">
+                <i class="fas fa-save me-2"></i> Lưu thay đổi
+            </button>
+        </div>
+    </div>
+}

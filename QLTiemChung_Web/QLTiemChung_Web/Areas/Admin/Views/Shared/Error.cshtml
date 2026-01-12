@@ -1,0 +1,16 @@
+﻿@{
+    ViewBag.Title = "Lỗi hệ thống";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout_Admin.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="alert alert-danger shadow-sm p-4 rounded-3">
+        <h4><i class="bi bi-exclamation-triangle"></i> Đã xảy ra lỗi!</h4>
+        <p>@ViewBag.ErrorMessage</p>
+
+        <a href="@Url.Action("DanhSachGoiTiem", "Vaccine")" class="btn btn-primary mt-3">
+            <i class="bi bi-arrow-left"></i> Quay lại danh sách
+        </a>
+    </div>
+</div>
+

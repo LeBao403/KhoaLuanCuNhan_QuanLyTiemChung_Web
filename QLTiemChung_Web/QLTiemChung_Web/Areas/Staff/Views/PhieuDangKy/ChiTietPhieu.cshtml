@@ -1,0 +1,435 @@
+﻿@model QLTiemChung_Web.Models.PhieuDangKyDetailsViewModel
+@{
+    ViewBag.Title = "Chi tiết Phiếu đăng ký #" + Model.PhieuDangKy.MaPhieuDK;
+    Layout = "~/Areas/Staff/Views/Shared/_Layout_Staff.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/material_blue.css">
+
+    <style>
+        .data-card {
+            background-color: #fff;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem;
+        }
+
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .info-box {
+            background-color: #f7f9fd;
+            border-radius: 8px;
+            padding: 1rem;
+            border-left: 5px solid #007bff;
+        }
+
+        .info-label {
+            display: block;
+            font-size: 0.9rem;
+            color: #6c757d;
+            font-weight: 500;
+        }
+
+        .info-value {
+            font-size: 1.1rem;
+            color: #212529;
+            font-weight: 600;
+        }
+
+        .section-title {
+            color: var(--secondary-color, #0056b3);
+            font-weight: 600;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #eee;
+        }
+
+        .accordion-item {
+            margin-bottom: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .accordion-button {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+            .accordion-button:not(.collapsed) {
+                background-color: #e7f1ff;
+                color: #0056b3;
+                box-shadow: none;
+            }
+
+        .phieu-tiem-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .phieu-tiem-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .quick-date {
+            font-size: 0.85rem;
+        }
+
+        .flatpickr-calendar {
+            z-index: 1060 !important;
+        }
+    </style>
+}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-primary">Chi tiết Phiếu Đăng Ký: #@Model.PhieuDangKy.MaPhieuDK</h3>
+        <a href="@Url.Action("Index", "PhieuDangKy")" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="data-card">
+        <div class="data-grid">
+            <div class="info-box">
+                <span class="info-label">Người Đăng Ký (Chủ phiếu)</span>
+                <span class="info-value">@Model.NguoiDangKy.HoTen</span>
+            </div>
+            <div class="info-box">
+                <span class="info-label">SĐT Đăng Ký</span>
+                <span class="info-value">@Model.NguoiDangKy.SDT</span>
+            </div>
+            <div class="info-box">
+                <span class="info-label">Ngày Đăng Ký</span>
+                <span class="info-value">@Model.PhieuDangKy.NgayDangKy.ToString("dd/MM/yyyy")</span>
+            </div>
+            <div class="info-box">
+                <span class="info-label">Hình Thức</span>
+                <span class="info-value">
+                    @if (Model.PhieuDangKy.HinhThucDangKy == "Online")
+                    {<span class="badge bg-success">Online</span> }
+                    else
+                    { <span class="badge bg-secondary">Offline</span>}
+                </span>
+            </div>
+            <div class="info-box">
+                <span class="info-label">Trạng Thái Phiếu</span>
+                <span class="info-value">
+                    @if (Model.PhieuDangKy.TrangThai == "Đã xác nhận")
+                    {<span class="badge bg-primary">@Model.PhieuDangKy.TrangThai</span> }
+                else if (Model.PhieuDangKy.TrangThai == "Chờ xử lý")
+                { <span class="badge bg-warning text-dark">@Model.PhieuDangKy.TrangThai</span> }
+            else
+            { <span class="badge bg-danger">@Model.PhieuDangKy.TrangThai</span>}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="section-title">Danh sách Người Tiêm</h4>
+
+    @if (Model.DanhSachNguoiTiem != null && Model.DanhSachNguoiTiem.Any())
+    {
+        <div class="accordion" id="accordionNguoiTiem">
+
+            @foreach (var nguoiTiem in Model.DanhSachNguoiTiem)
+            {
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="heading_@nguoiTiem.NguoiTiemDK.MaNguoiDK">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#collapse_@nguoiTiem.NguoiTiemDK.MaNguoiDK" aria-expanded="false">
+                            <i class="bi bi-person-fill me-2"></i>
+                            @nguoiTiem.KhachHang.HoTen (Quan hệ: @nguoiTiem.NguoiTiemDK.QuanHe)
+                        </button>
+                    </h2>
+                    <div id="collapse_@nguoiTiem.NguoiTiemDK.MaNguoiDK" class="accordion-collapse collapse" data-bs-parent="#accordionNguoiTiem">
+                        <div class="accordion-body">
+
+                            @if (nguoiTiem.PhieuTiemList != null && nguoiTiem.PhieuTiemList.Any())
+                            {
+                                foreach (var phieuTiem in nguoiTiem.PhieuTiemList)
+                                {
+                                    // --- LOGIC XỬ LÝ NGÀY HIỂN THỊ (SỬA LỖI 0001) ---
+                                    bool isDateValid = phieuTiem.NgayHenDisplay.Year > 1900;
+                                    string ngayHenText = isDateValid ? phieuTiem.NgayHenDisplay.ToString("dd/MM/yyyy") : "Chưa xác định (Chờ khám)";
+                                    string dateForJs = isDateValid ? phieuTiem.NgayHenDisplay.ToString("yyyy-MM-dd") : DateTime.Today.ToString("yyyy-MM-dd");
+
+                                    <div class="phieu-tiem-card">
+                                        <div class="phieu-tiem-header p-3">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div>
+                                                    <h6 class="mb-0 fw-bold">
+                                                        Phiếu tiêm #@phieuTiem.PhieuTiem.MaPhieu - Ngày hẹn:
+                                                        <span class="@(isDateValid ? "text-dark" : "text-warning fst-italic")">@ngayHenText</span>
+                                                    </h6>
+                                                    <small class="text-muted">Cơ sở: @phieuTiem.TenCoSo</small>
+                                                </div>
+
+                                                <div class="d-flex align-items-center gap-2">
+
+                                                    @if (phieuTiem.PhieuTiem.STT.HasValue)
+                                                    {
+                                                        <div class="text-end me-2">
+                                                            <span class="badge bg-success fs-6">Đã Check-in</span>
+                                                            <div class="mt-1">
+                                                                <span class="fw-bold text-primary" style="font-size: 1.1em;">STT: @phieuTiem.PhieuTiem.STT</span>
+                                                                <br />
+                                                                <small class="text-dark">@phieuTiem.TenPhongKSL</small>
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                    else
+                                                    {
+                                                        // 2. NÚT LẤY SỐ KHÁM
+                                                        // Logic: Hiện nút nếu Đúng ngày HOẶC là phiếu vãng lai (ngày 0001)
+                                                        if (phieuTiem.NgayHenDisplay.Date == DateTime.Today || !isDateValid)
+                                                        {
+                                                            using (Html.BeginForm("CheckInPhieuKSL", "PhieuDangKy", new { Area = "Staff" }, FormMethod.Post, new { @class = "check-in-form d-inline" }))
+                                                            {
+                                                                @Html.AntiForgeryToken()
+                                                                <input type="hidden" name="maPhieuTiem" value="@phieuTiem.PhieuTiem.MaPhieu" />
+                                                                <input type="hidden" name="maPhieuDK" value="@Model.PhieuDangKy.MaPhieuDK" />
+                                                                <button type="submit" class="btn btn-primary btn-sm btn-check-in">
+                                                                    <i class="bi bi-ticket-perforated"></i> Lấy STT Khám
+                                                                </button>
+                                                            }
+                                                        }
+                                                        else if (phieuTiem.NgayHenDisplay.Date > DateTime.Today)
+                                                        {
+                                                            <span class="badge bg-info text-dark">
+                                                                <i class="bi bi-calendar-event"></i> Chưa đến hẹn
+                                                            </span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="badge bg-danger">
+                                                                <i class="bi bi-calendar-x"></i> Quá hạn
+                                                            </span>
+                                                        }
+
+                                                        if (!phieuTiem.DaThanhToan)
+                                                        {
+                                                            <span class="badge bg-warning text-dark ms-1" title="Chưa thanh toán"><i class="bi bi-cash"></i></span>
+                                                        }
+                                                    }
+
+                                                    @if (phieuTiem.PhieuTiem.TrangThai != "Hoàn thành" && !phieuTiem.PhieuTiem.STT.HasValue)
+                                                    {
+                                                        <button type="button" class="btn btn-sm btn-outline-warning text-dark"
+                                                                title="Dời ngày hẹn"
+                                                                onclick="openRescheduleModal('@phieuTiem.PhieuTiem.MaPhieu', '@dateForJs', '#@phieuTiem.PhieuTiem.MaPhieu')">
+                                                            <i class="bi bi-calendar-week"></i> Dời ngày
+                                                        </button>
+                                                    }
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-striped mb-0">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Vắc xin</th>
+                                                        <th>Hình thức</th>
+                                                        <th>Bác sĩ</th>
+                                                        <th>Tình trạng sau tiêm</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @if (phieuTiem.ChiTietTiemList != null && phieuTiem.ChiTietTiemList.Any())
+                                                    {
+                                                        foreach (var ct in phieuTiem.ChiTietTiemList)
+                                                        {
+                                                            <tr>
+                                                                <td>
+                                                                    <span class="fw-semibold">@ct.TenVaccine</span>
+                                                                    <small class="d-block text-muted">(Mũi thứ: @(ct.ChiTietPhieuTiem.MuiThuMay?.ToString() ?? "N/A"))</small>
+                                                                </td>
+                                                                <td>@ct.ChiTietPhieuTiem.HinhThucTiem</td>
+                                                                <td>@ct.TenBacSi</td>
+                                                                <td>@(ct.ChiTietPhieuTiem.TinhTrangSauTiem ?? "Chưa cập nhật")</td>
+                                                            </tr>
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        <tr>
+                                                            <td colspan="4" class="text-center text-muted fst-italic py-3">
+                                                                Chưa có chỉ định vắc xin (Chờ Bác sĩ khám).
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <div class="alert alert-light">Chưa có phiếu tiêm nào được tạo cho người này.</div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">Chưa có người tiêm nào được thêm vào phiếu đăng ký này.</div>
+    }
+</div>
+
+<div class="modal fade" id="rescheduleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title fw-bold"><i class="bi bi-calendar-week-fill me-2"></i>Dời Lịch Hẹn</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            @using (Html.BeginForm("DoiLichHen", "PhieuDangKy", new { Area = "Staff" }, FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <div class="modal-body p-4">
+                    <input type="hidden" name="maPhieuTiem" id="modalMaPhieuTiem" />
+                    <input type="hidden" name="maPhieuDK" value="@Model.PhieuDangKy.MaPhieuDK" />
+
+                    <div class="d-flex align-items-center mb-4 p-3 bg-light rounded border">
+                        <i class="bi bi-info-circle-fill text-primary fs-3 me-3"></i>
+                        <div>
+                            <div class="small text-muted text-uppercase fw-bold">Đang thao tác phiếu</div>
+                            <div class="fw-bold text-dark" id="modalPhieuInfo">...</div>
+                            <div class="small text-secondary">Ngày hiện tại: <strong id="modalNgayCu" class="text-danger">...</strong></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-primary">Chọn ngày hẹn mới <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="bi bi-calendar-date text-primary"></i></span>
+                            <input type="text" name="ngayMoi" id="modalNgayMoi" class="form-control form-control-lg bg-white" placeholder="Chọn ngày..." required />
+                        </div>
+                        <div class="form-text text-muted small"><i class="bi bi-shield-check"></i> Chỉ được chọn từ hôm nay trở đi.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small text-muted fw-bold">Dời nhanh:</label>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button type="button" class="btn btn-sm btn-outline-secondary quick-date" data-add="1" data-unit="M">+1 Tháng</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary quick-date" data-add="3" data-unit="M">+3 Tháng</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary quick-date" data-add="6" data-unit="M">+6 Tháng</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary quick-date" data-add="1" data-unit="Y">+1 Năm</button>
+                        </div>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label fw-bold">Lý do / Ghi chú:</label>
+                        <textarea name="lyDo" class="form-control" rows="2" placeholder="VD: Khách bận công tác..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary fw-bold px-4"><i class="bi bi-save me-2"></i> Lưu thay đổi</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/vn.js"></script>
+
+    <script>
+        let fpInstance = null;
+
+        $(document).ready(function () {
+            fpInstance = flatpickr("#modalNgayMoi", {
+                locale: "vn",
+                dateFormat: "Y-m-d",
+                altInput: true,
+                altFormat: "d/m/Y",
+                minDate: "today",
+                disableMobile: true,
+                allowInput: true
+            });
+
+            $('form.check-in-form').on('submit', function (e) {
+                if (!confirm('Xác nhận lấy số thứ tự khám cho phiếu này?')) {
+                    e.preventDefault(); return false;
+                }
+                $(this).find('.btn-check-in').prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Đang xử lý...');
+                return true;
+            });
+
+            $('.quick-date').click(function() {
+                var add = parseInt($(this).data('add'));
+                var unit = $(this).data('unit');
+                var currentDateStr = fpInstance.selectedDates[0] ? fpInstance.selectedDates[0] : new Date();
+                var date = new Date(currentDateStr);
+
+                if (unit === 'M') { date.setMonth(date.getMonth() + add); }
+                else if (unit === 'Y') { date.setFullYear(date.getFullYear() + add); }
+
+                fpInstance.setDate(date);
+            });
+        });
+
+        function openRescheduleModal(maPhieu, ngayCuStr, maHienThi) {
+            $('#modalMaPhieuTiem').val(maPhieu);
+            $('#modalPhieuInfo').text(maHienThi);
+
+            // Hiển thị ngày cũ, nếu là ngày hôm nay (do fix) thì báo là chưa có
+            var displayDate = formatDateVN(ngayCuStr);
+            if(ngayCuStr === '@DateTime.Today.ToString("yyyy-MM-dd")' && displayDate.includes("0001")) {
+                $('#modalNgayCu').text("Chưa xác định");
+            } else {
+                 $('#modalNgayCu').text(displayDate);
+            }
+
+            // Nếu ngày cũ < hôm nay hoặc lỗi, set mặc định là hôm nay
+            var dateCu = new Date(ngayCuStr);
+            var today = new Date();
+            today.setHours(0,0,0,0);
+
+            if (dateCu < today || isNaN(dateCu.getTime())) {
+                fpInstance.setDate(today);
+            } else {
+                fpInstance.setDate(dateCu);
+            }
+
+            var modal = new bootstrap.Modal(document.getElementById('rescheduleModal'));
+            modal.show();
+        }
+
+        function formatDateVN(dateStr) {
+            if(!dateStr || dateStr.startsWith("0001")) return "Chưa xác định";
+            var d = new Date(dateStr);
+            return d.getDate() + "/" + (d.getMonth()+1) + "/" + d.getFullYear();
+        }
+    </script>
+}

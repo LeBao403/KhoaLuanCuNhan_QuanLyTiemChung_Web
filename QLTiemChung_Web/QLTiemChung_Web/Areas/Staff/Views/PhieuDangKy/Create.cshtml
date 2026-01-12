@@ -1,0 +1,247 @@
+﻿@model QLTiemChung_Web.Models.PhieuDangKyCreateModel
+@using QLTiemChung_Web.Models
+
+@{
+    ViewBag.Title = "Tạo Phiếu đăng ký";
+    Layout = "~/Areas/Staff/Views/Shared/_Layout_Staff.cshtml";
+
+    var newCustomerModel = ViewBag.NewCustomerModel as KhachHangCreateModel ?? new KhachHangCreateModel();
+    var coSoTiemList = ViewBag.CoSoTiemList as List<CoSoTiem> ?? new List<CoSoTiem>();
+
+    var isStaff = (Session["UserType"] != null && Session["UserType"].ToString() == "Employee");
+    var staffMaCoSo = (Session["MaCoSo"] as int?) ?? 0;
+    var preSelectedId = ViewBag.PreSelectedId as string ?? "";
+}
+
+@section Styles {
+    <link href="@Url.Content("~/Styles/_TaoPhieuDangKy.css")" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
+}
+
+<main class="container-fluid py-4">
+
+    <h1 class="page-title"><i class="bi bi-calendar-plus-fill"></i> Đăng Ký Lịch Tiêm Chủng (Offline)</h1>
+
+    @using (Html.BeginForm("Create", "PhieuDangKy", new { Area = "Staff" }, FormMethod.Post, new { id = "mainRegistrationForm" }))
+    {
+        @Html.AntiForgeryToken()
+
+        @Html.ValidationSummary(false, "", new
+        {
+            @class = "alert alert-danger validation-summary-errors",
+            id = "mainValidationSummary",
+            style = "display:none;"
+        })
+
+        if (!string.IsNullOrWhiteSpace(ViewBag.ErrorMessage as string))
+        {
+            <div class="alert alert-danger">@ViewBag.ErrorMessage</div>
+        }
+
+        <section class="form-section" id="addPatientSection">
+            <h5 class="form-section-title"><i class="bi bi-person-plus-fill"></i> Thêm Người Tiêm (Tối đa <span id="maxPatientCount">5</span> người)</h5>
+
+            <nav>
+                <div class="nav nav-tabs" id="addPatientTab" role="tablist">
+                    <button class="nav-link active" id="search-customer-tab" data-bs-toggle="tab" data-bs-target="#search-customer" type="button" role="tab">
+                        <i class="bi bi-search me-1"></i> Tìm & Thêm Lịch Tiêm
+                    </button>
+                    <button class="nav-link" id="new-customer-tab" data-bs-toggle="tab" data-bs-target="#new-customer" type="button" role="tab">
+                        <i class="bi bi-person-fill-add me-1"></i> Thêm Khách Hàng Mới
+                    </button>
+                </div>
+            </nav>
+
+            <div class="tab-content p-3 border border-top-0 rounded-bottom" id="addPatientTabContent">
+
+                <div class="tab-pane fade show active" id="search-customer" role="tabpanel">
+                    <p class="mb-2 small text-muted">Tìm khách hàng bằng SĐT và Ngày sinh.</p>
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-5">
+                            <label for="searchPhone" class="form-label">Số điện thoại <span class="text-danger">*</span></label>
+                            <input type="tel" class="form-control" id="searchPhone" placeholder="09xxxxxxxx">
+                        </div>
+                        <div class="col-md-5">
+                            <label for="searchDob" class="form-label">Ngày sinh <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="searchDob" placeholder="Chọn ngày...">
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="button" class="btn btn-primary w-100" id="searchCustomerBtn" data-url-search-kh="@Url.Action("SearchKhachHang", "PhieuDangKy")">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="customerSearchResultsWrapper" class="mt-3" style="display: none;">
+                        <p class="mb-1 fw-bold">Kết quả tìm kiếm:</p>
+                        <div id="customerSearchResults" class="list-group"></div>
+                        <p id="searchError" class="text-danger text-center mt-2" style="display: none;">Không tìm thấy. Vui lòng kiểm tra lại hoặc thêm mới.</p>
+                    </div>
+
+                    <div class="mt-4 pt-4 border-top" id="bookingInfoSection">
+                        <h6 class="fw-bold text-primary">Thông tin tiêm chủng (cho người đã chọn):</h6>
+                        <div class="row g-3 mt-1">
+                            <div class="col-md-6">
+                                <label for="centerSelect" class="form-label">Chọn trung tâm VNVC <span class="text-danger">*</span></label>
+
+                                @* Thêm style để ẩn mũi tên và chặn click *@
+                                <select class="form-select" id="centerSelect" required
+                                        style="background-image: none; pointer-events: none; background-color: #e9ecef;"
+                                        tabindex="-1">
+
+                                    <option value="" disabled>-- Chọn trung tâm --</option>
+                                    @foreach (var coSo in coSoTiemList)
+                                    {
+                                        var isSelected = (isStaff && coSo.MaCoSo == staffMaCoSo);
+                                        if (isStaff)
+                                        {
+                                            if (isSelected)
+                                            {
+                                                <option value="@coSo.MaCoSo" data-name="@coSo.TenCoSo" selected>
+                                                    @coSo.TenCoSo (Cơ sở của bạn)
+                                                </option>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <option value="@coSo.MaCoSo" data-name="@coSo.TenCoSo">@coSo.TenCoSo</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="appointmentDateFlatpickr" class="form-label">Chọn ngày hẹn <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-calendar3"></i></span>
+                                    <input type="text" class="form-control" id="appointmentDateFlatpickr" placeholder="Chọn ngày..." required>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label for="vaccineSearchSelect" class="form-label">Chọn Vắc xin / Gói vắc xin (Tùy chọn)</label>
+                                <select class="form-select" id="vaccineSearchSelect" data-url-search-vaccine="@Url.Action("SearchVaccineAndGoi", "PhieuDangKy")"></select>
+                                <div class="form-text">Nếu để trống, hệ thống sẽ tạo phiếu chờ khám tư vấn.</div>
+                            </div>
+                        </div>
+                        <div class="text-end mt-4">
+                            <button type="button" class="btn btn-success" id="addPatientToListBtn">
+                                <i class="bi bi-plus-circle-fill me-2"></i>Thêm vào danh sách
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="new-customer" role="tabpanel">
+                    <p class="mb-2 small text-muted">Nhập thông tin người tiêm mới.</p>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            @Html.LabelFor(m => newCustomerModel.HoTen, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => newCustomerModel.HoTen, new { @class = "form-control", id = "newHoTen" })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.LabelFor(m => newCustomerModel.NgaySinh, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => newCustomerModel.NgaySinh, "{0:yyyy-MM-dd}", new { @class = "form-control", id = "newNgaySinh", placeholder = "Chọn ngày..." })
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Giới tính <span class="text-danger">*</span></label>
+                            <div class="pt-2">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="@Html.NameFor(m => newCustomerModel.GioiTinh)" id="newMale" value="Nam" checked>
+                                    <label class="form-check-label" for="newMale">Nam</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="@Html.NameFor(m => newCustomerModel.GioiTinh)" id="newFemale" value="Nữ">
+                                    <label class="form-check-label" for="newFemale">Nữ</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            @Html.LabelFor(m => newCustomerModel.CCCD, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => newCustomerModel.CCCD, new { @class = "form-control", id = "newCCCD" })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.LabelFor(m => newCustomerModel.SDT, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => newCustomerModel.SDT, new { @class = "form-control", id = "newPhone", type = "tel" })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.LabelFor(m => newCustomerModel.Email, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => newCustomerModel.Email, new { @class = "form-control", id = "newEmail", type = "email" })
+                        </div>
+                        <div class="col-12">
+                            @Html.LabelFor(m => newCustomerModel.DiaChi, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => newCustomerModel.DiaChi, new { @class = "form-control", id = "newAddress" })
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch mt-2">
+                                @Html.CheckBoxFor(m => newCustomerModel.CoNguoiGiamHo, new { @class = "form-check-input", id = "newGuardianCheck" })
+                                <label class="form-check-label" for="newGuardianCheck">Thêm người giám hộ (cho trẻ em / người cần giám hộ)</label>
+                            </div>
+                        </div>
+                        <div class="col-12" id="newGuardianFields" style="display: none;">
+                            <div class="p-3 border rounded" style="background-color: #fcfcfc;">
+                                <h6 class="fw-bold text-muted mb-3"><i class="bi bi-person-badge"></i> Thông tin người giám hộ</h6>
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        @Html.LabelFor(m => newCustomerModel.NGH_HoTen, new { @class = "form-label" })
+                                        @Html.TextBoxFor(m => newCustomerModel.NGH_HoTen, new { @class = "form-control", id = "newGuardianHoTen" })
+                                    </div>
+                                    <div class="col-md-4">
+                                        @Html.LabelFor(m => newCustomerModel.NGH_SDT, new { @class = "form-label" })
+                                        @Html.TextBoxFor(m => newCustomerModel.NGH_SDT, new { @class = "form-control", id = "newGuardianPhone", type = "tel" })
+                                    </div>
+                                    <div class="col-md-4">
+                                        @Html.LabelFor(m => newCustomerModel.NGH_MoiQuanHe, new { @class = "form-label" })
+                                        @Html.TextBoxFor(m => newCustomerModel.NGH_MoiQuanHe, new { @class = "form-control", id = "newGuardianRelationship", placeholder = "Bố, Mẹ..." })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-end mt-4 pt-3 border-top">
+                        <button type="button" class="btn btn-success" id="saveNewCustomerBtn" data-url-add-kh="@Url.Action("AddNewKhachHang", "PhieuDangKy")">
+                            <i class="bi bi-save me-2"></i>Lưu Khách Hàng Mới
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="form-section" id="patientListContainer">
+            <h5 class="form-section-title d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-list-check"></i> Danh sách Phiếu tiêm (Theo Người/Ngày/Cơ sở)</span>
+                <span class="badge bg-primary rounded-pill" id="patientCountBadge">0 / 5 Người</span>
+            </h5>
+
+            <div id="patientList">
+                <div id="noPatientsMsg" class="alert alert-light text-center">
+                    <i class="bi bi-people me-2"></i>Chưa có ai trong danh sách tiêm.
+                </div>
+            </div>
+        </section>
+
+        <div class="text-center mt-4">
+            <button type="button" class="btn btn-lg btn-primary final-submit-button" id="finalSubmitBtn">
+                <i class="bi bi-check-circle-fill me-2"></i> Hoàn tất Đăng ký
+            </button>
+        </div>
+    }
+
+</main>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/vn.js"></script>
+
+    <script>
+        const AppConfig = {
+            isStaff: @(isStaff.ToString().ToLower()),
+            nameForGioiTinh: "@Html.Raw(Html.NameFor(m => newCustomerModel.GioiTinh))"
+        };
+    </script>
+
+    <script src="@Url.Content("~/Scripts/DangKyTiem.js")?v=@DateTime.Now.Ticks"></script>
+}

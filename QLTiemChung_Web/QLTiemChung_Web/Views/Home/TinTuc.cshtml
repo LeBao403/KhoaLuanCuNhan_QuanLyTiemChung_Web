@@ -1,0 +1,67 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* Hiệu ứng phóng nhẹ khi di chuột vào bài viết */
+    .news-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border-radius: 12px;
+    }
+
+        .news-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+        }
+
+    .card-title {
+        height: 3.6rem;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+</style>
+
+<div class="container my-5 pt-5">
+    <div class="row mb-4 mt-2">
+        <div class="col-12">
+            <h2 class="text-primary border-bottom pb-3 fw-bold">TIN TỨC TIÊM CHỦNG</h2>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm border-0 news-card overflow-hidden">
+                <img src="~/Contents/images/tintuc1.jpg" class="card-img-top" style="height:220px; object-fit:cover;" onerror="this.src='https://via.placeholder.com/500x300?text=VNVC+News'">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-dark card-title">VNVC chính thức tiêm vaccine Sốt xuất huyết đầu tiên tại Việt Nam</h5>
+                    <p class="text-muted small mb-4">Vaccine của Takeda (Nhật Bản) có hiệu quả phòng bệnh lên đến hơn 80% cho trẻ em và người lớn...</p>
+                    <a href="https://vnvc.vn/uu-dai/" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill px-4">Đọc tiếp</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm border-0 news-card overflow-hidden">
+                <img src="~/Contents/images/tintuc2.jpg" class="card-img-top" style="height:220px; object-fit:cover;" onerror="this.src='https://via.placeholder.com/500x300?text=VNVC+Knowledge'">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-dark card-title">Lịch tiêm chủng quan trọng dành cho người lớn năm 2024</h5>
+                    <p class="text-muted small mb-4">Bảo vệ sức khỏe chủ động với các loại vaccine Cúm, Phế cầu và Ho gà để tránh biến chứng...</p>
+                    <a href="https://vnvc.vn/tin-tuc-hoat-dong/" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill px-4">Đọc tiếp</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm border-0 news-card overflow-hidden">
+                <img src="~/Contents/images/tintuc3.jpg" class="card-img-top" style="height:220px; object-fit:cover;" onerror="this.src='https://via.placeholder.com/500x300?text=VNVC+Knowledge'">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-dark card-title">VNVC khai trương trung tâm tiêm chủng thứ 150 trên toàn quốc</h5>
+                    <p class="text-muted small mb-4">Nỗ lực đưa dịch vụ tiêm chủng chất lượng cao, an toàn đến gần hơn với mọi người dân Việt Nam...</p>
+                    <a href="https://vnvc.vn/hop-tac/" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill px-4">Đọc tiếp</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

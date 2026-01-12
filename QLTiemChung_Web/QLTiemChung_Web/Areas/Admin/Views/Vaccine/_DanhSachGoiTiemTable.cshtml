@@ -1,0 +1,28 @@
+﻿@model IEnumerable<QLTiemChung_Web.Models.GoiVaccine>
+<div class="row">
+    @foreach (var item in Model)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card card-goi h-100">
+                <div class="card-body">
+                    <h5 class="card-title">@item.TenGoi</h5>
+                    <p class="text-muted">@item.MoTa</p>
+                    <p><strong>Giá:</strong> @string.Format("{0:N0} VNĐ", item.Gia)</p>
+                </div>
+                <div class="card-footer bg-white text-end">
+                    <a href="@Url.Action("ChiTietGoiTiem", "Vaccine", new { id = item.MaGoi })" class="btn btn-sm btn-outline-primary btn-action">
+                        <i class="bi bi-eye"></i> Chi tiết
+                    </a>
+                    <a href="@Url.Action("EditGoiTiem", "Vaccine", new { id = item.MaGoi })" class="btn btn-sm btn-outline-success btn-action">
+                        <i class="bi bi-pencil-square"></i> Sửa
+                    </a>
+                    <a href="@Url.Action("DeleteGoiTiem", "Vaccine", new { id = item.MaGoi, area = "Admin" })"
+                       class="btn btn-danger btn-sm"
+                       onclick="return confirm('Bạn có chắc chắn muốn xóa gói vaccine này không?');">
+                        <i class="bi bi-trash"></i> Xóa
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

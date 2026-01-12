@@ -1,0 +1,49 @@
+## ---------------------------------------------------------
+## 1. CÁC FILE MẬT (QUAN TRỌNG NHẤT - KHÔNG ĐƯỢC XÓA)
+## ---------------------------------------------------------
+# Chặn tất cả các file config chứa mật khẩu (bất kể nằm ở thư mục nào)
+*.Secrets.config
+AppSettings.Secrets.config
+Smtp.Secrets.config
+
+## ---------------------------------------------------------
+## 2. VISUAL STUDIO & RÁC HỆ THỐNG
+## ---------------------------------------------------------
+# Thư mục cấu hình ẩn của VS (chứa breakpoint, file đang mở...)
+.vs/
+# File cấu hình người dùng
+*.user
+*.userosscache
+*.sln.docstates
+*.suo
+
+## ---------------------------------------------------------
+## 3. KẾT QUẢ BIÊN DỊCH (BUILD RESULTS)
+## ---------------------------------------------------------
+# Các thư mục này sẽ tự sinh ra khi chạy code, không cần up lên
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+
+## ---------------------------------------------------------
+## 4. NUGET PACKAGES
+## ---------------------------------------------------------
+# Thư viện tải về rất nặng, VS sẽ tự restore khi người khác tải code về
+packages/
+# Giữ lại file cấu hình gói (để biết cần tải gói nào)
+!packages/repositories.config
+
+## ---------------------------------------------------------
+## 5. FILE HỆ ĐIỀU HÀNH
+## ---------------------------------------------------------
+Thumbs.db
+.DS_Store
+
+## ---------------------------------------------------------
+## 6. CÁC FILE TẠM & LOG
+## ---------------------------------------------------------
+*.log
+*.tmp

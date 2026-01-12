@@ -1,0 +1,260 @@
+﻿@model QLTiemChung_Web.Models.CoSoTiemManageViewModel
+
+@{
+    ViewBag.Title = "Thêm cơ sở tiêm";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout_Admin.cshtml";
+}
+
+<style>
+    .nhanvien-list-container {
+        border: 1px solid #dee2e6;
+        border-radius: 0.375rem;
+        height: 400px;
+        overflow-y: auto;
+    }
+
+    .nv-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid #eee;
+    }
+
+        .nv-item:last-child {
+            border-bottom: none;
+        }
+
+    .nv-info {
+        font-size: 0.9rem;
+    }
+
+        .nv-info strong {
+            font-size: 1rem;
+            color: var(--bs-primary);
+        }
+
+        .nv-info .text-muted {
+            font-size: 0.85rem;
+        }
+</style>
+<div class="container mt-4 mb-5">
+    <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+        <div class="card-header bg-gradient bg-primary text-white text-center fs-4 fw-semibold py-3">
+            <i class="bi bi-building-add me-2"></i> Thêm cơ sở tiêm mới
+        </div>
+
+        <div class="card-body p-5">
+
+            @using (Html.BeginForm("Create", "CoSoTiem", FormMethod.Post, new { @class = "needs-validation", novalidate = "novalidate" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-hospital me-1 text-primary"></i> Tên cơ sở
+                        </label>
+                        @Html.TextBoxFor(m => m.CoSo.TenCoSo, new { @class = "form-control form-control-lg border-primary-subtle", placeholder = "Nhập tên cơ sở tiêm..." })
+                        @Html.ValidationMessageFor(m => m.CoSo.TenCoSo, "", new { @class = "text-danger fw-semibold small" })
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-geo-alt me-1 text-primary"></i> Địa chỉ
+                        </label>
+                        @Html.TextBoxFor(m => m.CoSo.DiaChi, new { @class = "form-control form-control-lg border-primary-subtle", placeholder = "Nhập địa chỉ..." })
+                        @Html.ValidationMessageFor(m => m.CoSo.DiaChi, "", new { @class = "text-danger fw-semibold small" })
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-telephone me-1 text-primary"></i> Số điện thoại
+                        </label>
+                        @Html.TextBoxFor(m => m.CoSo.SDT, new { @class = "form-control form-control-lg border-primary-subtle", placeholder = "Nhập số điện thoại..." })
+                        @Html.ValidationMessageFor(m => m.CoSo.SDT, "", new { @class = "text-danger fw-semibold small" })
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-envelope me-1 text-primary"></i> Email
+                        </label>
+                        @Html.TextBoxFor(m => m.CoSo.Email, new { @class = "form-control form-control-lg border-primary-subtle", placeholder = "Nhập email liên hệ..." })
+                        @Html.ValidationMessageFor(m => m.CoSo.Email, "", new { @class = "text-danger fw-semibold small" })
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-toggles2 me-1 text-primary"></i> Trạng thái cơ sở
+                        </label>
+                        <div class="d-flex align-items-center gap-3 ps-2">
+                            <div class="form-check form-switch">
+                                @Html.CheckBoxFor(m => m.CoSo.TrangThai, new { @class = "form-check-input", @role = "switch" })
+                                <label class="form-check-label">Hoạt động</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="row">
+                    <div class="col-12">
+                        <label class="form-label fw-semibold fs-5">
+                            <i class="bi bi-people-fill me-2 text-primary"></i> Gán nhân viên cho cơ sở
+                        </label>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h6 class="text-center text-muted">Danh sách nhân viên có sẵn</h6>
+                        <div class="nhanvien-list-container p-2" id="available-list">
+                            @if (Model.AvailableNhanVienList.Any())
+                            {
+                                foreach (var nv in Model.AvailableNhanVienList)
+                                {
+                                    <div class="nv-item">
+                                        <div class="nv-info">
+                                            <strong>@nv.HoTen</strong> (@nv.MaNV)
+                                            <br />
+                                            <span class="text-muted">@nv.TenChucVu - @nv.SDT</span>
+                                        </div>
+                                        <button type="button" class="btn btn-sm btn-outline-success btn-add-nv"
+                                                data-id="@nv.MaNV"
+                                                data-hoten="@nv.HoTen"
+                                                data-chucvu="@nv.TenChucVu"
+                                                data-sdt="@nv.SDT">
+                                            <i class="bi bi-plus-lg"></i> Thêm
+                                        </button>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <p class="text-center text-muted p-5">Không còn nhân viên nào có sẵn.</p>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h6 class="text-center text-muted">Nhân viên được gán vào cơ sở</h6>
+                        <div class="nhanvien-list-container p-2" id="selected-list">
+                            <div id="selected-placeholder" class="text-center text-muted p-5">Chưa chọn nhân viên nào.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="hidden-inputs-container">
+                    @Html.ValidationMessageFor(m => m.SelectedNhanVienIds, "", new { @class = "text-danger" })
+                </div>
+                <hr class="my-4" />
+
+                <div class="text-center">
+                    <button type="submit" class="btn btn-success btn-lg px-4 shadow-sm rounded-pill">
+                        <i class="bi bi-save2 me-2"></i> Lưu cơ sở
+                    </button>
+                    @Html.ActionLink("Hủy", "DanhSachCoSoTiem", new { area = "Admin" },
+                        new { @class = "btn btn-outline-secondary btn-lg ms-2 px-4 rounded-pill shadow-sm" })
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        // Script validation (giữ nguyên)
+        (() => {
+            'use strict';
+            const forms = document.querySelectorAll('.needs-validation');
+            Array.from(forms).forEach(form => {
+                form.addEventListener('submit', event => {
+                    if (!form.checkValidity()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        })();
+
+        // === SCRIPT MỚI ĐỂ THÊM/XÓA NHÂN VIÊN ===
+        $(document).ready(function () {
+
+            var availableList = $('#available-list');
+            var selectedList = $('#selected-list');
+            var hiddenContainer = $('#hidden-inputs-container');
+            var selectedPlaceholder = $('#selected-placeholder');
+
+            // Hàm tạo item cho danh sách đã chọn
+            function createSelectedItem(id, hoten, chucvu, sdt) {
+                return `
+                        <div class="nv-item" data-id="${id}">
+                            <div class="nv-info">
+                                <strong>${hoten}</strong> (${id})
+                                <br />
+                                <span class="text-muted">${chucvu} - ${sdt}</span>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-danger btn-remove-nv" data-id="${id}">
+                                <i class="bi bi-x-lg"></i> Xóa
+                            </button>
+                        </div>`;
+            }
+
+            // Hàm tạo hidden input
+            function createHiddenInput(id) {
+                // Tên "name" phải khớp với tên thuộc tính trong ViewModel: "SelectedNhanVienIds"
+                return `<input type="hidden" name="SelectedNhanVienIds" value="${id}" data-ref-id="${id}" />`;
+            }
+
+            // 1. Xử lý khi nhấn nút "Thêm"
+            // Dùng 'on()' để bắt sự kiện cho các phần tử được tạo động (nếu có)
+            availableList.on('click', '.btn-add-nv', function () {
+                var button = $(this);
+                var parentItem = button.closest('.nv-item');
+
+                // Lấy data từ nút
+                var id = button.data('id');
+                var hoten = button.data('hoten');
+                var chucvu = button.data('chucvu');
+                var sdt = button.data('sdt');
+
+                // 1. Tạo item mới trong danh sách "Đã chọn"
+                var selectedItemHtml = createSelectedItem(id, hoten, chucvu, sdt);
+                selectedList.append(selectedItemHtml);
+
+                // 2. Tạo hidden input để gửi về server
+                var hiddenInputHtml = createHiddenInput(id);
+                hiddenContainer.append(hiddenInputHtml);
+
+                // 3. Ẩn item khỏi danh sách "Có sẵn"
+                parentItem.hide();
+
+                // 4. Ẩn placeholder nếu có
+                selectedPlaceholder.hide();
+            });
+
+            // 2. Xử lý khi nhấn nút "Xóa"
+            selectedList.on('click', '.btn-remove-nv', function () {
+                var button = $(this);
+                var parentItem = button.closest('.nv-item');
+                var id = button.data('id');
+
+                // 1. Xóa item khỏi danh sách "Đã chọn"
+                parentItem.remove();
+
+                // 2. Xóa hidden input tương ứng
+                hiddenContainer.find(`input[data-ref-id="${id}"]`).remove();
+
+                // 3. Hiện lại item trong danh sách "Có sẵn"
+                availableList.find(`.nv-item[data-id="${id}"]`).show();
+
+                // 4. Hiện placeholder nếu danh sách chọn rỗng
+                if (selectedList.find('.nv-item').length === 0) {
+                    selectedPlaceholder.show();
+                }
+            });
+
+        });
+    </script>
+}

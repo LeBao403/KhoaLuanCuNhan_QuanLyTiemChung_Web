@@ -1,0 +1,124 @@
+﻿@model QLTiemChung_Web.Models.KhamSangLocSubmitModel
+@using QLTiemChung_Web.Models
+@{
+    var danhMucTienSu = ViewBag.DanhMucTienSu as List<DanhMucTienSuYTe> ?? new List<DanhMucTienSuYTe>();
+    string tenBacSiKham = Session["HoTen"] as string;
+}
+
+@using (Html.BeginForm("Index", "KhamSangLoc", FormMethod.Post, new { id = "screeningForm" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.MaPhieu, new { id = "maPhieu" })
+    @Html.HiddenFor(m => m.MaKH, new { id = "maKH_hidden" })
+    @Html.HiddenFor(m => m.MaBacSiKham, new { id = "maBacSiKham" })
+
+    <section class="card-modern animate-fade-in" id="screeningFormContainer">
+
+        <div class="section-header">
+            <div class="section-icon"><i class="bi bi-activity"></i></div>
+            <h5 class="section-title">Kết Quả Khám Lâm Sàng</h5>
+        </div>
+
+        <div class="bg-light p-4 rounded-3 mb-4 border">
+            <h6 class="text-primary fw-bold mb-3 text-uppercase small ls-1">Chỉ số sức khỏe</h6>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Ngày Khám</label>
+                    @Html.TextBoxFor(m => m.NgayKham, "{0:yyyy-MM-dd}", new
+                    {
+                        @class = "form-control",
+                        id = "ngayKham",
+                        @readonly = "readonly",
+                        tabindex = "-1", /* Không cho tab vào */
+                        style = "background-color: #e9ecef; font-weight: bold; pointer-events: none;"
+                    })
+                </div>
+                <div class="col-md-4 col-6">@Html.LabelFor(m => m.ChieuCao, "Chiều cao (cm)", new { @class = "form-label" }) @Html.TextBoxFor(m => m.ChieuCao, new { @class = "form-control", type = "number", step = "0.1" })</div>
+                <div class="col-md-4 col-6">@Html.LabelFor(m => m.CanNang, "Cân nặng (kg)", new { @class = "form-label" }) @Html.TextBoxFor(m => m.CanNang, new { @class = "form-control", type = "number", step = "0.1" })</div>
+                <div class="col-md-4 col-6">@Html.LabelFor(m => m.Mach, "Mạch (l/p)", new { @class = "form-label" }) @Html.TextBoxFor(m => m.Mach, new { @class = "form-control", type = "number" })</div>
+                <div class="col-md-4 col-6">@Html.LabelFor(m => m.HuyetAp, "Huyết áp (mmHg)", new { @class = "form-label" }) @Html.TextBoxFor(m => m.HuyetAp, new { @class = "form-control" })</div>
+                <div class="col-md-4 col-12">@Html.LabelFor(m => m.NhipTho, "Nhịp thở (l/p)", new { @class = "form-label" }) @Html.TextBoxFor(m => m.NhipTho, new { @class = "form-control", type = "number" })</div>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <label class="form-label fw-bold mb-0">Tiền sử bệnh lý:</label>
+                <input type="text" class="form-control form-control-sm w-auto" id="historySearchInput" placeholder="Tìm nhanh tiền sử..." style="width: 200px;">
+            </div>
+
+            <ul class="list-unstyled history-checklist" id="medicalHistoryChecklist">
+                @foreach (var item in danhMucTienSu)
+                {
+                    <li>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="TienSuDaChon" value="@item.MaTSYT" id="tsyt-@item.MaTSYT">
+                            <label class="form-check-label user-select-none" for="tsyt-@item.MaTSYT">@item.TenTSYT</label>
+                        </div>
+                    </li>
+                }
+            </ul>
+        </div>
+
+        <div id="vaccineIndicationSection" style="display:none;" class="mt-4 pt-3 border-top">
+            <div class="section-header border-bottom-0 mb-2">
+                <div class="section-icon bg-warning text-dark"><i class="bi bi-capsule"></i></div>
+                <h5 class="section-title">Chỉ Định Mũi Tiêm</h5>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <div class="card h-100 border shadow-none bg-light">
+                        <div class="card-body">
+                            <label class="form-label">Tìm & Chọn Vắc xin:</label>
+                            <div class="position-relative">
+                                <input type="text" class="form-control" id="vaccineSearchInput" placeholder="Nhập tên vắc xin..." autocomplete="off">
+                                <div id="vaccineSearchResults" class="list-group position-absolute w-100 mt-1 shadow" style="z-index: 1000; display:none;"></div>
+                            </div>
+                            <small class="text-muted d-block mt-2 fst-italic">* Hệ thống tự động đề xuất  có hạn dùng gần nhất (FEFO).</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="table-responsive border rounded bg-white">
+                        <table class="table table-custom table-hover align-middle mb-0">
+                            <thead>
+                                <tr><th>Tên Vắc Xin</th><th></th><th>Giá</th><th class="text-center">Xóa</th></tr>
+                            </thead>
+                            <tbody id="assignedVaccineTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="emptyVaccineMsg" class="text-center text-muted py-3 small bg-white border border-top-0 rounded-bottom">Chưa có chỉ định nào.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-5 pt-4 border-top">
+            <div class="section-header border-bottom-0">
+                <div class="section-icon bg-success text-white"><i class="bi bi-check-lg"></i></div>
+                <h5 class="section-title">Kết Luận Cuối Cùng</h5>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    @Html.LabelFor(m => m.KetLuan, "Kết luận", new { @class = "form-label" })
+                    @Html.DropDownListFor(m => m.KetLuan, new SelectList(new[] { "Đủ điều kiện", "Không đủ điều kiện" }), "-- Chọn kết luận --", new { @class = "form-select form-select-lg fw-bold", id = "KetLuan", required = "required" })
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Bác sĩ thực hiện</label>
+                    <input type="text" class="form-control form-control-lg bg-light" value="@tenBacSiKham" readonly>
+                </div>
+                <div class="col-12">
+                    @Html.LabelFor(m => m.GhiChu, "Ghi chú thêm", new { @class = "form-label" })
+                    @Html.TextAreaFor(m => m.GhiChu, new { @class = "form-control", rows = 3, placeholder = "Nhập ghi chú nếu có..." })
+                </div>
+            </div>
+
+            <div class="text-center mt-5">
+                <button type="submit" class="btn btn-success btn-lg" id="saveBtn">
+                    <i class="bi bi-save2-fill me-2"></i> HOÀN TẤT KHÁM
+                </button>
+            </div>
+        </div>
+    </section>
+}

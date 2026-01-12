@@ -1,0 +1,104 @@
+﻿@model IEnumerable<QLTiemChung_Web.Models.Vaccine>
+@using QLTiemChung_Web.Models
+
+@{
+    ViewBag.Title = "Danh sách Vaccine"; // Updated Title
+    Layout = "~/Areas/Admin/Views/Shared/_Layout_Admin.cshtml";
+
+    // Get filter lists from ViewBag
+    var loaiVaccineList = ViewBag.LoaiVaccineList as List<LoaiVaccine> ?? new List<LoaiVaccine>();
+    var nhaSanXuatList = ViewBag.NhaSanXuatList as List<NhaSanXuat> ?? new List<NhaSanXuat>();
+    // Get current filter/search values
+    string currentKeyword = ViewBag.CurrentKeyword ?? "";
+    int? currentMaLoai = ViewBag.CurrentMaLoai;
+    int? currentMaNSX = ViewBag.CurrentMaNSX;
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            @* === THAY ĐỔI 1: Đã đổi từ text-success sang text-primary === *@
+            <h2 class="fw-bold text-primary text-uppercase mb-0"><i class="bi bi-capsule-pill me-2"></i>Danh sách Vaccine</h2>
+            <small class="text-muted">Tra cứu và quản lý các loại vaccine trong hệ thống</small>
+        </div>
+        @* === THAY ĐỔI 2: Đã đổi từ btn-success sang btn-primary === *@
+        <a href="@Url.Action("CreateVaccine", "Vaccine", new { area = "Admin"})" class="btn btn-primary fw-semibold">
+            @* Use CreateVaccine action *@
+            <i class="bi bi-plus-circle"></i> Thêm Vaccine
+        </a>
+    </div>
+
+    @using (Html.BeginForm("DanhSachVaccine", "Vaccine", FormMethod.Get, new { @class = "row g-2 mb-4" }))
+    {
+        <div class="col-md-4">
+            <input type="text" name="keyword" value="@currentKeyword" class="form-control"
+                   placeholder="Tìm theo mã, tên hoặc mô tả...">
+        </div>
+        <div class="col-md-3">
+            <select name="maLoai" class="form-select">
+                <option value="">-- Loại vaccine --</option>
+                @foreach (var loai in loaiVaccineList)
+                {
+                    <option value="@loai.MaLoaiVaccine" selected="@(loai.MaLoaiVaccine == currentMaLoai)">
+                        @loai.TenLoaiVaccine
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="maNSX" class="form-select">
+                <option value="">-- Nhà sản xuất --</option>
+                @foreach (var nsx in nhaSanXuatList)
+                {
+                    <option value="@nsx.MaNSX" selected="@(nsx.MaNSX == currentMaNSX)">
+                        @nsx.TenNSX @(!string.IsNullOrEmpty(nsx.QuocGia) ? $"({nsx.QuocGia})" : "")
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-primary fw-semibold"><i class="bi bi-search"></i> Tìm kiếm</button>
+        </div>
+    }
+
+    <div id="vaccineCardListContainer">
+        @Html.Partial("_DanhSachVaccineTable", Model) @* Call the partial view here *@
+    </div>
+
+    @Html.Partial("~/Views/Shared/_Layout_Pagination.cshtml", new PagerViewModel
+    {
+        Page = ViewBag.Page,
+        PageSize = ViewBag.PageSize,
+        TotalCount = ViewBag.TotalCount,
+        DisplayPages = 5,
+        ActionName = "DanhSachVaccine",
+        RouteValues = new
+        {
+            area = "Admin",
+            keyword = currentKeyword, // Pass current search/filter values
+            maLoai = currentMaLoai,
+            maNSX = currentMaNSX
+        }
+    })
+</div>
+
+<style>
+    .vaccine-card {
+        transition: all 0.25s ease-in-out;
+        border-radius: 1rem;
+    }
+
+        .vaccine-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 123, 255, 0.15);
+        }
+
+    .description-truncate {
+        display: -webkit-box;
+        -webkit-line-clamp: 2; /* Limit to 2 lines */
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-height: 2.4em; /* Ensure space for 2 lines */
+    }
+</style>

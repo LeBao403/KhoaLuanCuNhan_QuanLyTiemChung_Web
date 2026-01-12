@@ -1,0 +1,202 @@
+﻿@{
+    ViewBag.Title = "Giới thiệu VNVC";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string apiKey = ViewBag.GoogleMapsApiKey;
+}
+
+@section Styles {
+    <link href="@Url.Content("~/Styles/_About.css")" rel="stylesheet">
+    <style>
+        /* (Bổ sung CSS cho animation nếu cần) */
+        @@keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@keyframes fadeInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @@keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+    </style>
+}
+
+<section class="hero-section-about" id="about-hero">
+    <div class="container text-center">
+        <h1 class="hero-title animate-fade-in">Về Hệ thống Tiêm chủng VNVC</h1>
+        <p class="hero-subtitle animate-fade-in">Tiên phong mang vắc xin chất lượng cao, dịch vụ 5 sao đến mọi miền đất nước.</p>
+    </div>
+</section>
+
+<section class="intro-section py-5">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6 animate-fade-in-left">
+                <img src="https://via.placeholder.com/600x400/007bff/ffffff?text=VNVC+Center+Image"
+                     onerror="this.onerror=null; this.src='https://placehold.co/600x400/007bff/ffffff?text=VNVC+Trung+T%C3%A2m'"
+                     alt="Trung tâm tiêm chủng VNVC hiện đại"
+                     class="img-fluid rounded shadow-lg">
+            </div>
+            <div class="col-lg-6 animate-fade-in-right">
+                <h2 class="section-heading text-primary">VNVC - Hơn cả một trung tâm tiêm chủng</h2>
+                <p class="lead text-secondary mb-4">
+                    Ra đời từ năm 2017, Hệ thống Trung tâm Tiêm chủng VNVC tự hào là đơn vị tiên phong trong lĩnh vực tiêm chủng dịch vụ cao cấp tại Việt Nam. Với sứ mệnh "Vì một Việt Nam không còn gánh nặng bệnh tật do vắc xin phòng ngừa", chúng tôi không ngừng nỗ lực mang đến nguồn vắc xin chất lượng, an toàn cùng trải nghiệm tiêm chủng 5 sao cho mọi gia đình Việt.
+                </p>
+                <p class="text-secondary">
+                    VNVC cam kết cung cấp đầy đủ các loại vắc xin cho trẻ em và người lớn, kể cả những vắc xin thường xuyên khan hiếm trên thị trường. Chúng tôi hợp tác trực tiếp với các nhà sản xuất vắc xin hàng đầu thế giới như GlaxoSmithKline (Bỉ), Sanofi Pasteur (Pháp), Pfizer (Mỹ), Merck Sharp & Dohme (Mỹ)... đảm bảo vắc xin chính hãng, chất lượng cao và giá thành hợp lý.
+                </p>
+                <a href="#centers" class="btn btn-primary btn-lg mt-3">Tìm trung tâm gần bạn <i class="fas fa-map-marker-alt ms-2"></i></a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="why-choose-section py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-heading text-primary">Tại sao hơn 10 triệu gia đình Việt chọn VNVC?</h2>
+            <p class="text-secondary lead">Chúng tôi mang đến sự an tâm và hài lòng tuyệt đối.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3 d-flex"><div class="why-card animate-feature-card flex-fill"><div class="why-icon icon-vaccine"><i class="fas fa-shield-virus"></i></div><h5>Vắc xin Chất Lượng</h5><p>Nguồn vắc xin đa dạng, nhập khẩu chính hãng, bảo quản chuẩn GSP quốc tế.</p></div></div>
+            <div class="col-md-6 col-lg-3 d-flex"><div class="why-card animate-feature-card flex-fill"><div class="why-icon icon-staff"><i class="fas fa-user-md"></i></div><h5>Đội ngũ Chuyên nghiệp</h5><p>100% bác sĩ, điều dưỡng có chứng chỉ an toàn tiêm chủng, tận tâm, thân thiện.</p></div></div>
+            <div class="col-md-6 col-lg-3 d-flex"><div class="why-card animate-feature-card flex-fill"><div class="why-icon icon-facility"><i class="fas fa-hospital-alt"></i></div><h5>Cơ sở Hiện đại</h5><p>Không gian sang trọng, phòng tiêm riêng, khu vui chơi cho trẻ, phòng chờ tiện nghi.</p></div></div>
+            <div class="col-md-6 col-lg-3 d-flex"><div class="why-card animate-feature-card flex-fill"><div class="why-icon icon-service"><i class="fas fa-concierge-bell"></i></div><h5>Dịch vụ Cao cấp</h5><p>Đặt lịch dễ dàng, nhắc lịch tự động, khám sàng lọc miễn phí, theo dõi sau tiêm.</p></div></div>
+        </div>
+    </div>
+</section>
+
+<section class="centers-section py-5" id="centers">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-heading text-primary">📍 Bản đồ Mạng lưới Trung tâm VNVC</h2>
+            <p class="text-secondary lead">Tìm kiếm và định vị các cơ sở gần bạn nhất.</p>
+        </div>
+
+        <div id="map" style="height: 600px; width: 100%; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);"></div>
+        <div class="text-center mt-5">
+            <a href="@Url.Action("DanhSachCoSo", "Home")" class="btn btn-primary btn-lg">
+                <i class="fas fa-search-location me-2"></i>Xem danh sách chi tiết
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="commitment-section py-5">
+</section>
+
+<section class="cta-section text-center text-white py-5">
+</section>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        // 1. Lấy dữ liệu cơ sở từ Controller (JSON)
+        var coSoTiemChung = @Html.Raw(ViewBag.CoSoJson);
+
+        // 2. Hàm khởi tạo bản đồ
+        function initMap() {
+            // Định vị tâm bản đồ (Ví dụ: Trung tâm Việt Nam)
+            const centerPosition = { lat: 16.0, lng: 108.0 };
+
+            // Khởi tạo bản đồ
+            const map = new google.maps.Map(document.getElementById("map"), {
+                zoom: 6, // Mức zoom ban đầu
+                center: centerPosition,
+            });
+
+            const infoWindow = new google.maps.InfoWindow();
+
+            // 3. Vòng lặp để đặt Markers cho từng cơ sở
+            coSoTiemChung.forEach(coSo => {
+                // Kiểm tra tọa độ hợp lệ
+                if (coSo.ViDo && coSo.KinhDo) {
+                    const marker = new google.maps.Marker({
+                        position: { lat: parseFloat(coSo.ViDo), lng: parseFloat(coSo.KinhDo) },
+                        map: map,
+                        title: coSo.Name,
+                    });
+
+                    // Thêm sự kiện khi click vào Marker
+                    marker.addListener("click", () => {
+                        infoWindow.setContent(
+                            `<div style="font-weight: bold; color: #0056b3;">${coSo.TenCoSo}</div>` +
+                            `<div>Địa chỉ: ${coSo.DiaChi}</div>` +
+                            `<div>Hotline: <a href="tel:${coSo.SDT}">${coSo.SDT}</a></div>`
+                        );
+                        infoWindow.open(map, marker);
+                    });
+                } else {
+                     console.warn(`Cơ sở ${coSo.TenCoSo} thiếu tọa độ.`);
+                }
+            });
+        }
+
+        // --- LOGIC ANIMATION (Giữ nguyên từ code cũ của bạn) ---
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    if (entry.target.classList.contains('animate-fade-in')) {
+                        entry.target.style.animation = 'fadeInUp 0.8s ease forwards';
+                    } else if (entry.target.classList.contains('animate-fade-in-left')) {
+                         entry.target.style.animation = 'fadeInLeft 0.8s ease forwards';
+                    } else if (entry.target.classList.contains('animate-fade-in-right')) {
+                         entry.target.style.animation = 'fadeInRight 0.8s ease forwards';
+                    } else if (entry.target.classList.contains('animate-feature-card')) {
+                        const delay = entry.target.getAttribute('data-delay') || '0s';
+                        entry.target.style.animation = `fadeInUp 0.6s ease forwards ${delay}`;
+                    }
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        // Khởi tạo các keyframes (vì View cũ của bạn có nó)
+        const styleSheet = document.styleSheets[0];
+        try {
+            styleSheet.insertRule(`@@keyframes fadeInLeft { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: translateX(0); } }`, styleSheet.cssRules.length);
+            styleSheet.insertRule(`@@keyframes fadeInRight { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }`, styleSheet.cssRules.length);
+        } catch (e) { console.warn("Could not insert keyframes, maybe they already exist?", e); }
+
+
+        document.querySelectorAll('.animate-fade-in, .animate-fade-in-left, .animate-fade-in-right, .animate-feature-card').forEach((el, index) => {
+             if (el.classList.contains('animate-feature-card')) {
+                 el.setAttribute('data-delay', `${index * 0.1}s`);
+             }
+             observer.observe(el);
+        });
+    </script>
+
+    <script src="https://maps.googleapis.com/maps/api/js?key=@apiKey&callback=initMap"
+            async defer>
+    </script>
+}

@@ -1,0 +1,315 @@
+﻿@model IEnumerable<QLTiemChung_Web.Models.HoaDonIndexViewModel>
+@using QLTiemChung_Web.Models
+
+@{
+    ViewBag.Title = "Quản lý Thanh toán";
+    Layout = "~/Areas/Staff/Views/Shared/_Layout_Staff.cshtml";
+
+    // Lấy Filter
+    var filter = ViewBag.CurrentFilter as HoaDonFilterModel ?? new HoaDonFilterModel();
+
+    // 1. LẤY THÔNG TIN HIỂN THỊ TỪ VIEW BAG (Được truyền từ Controller)
+    string tenNV = ViewBag.TenNhanVien as string;
+    string maNV = ViewBag.MaNhanVien as string;
+    string tenCoSo = ViewBag.TenCoSo as string;
+    string diaChiCoSo = ViewBag.DiaChiCoSo as string;
+    string viTriLamViec = ViewBag.TenPhong as string;
+
+    // Xử lý hiển thị vị trí (Nếu không có phòng thì hiện Quầy Thu Ngân)
+    if (string.IsNullOrEmpty(viTriLamViec) || viTriLamViec == "Chưa phân phòng")
+    {
+        viTriLamViec = "Quầy Thu Ngân";
+    }
+}
+
+@section Styles {
+    <style>
+        /* Khung Dashboard Card */
+        .dashboard-info-card {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+            border: 1px solid #edf2f9;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        /* Từng ô thông tin */
+        .info-segment {
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            position: relative;
+            height: 100%;
+            transition: all 0.2s;
+        }
+        .info-segment:hover { background-color: #f8fbff; }
+
+        /* Icon Box */
+        .icon-wrapper {
+            width: 52px; height: 52px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; margin-right: 1rem; flex-shrink: 0;
+        }
+
+        /* Màu Pastel */
+        .bg-blue-subtle { background-color: #e0f2fe; color: #0284c7; }   /* Xanh dương */
+        .bg-green-subtle { background-color: #dcfce7; color: #16a34a; }  /* Xanh lá */
+        .bg-orange-subtle { background-color: #ffedd5; color: #ea580c; } /* Cam */
+
+        /* Typography */
+        .dash-label {
+            font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;
+            color: #64748b; font-weight: 700; margin-bottom: 3px;
+        }
+        .dash-value {
+            font-size: 1.05rem; font-weight: 700; color: #1e293b; line-height: 1.2;
+        }
+
+        /* Vách ngăn dọc (chỉ hiện trên Desktop) */
+        .vertical-divider {
+            position: absolute; right: 0; top: 20%; height: 60%; width: 1px; background-color: #e2e8f0;
+        }
+        media (max-width: 991px) {
+            .vertical-divider { display: none; }
+            .info-segment { border-bottom: 1px solid #f1f5f9; }
+        }
+
+        /* Animation xuất hiện */
+        keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeInUp 0.5s ease-out forwards; }
+    </style>
+}
+
+<div class="container-fluid py-4">
+
+    <h3 class="fw-bold text-success mb-4 pb-2 border-bottom">
+        <i class="bi bi-wallet2 me-2"></i> QUẢN LÝ THANH TOÁN
+    </h3>
+
+    <div class="dashboard-info-card animate-fade-in">
+        <div class="row g-0">
+            <div class="col-lg-4 col-md-12">
+                <div class="info-segment">
+                    <div class="icon-wrapper bg-blue-subtle">
+                        <i class="bi bi-person-badge-fill"></i>
+                    </div>
+                    <div>
+                        <div class="dash-label">Nhân viên thu ngân</div>
+                        <div class="dash-value">@tenNV</div>
+                        <div class="small text-muted mt-1">
+                            <span class="badge bg-light text-dark border fw-normal">ID: @maNV</span>
+                        </div>
+                    </div>
+                    <div class="vertical-divider d-none d-lg-block"></div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-12">
+                <div class="info-segment">
+                    <div class="icon-wrapper bg-green-subtle">
+                        <i class="bi bi-cash-coin"></i>
+                    </div>
+                    <div>
+                        <div class="dash-label">Vị trí làm việc</div>
+                        <div class="dash-value">@viTriLamViec</div>
+                        <div class="small text-success fw-bold d-flex align-items-center mt-1">
+                            <i class="bi bi-dot fs-3 lh-1"></i> Đang hoạt động
+                        </div>
+                    </div>
+                    <div class="vertical-divider d-none d-lg-block"></div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-12">
+                <div class="info-segment">
+                    <div class="icon-wrapper bg-orange-subtle">
+                        <i class="bi bi-hospital-fill"></i>
+                    </div>
+                    <div style="min-width: 0;">
+                        <div class="dash-label">Cơ sở tiêm chủng</div>
+                        <div class="dash-value text-truncate" title="@tenCoSo">@tenCoSo</div>
+                        <div class="small text-muted text-truncate mt-1" title="@diaChiCoSo">
+                            <i class="bi bi-geo-alt-fill me-1"></i> @diaChiCoSo
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @* Hiển thị thông báo lỗi/thành công *@
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger shadow-sm border-0 mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ErrorMessage"]
+        </div>
+    }
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger shadow-sm border-0 mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> @ViewBag.ErrorMessage
+        </div>
+    }
+
+    <section class="filter-section mb-4 p-4 bg-white shadow rounded-lg">
+        <h5 class="section-title text-primary mb-3 fw-bold"><i class="bi bi-sliders me-2"></i> Bộ lọc nâng cao</h5>
+
+        @using (Html.BeginForm("Index", "ThuNgan", FormMethod.Get, new { @class = "row g-3 align-items-end", id = "filterForm" }))
+        {
+            <div class="col-md-3">
+                <label for="TrangThaiThanhToan" class="form-label text-muted fw-bold small">Trạng thái thanh toán</label>
+                @Html.DropDownListFor(m => filter.TrangThaiThanhToan, new SelectList(new[] { "Chưa thanh toán", "Đã thanh toán" }, filter.TrangThaiThanhToan), new { @class = "form-select search-input", id = "TrangThaiThanhToan" })
+            </div>
+
+            <div class="col-md-3">
+                <label for="SDT" class="form-label text-muted fw-bold small">Tên/SĐT Khách Hàng</label>
+                @Html.TextBoxFor(m => filter.SDT, new { @class = "form-control live-search-input", placeholder = "Nhập SĐT hoặc Tên", id = "SDT" })
+            </div>
+
+            <div class="col-md-3">
+                <label for="NgayBatDau" class="form-label text-muted fw-bold small">Từ Ngày Đăng ký</label>
+                @Html.TextBox("NgayBatDau", filter.NgayDangKy.HasValue ? filter.NgayDangKy.Value.ToString("yyyy-MM-dd") : "", new { @class = "form-control search-input", type = "date", id = "NgayBatDau" })
+            </div>
+
+            <div class="col-md-3">
+                <label for="NgayKetThuc" class="form-label text-muted fw-bold small">Đến Ngày Đăng ký</label>
+                @Html.TextBox("NgayKetThuc", filter.NgayKetThuc.HasValue ? filter.NgayKetThuc.Value.ToString("yyyy-MM-dd") : "", new { @class = "form-control search-input", type = "date", id = "NgayKetThuc" })
+            </div>
+
+            <div class="col-md-3 d-grid mt-4">
+                <button type="button" id="btnRefresh" class="btn btn-outline-primary fw-bold">
+                    <i class="bi bi-arrow-clockwise me-2"></i> Làm mới
+                </button>
+            </div>
+        }
+    </section>
+
+    <hr class="my-4">
+
+    <div id="HoaDonListContainer">
+        @Html.Partial("_HoaDonListPartial", Model)
+    </div>
+</div>
+
+@* --- MODAL XÁC NHẬN THANH TOÁN (GIỮ NGUYÊN) --- *@
+<div class="modal fade" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="paymentModalLabel"><i class="bi bi-cash me-2"></i> Xác nhận Thanh toán</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">Xác nhận đã nhận khoản thanh toán cho phiếu đăng ký <span id="modalMaPDK" class="fw-bold fs-5 text-primary"></span>?</p>
+                <p class="fs-5 fw-bold text-danger mt-3">Tổng tiền phải thu: <span id="modalTongNo"></span> VNĐ</p>
+                <div class="mb-3 mt-3">
+                    <label for="hinhThucTT" class="form-label fw-bold">Hình thức thanh toán:</label>
+                    <select class="form-select" id="hinhThucTT">
+                        <option value="Tiền mặt">Tiền mặt</option>
+                        <option value="Chuyển khoản">Chuyển khoản</option>
+                        <option value="Thẻ">Thẻ</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-success fw-bold" id="btnSubmitPayment">
+                    <i class="bi bi-check-circle me-1"></i> Xác nhận Thu tiền
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // ... (GIỮ NGUYÊN CODE JS CŨ CỦA BẠN) ...
+            var typingTimer;
+            var doneTypingInterval = 500;
+            var currentMaPDK = 0;
+
+            function loadHoaDon(page) {
+                var formData = {
+                    SDT: $('#SDT').val(),
+                    TrangThaiThanhToan: $('#TrangThaiThanhToan').val(),
+                    NgayDangKy: $('#NgayBatDau').val(),
+                    NgayKetThuc: $('#NgayKetThuc').val(),
+                    page: page
+                };
+                $('#HoaDonListContainer').html('<div class="text-center p-5"><div class="spinner-border text-success" role="status"></div><div class="mt-2 text-muted">Đang tải dữ liệu...</div></div>');
+                $.ajax({
+                    url: '@Url.Action("Index", "ThuNgan")',
+                    type: 'GET',
+                    data: formData,
+                    success: function (result) {
+                        $('#HoaDonListContainer').html(result);
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("AJAX Error:", error);
+                        $('#HoaDonListContainer').html('<div class="alert alert-danger p-4">Lỗi tải dữ liệu. Vui lòng thử lại.</div>');
+                    }
+                });
+            }
+
+            $('.live-search-input').on('keyup', function () {
+                clearTimeout(typingTimer);
+                typingTimer = setTimeout(function() { loadHoaDon(1); }, doneTypingInterval);
+            });
+
+            $('.search-input').on('change', function () { loadHoaDon(1); });
+
+            $('#btnRefresh').on('click', function () {
+                $('#TrangThaiThanhToan').val('Chưa thanh toán');
+                $('#NgayBatDau').val('');
+                $('#NgayKetThuc').val('');
+                $('#SDT').val('');
+                loadHoaDon(1);
+            });
+
+            $(document).on('click', '.pagination a', function (e) {
+                e.preventDefault();
+                var pageUrl = $(this).attr('href');
+                var page = new URLSearchParams(pageUrl.substring(pageUrl.indexOf('?'))).get("page");
+                loadHoaDon(page);
+            });
+
+            $('#paymentModal').on('show.bs.modal', function (event) {
+                var button = $(event.relatedTarget);
+                currentMaPDK = button.data('ma-pdk');
+                var tongNo = button.data('tong-no');
+                var modal = $(this);
+                modal.find('#modalMaPDK').text('#' + currentMaPDK);
+                modal.find('#modalTongNo').text(tongNo);
+            });
+
+            $('#btnSubmitPayment').on('click', function () {
+                var hinhThucTT = $('#hinhThucTT').val();
+                var $btn = $(this);
+                $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Đang xử lý...');
+
+                $.ajax({
+                    url: '@Url.Action("ConfirmPayment", "ThuNgan")',
+                    type: 'POST',
+                    data: { maPhieuDK: currentMaPDK, hinhThucTT: hinhThucTT },
+                    success: function (response) {
+                        $('#paymentModal').modal('hide');
+                        if (response.success) {
+                            alert(response.message);
+                            loadHoaDon(1);
+                        } else {
+                            alert('Lỗi: ' + response.message);
+                        }
+                    },
+                    error: function () {
+                        $('#paymentModal').modal('hide');
+                        alert('Lỗi kết nối hoặc lỗi server.');
+                    },
+                    complete: function() {
+                        $btn.prop('disabled', false).html('<i class="bi bi-check-circle me-1"></i> Xác nhận Thu tiền');
+                    }
+                });
+            });
+        });
+    </script>
+}

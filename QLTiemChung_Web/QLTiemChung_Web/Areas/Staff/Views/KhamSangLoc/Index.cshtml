@@ -1,0 +1,443 @@
+﻿@model QLTiemChung_Web.Models.KhamSangLocSubmitModel
+@using QLTiemChung_Web.Models
+
+@{
+    ViewBag.Title = "Khám Sàng Lọc";
+    Layout = "~/Areas/Staff/Views/Shared/_Layout_Staff.cshtml";
+
+    // Lấy thông tin hiển thị
+    string maBacSiKham = Session["MaNV"] as string;
+    string tenBacSiKham = Session["HoTen"] as string;
+    var danhMucTienSu = ViewBag.DanhMucTienSu as List<DanhMucTienSuYTe> ?? new List<DanhMucTienSuYTe>();
+
+    // Thông tin khách hàng (Lấy từ Controller qua ViewBag)
+    string tenKhachHang = ViewBag.TenKhachHang as string ?? "Khách hàng";
+    string ngaySinhStr = ViewBag.NgaySinh != null ? ((DateTime)ViewBag.NgaySinh).ToString("dd/MM/yyyy") : "...";
+    string gioiTinh = ViewBag.GioiTinh as string ?? "...";
+}
+
+@section Styles {
+    <link href="@Url.Content("~/Styles/_KhamSangLoc.css")" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+    <style>
+        .dashboard-info-card {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+            border: 1px solid #edf2f9;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .info-segment {
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            position: relative;
+            height: 100%;
+            transition: all 0.2s;
+        }
+
+        .info-segment:hover { background-color: #f8fbff; }
+
+        .icon-wrapper {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+
+        .bg-blue-subtle { background-color: #e0f2fe; color: #0284c7; }
+        .bg-green-subtle { background-color: #dcfce7; color: #16a34a; }
+        .bg-orange-subtle { background-color: #ffedd5; color: #ea580c; }
+
+        .dash-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #64748b;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .dash-value {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #1e293b;
+            line-height: 1.2;
+        }
+
+        .vertical-divider {
+            position: absolute;
+            right: 0;
+            top: 20%;
+            height: 60%;
+            width: 1px;
+            background-color: #e2e8f0;
+        }
+
+        @@media (max-width: 991px) {
+            .vertical-divider { display: none; }
+            .info-segment { border-bottom: 1px solid #f1f5f9; }
+        }
+    </style>
+}
+
+<main class="container py-5">
+
+    <h1 class="page-title">Phiếu Khám Sàng Lọc</h1>
+
+    @* --- 1. DASHBOARD THÔNG TIN --- *@
+    <div class="dashboard-info-card animate-fade-in">
+        <div class="row g-0">
+            <div class="col-lg-4 col-md-12">
+                <div class="info-segment">
+                    <div class="icon-wrapper bg-blue-subtle">
+                        <i class="bi bi-person-badge-fill"></i>
+                    </div>
+                    <div>
+                        <div class="dash-label">Bác sĩ khám</div>
+                        <div class="dash-value">@tenBacSiKham</div>
+                        <div class="small text-muted mt-1">ID: @maBacSiKham</div>
+                    </div>
+                    <div class="vertical-divider d-none d-lg-block"></div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-12">
+                <div class="info-segment">
+                    <div class="icon-wrapper bg-green-subtle">
+                        <i class="bi bi-door-open-fill"></i>
+                    </div>
+                    <div>
+                        <div class="dash-label">Phòng làm việc</div>
+                        <div class="dash-value">@ViewBag.TenPhong</div>
+                        <div class="small text-success fw-bold d-flex align-items-center mt-1">
+                            <i class="bi bi-dot fs-3 lh-1"></i> Đang hoạt động
+                        </div>
+                    </div>
+                    <div class="vertical-divider d-none d-lg-block"></div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-12">
+                <div class="info-segment">
+                    <div class="icon-wrapper bg-orange-subtle">
+                        <i class="bi bi-hospital-fill"></i>
+                    </div>
+                    <div style="min-width: 0;">
+                        <div class="dash-label">Cơ sở tiêm chủng</div>
+                        <div class="dash-value text-truncate" title="@ViewBag.TenCoSo">@ViewBag.TenCoSo</div>
+                        <div class="small text-muted text-truncate mt-1" title="@ViewBag.DiaChiCoSo">
+                            <i class="bi bi-geo-alt-fill me-1"></i> @ViewBag.DiaChiCoSo
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* --- THÔNG BÁO --- *@
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success shadow-sm border-0 rounded-3 mb-4">
+            <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger shadow-sm border-0 rounded-3 mb-4">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @* --- 2. LỌC DANH SÁCH --- *@
+    <section class="card-modern" id="searchSection">
+        <div class="section-header">
+            <div class="section-icon"><i class="bi bi-search"></i></div>
+            <h5 class="section-title">Lọc Danh Sách Hẹn</h5>
+        </div>
+
+        <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label for="searchPhone" class="form-label">Số điện thoại</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-telephone"></i></span>
+                    <input type="tel" class="form-control" id="searchPhone" placeholder="Nhập SĐT (VD: 0909...)">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <label for="searchNgayHen" class="form-label">Ngày hẹn <span class="text-danger">*</span></label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-calendar"></i></span>
+                    <input type="text" class="form-control" id="searchNgayHen" placeholder="Chọn ngày...">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <button type="button" class="btn btn-primary w-100" id="searchBtn">
+                    <i class="bi bi-filter me-2"></i> Lọc Dữ Liệu
+                </button>
+            </div>
+        </div>
+    </section>
+
+    @* --- 3. DANH SÁCH BỆNH NHÂN --- *@
+    <section class="card-modern" id="patientListSection">
+        <div class="section-header">
+            <div class="section-icon"><i class="bi bi-list-task"></i></div>
+            <h5 class="section-title">Danh Sách Bệnh Nhân (<span id="listDateDisplay" class="text-primary"></span>)</h5>
+        </div>
+
+        <div id="searchSpinner" class="text-center py-4">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="text-muted mt-2">Đang tải dữ liệu...</p>
+        </div>
+
+        <div id="patientListContainer" class="list-group list-group-flush"></div>
+
+        <div id="noPatientsMessage" class="alert alert-light text-center border-0" style="display: none;">
+            <img src="https://cdn-icons-png.flaticon.com/512/7486/7486744.png" width="60" class="mb-3 opacity-50">
+            <p class="text-muted fw-bold">Không tìm thấy lịch hẹn nào.</p>
+        </div>
+    </section>
+
+    @* --- 4. THÔNG TIN HÀNH CHÍNH BỆNH NHÂN (JS điền vào) --- *@
+    <section class="card-modern animate-fade-in" id="patientInfoContainer">
+        <div class="section-header">
+            <div class="section-icon"><i class="bi bi-person-vcard"></i></div>
+            <h5 class="section-title">Thông Tin Hành Chính</h5>
+        </div>
+
+        <div class="patient-info-box">
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="info-label"><i class="bi bi-person me-1"></i> Họ tên</div>
+                    <div class="info-value text-primary" id="patientName">...</div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="info-label"><i class="bi bi-upc-scan me-1"></i> Mã KH</div>
+                    <div class="info-value" id="patientMaKH">...</div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="info-label"><i class="bi bi-cake2 me-1"></i> Ngày sinh</div>
+                    <div class="info-value" id="patientDob">...</div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="info-label"><i class="bi bi-gender-ambiguous me-1"></i> Giới tính</div>
+                    <div class="info-value" id="patientGender">...</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    @* --- 5. FORM KHÁM SÀNG LỌC (ĐÃ CÓ NÚT IN) --- *@
+    @using (Html.BeginForm("Index", "KhamSangLoc", FormMethod.Post, new { id = "screeningForm" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.MaPhieu, new { id = "maPhieu" })
+        @Html.HiddenFor(m => m.MaKH, new { id = "maKH_hidden" })
+        @Html.HiddenFor(m => m.MaBacSiKham, new { id = "maBacSiKham" })
+
+        <section class="card-modern animate-fade-in" id="screeningFormContainer">
+
+            <div class="section-header">
+                <div class="section-icon"><i class="bi bi-activity"></i></div>
+                <h5 class="section-title">Kết Quả Khám Lâm Sàng</h5>
+            </div>
+
+            <div class="bg-light p-4 rounded-3 mb-4 border">
+                <h6 class="text-primary fw-bold mb-3 text-uppercase small ls-1">Chỉ số sức khỏe</h6>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Ngày Khám</label>
+                        @Html.TextBoxFor(m => m.NgayKham, "{0:yyyy-MM-dd}", new
+                        {
+                            @class = "form-control",
+                            id = "ngayKham",
+                            @readonly = "readonly",
+                            tabindex = "-1",
+                            style = "background-color: #e9ecef; font-weight: bold; pointer-events: none;"
+                        })
+                    </div>
+                    <div class="col-md-4 col-6">@Html.LabelFor(m => m.ChieuCao, "Chiều cao (cm)", new { @class = "form-label" }) @Html.TextBoxFor(m => m.ChieuCao, new { @class = "form-control", type = "number", step = "0.1" })</div>
+                    <div class="col-md-4 col-6">@Html.LabelFor(m => m.CanNang, "Cân nặng (kg)", new { @class = "form-label" }) @Html.TextBoxFor(m => m.CanNang, new { @class = "form-control", type = "number", step = "0.1" })</div>
+                    <div class="col-md-4 col-6">@Html.LabelFor(m => m.Mach, "Mạch (l/p)", new { @class = "form-label" }) @Html.TextBoxFor(m => m.Mach, new { @class = "form-control", type = "number" })</div>
+                    <div class="col-md-4 col-6">@Html.LabelFor(m => m.HuyetAp, "Huyết áp (mmHg)", new { @class = "form-label" }) @Html.TextBoxFor(m => m.HuyetAp, new { @class = "form-control" })</div>
+                    <div class="col-md-4 col-12">@Html.LabelFor(m => m.NhipTho, "Nhịp thở (l/p)", new { @class = "form-label" }) @Html.TextBoxFor(m => m.NhipTho, new { @class = "form-control", type = "number" })</div>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <label class="form-label fw-bold mb-0">Tiền sử bệnh lý:</label>
+                    <input type="text" class="form-control form-control-sm w-auto" id="historySearchInput" placeholder="Tìm nhanh tiền sử..." style="width: 200px;">
+                </div>
+
+                <ul class="list-unstyled history-checklist" id="medicalHistoryChecklist">
+                    @foreach (var item in danhMucTienSu)
+                    {
+                        <li>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="TienSuDaChon" value="@item.MaTSYT" id="tsyt-@item.MaTSYT">
+                                <label class="form-check-label user-select-none" for="tsyt-@item.MaTSYT">@item.TenTSYT</label>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+
+            <div id="vaccineIndicationSection" style="display:none;" class="mt-4 pt-3 border-top">
+                <div class="section-header border-bottom-0 mb-2">
+                    <div class="section-icon bg-warning text-dark"><i class="bi bi-capsule"></i></div>
+                    <h5 class="section-title">Chỉ Định Mũi Tiêm</h5>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-lg-5">
+                        <div class="card h-100 border shadow-none bg-light">
+                            <div class="card-body">
+                                <label class="form-label">Tìm & Chọn Vắc xin:</label>
+                                <div class="position-relative">
+                                    <input type="text" class="form-control" id="vaccineSearchInput" placeholder="Nhập tên vắc xin..." autocomplete="off">
+                                    <div id="vaccineSearchResults" class="list-group position-absolute w-100 mt-1 shadow" style="z-index: 1000; display:none;"></div>
+                                </div>
+                                <small class="text-muted d-block mt-2 fst-italic">* Hệ thống tự động đề xuất có hạn dùng gần nhất (FEFO).</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-7">
+                        <div class="table-responsive border rounded bg-white">
+                            <table class="table table-custom table-hover align-middle mb-0">
+                                <thead>
+                                    <tr><th>Tên Vắc Xin</th><th></th><th>Giá</th><th class="text-center">Xóa</th></tr>
+                                </thead>
+                                <tbody id="assignedVaccineTableBody"></tbody>
+                            </table>
+                        </div>
+                        <div id="emptyVaccineMsg" class="text-center text-muted py-3 small bg-white border border-top-0 rounded-bottom">Chưa có chỉ định nào.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-top">
+                <div class="section-header border-bottom-0">
+                    <div class="section-icon bg-success text-white"><i class="bi bi-check-lg"></i></div>
+                    <h5 class="section-title">Kết Luận Cuối Cùng</h5>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        @Html.LabelFor(m => m.KetLuan, "Kết luận", new { @class = "form-label" })
+                        @Html.DropDownListFor(m => m.KetLuan, new SelectList(new[] { "Đủ điều kiện", "Không đủ điều kiện" }), "-- Chọn kết luận --", new { @class = "form-select form-select-lg fw-bold", id = "KetLuan", required = "required" })
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Bác sĩ thực hiện</label>
+                        <input type="text" class="form-control form-control-lg bg-light" value="@tenBacSiKham" readonly>
+                    </div>
+                    <div class="col-12">
+                        @Html.LabelFor(m => m.GhiChu, "Ghi chú thêm", new { @class = "form-label" })
+                        @Html.TextAreaFor(m => m.GhiChu, new { @class = "form-control", rows = 3, placeholder = "Nhập ghi chú nếu có..." })
+                    </div>
+                </div>
+
+                @* --- NÚT BẤM HOẠT ĐỘNG CHUẨN --- *@
+                <div class="text-center mt-5 d-flex justify-content-center gap-3">
+                    @* Nút In Phiếu: Bấm vào -> Lưu Ajax -> Có Mã -> Mở tab In *@
+                    <button type="button" class="btn btn-outline-primary btn-lg" id="btnSaveAndPrint">
+                        <i class="bi bi-printer-fill me-2"></i> LƯU & IN PHIẾU KẾT QUẢ
+                    </button>
+
+                    @* Nút Submit truyền thống *@
+                    <button type="submit" class="btn btn-success btn-lg" id="saveBtn">
+                        <i class="bi bi-save2-fill me-2"></i> HOÀN TẤT KHÁM
+                    </button>
+                </div>
+            </div>
+        </section>
+    }
+
+</main>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/vn.js"></script>
+    <script src="@Url.Content("~/Scripts/KhamSangLoc.js")"></script>
+
+    <script>
+        // Cấu hình URL cho file JS ngoài
+        const kslConfig = {
+            urls: {
+                searchHenKham: '@Url.Action("SearchHenKham", "KhamSangLoc")',
+                getTienSu: '@Url.Action("GetTienSuBenhNhan", "KhamSangLoc")',
+                getPhieuKham: '@Url.Action("GetPhieuKhamSangLoc", "KhamSangLoc")',
+                getDanhSachMuiTiem: '@Url.Action("GetDanhSachMuiTiem", "KhamSangLoc")',
+                searchVaccine: '@Url.Action("SearchVaccine", "KhamSangLoc")',
+                addVaccine: '@Url.Action("AddVaccine", "KhamSangLoc")',
+                removeVaccine: '@Url.Action("RemoveVaccine", "KhamSangLoc")'
+            },
+            maBacSi: '@(Session["MaNV"] as string)'
+        };
+        initializeKhamSangLoc(kslConfig);
+
+        // --- SCRIPT XỬ LÝ LƯU & IN (AJAX) ---
+        $(document).ready(function () {
+            $('#btnSaveAndPrint').click(function (e) {
+                e.preventDefault();
+
+                var form = $('#screeningForm');
+
+                // 1. Kiểm tra nhập liệu
+                if (!form[0].checkValidity()) {
+                    form[0].reportValidity();
+                    return;
+                }
+
+                var btn = $(this);
+                var originalContent = btn.html();
+
+                // Hiệu ứng đang lưu
+                btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Đang lưu...');
+
+                // 2. Gửi AJAX Lưu
+                $.ajax({
+                    url: form.attr('action'),
+                    type: 'POST',
+                    data: form.serialize(),
+                    success: function (res) {
+                        btn.prop('disabled', false).html(originalContent);
+
+                        // 3. Xử lý kết quả trả về
+                        if (res.success) {
+                            var maPhieu = res.maPhieu; // Lấy mã phiếu MỚI từ server trả về
+
+                            if (maPhieu && maPhieu != 0) {
+                                // Cập nhật lại vào ô input ẩn để đồng bộ
+                                $('#maPhieu').val(maPhieu);
+
+                                // MỞ TRANG IN TRONG TAB MỚI
+                                var urlIn = '@Url.Action("InPhieuKham", "KhamSangLoc", new { Area = "Staff" })' + '?maPhieu=' + maPhieu;
+                                window.open(urlIn, '_blank');
+                            } else {
+                                alert("Lưu thành công nhưng không lấy được Mã phiếu để in.");
+                            }
+                        } else {
+                            // Lỗi logic từ server (vd: chưa chọn kết luận...)
+                            alert("Lỗi: " + (res.message || "Không thể lưu phiếu khám."));
+                        }
+                    },
+                    error: function () {
+                        alert("Lỗi kết nối tới máy chủ.");
+                        btn.prop('disabled', false).html(originalContent);
+                    }
+                });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,193 @@
+﻿@model QLTiemChung_Web.Models.ChiTietPhieuViewModel
+
+@{
+    ViewBag.Title = $"Thực hiện tiêm - Phiếu #{Model.MaPhieuTiem}";
+    Layout = "~/Areas/Staff/Views/Shared/_Layout_Staff.cshtml";
+}
+
+@section Styles {
+    <link href="@Url.Content("~/Styles/_ThucHienTiem.css")" rel="stylesheet" />
+}
+
+<div class="container py-4 py-md-5 page-wrapper">
+
+    <a class="btn btn-light border shadow-sm mb-3" href="@Url.Action("Index")">
+        <i class="bi bi-arrow-left me-2"></i> Quay lại danh sách
+    </a>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    @Html.ValidationSummary(false, "", new { @class = "alert alert-danger" })
+
+
+    @* ========= 1. THÔNG TIN CHUNG (BỆNH NHÂN, SÀNG LỌC) ========= *@
+    <section class="view-section mb-4">
+        <h5 class="section-title">1. Thông tin bệnh nhân (Phiếu #@Model.MaPhieuTiem, STT: @Model.STT)</h5>
+        <div class="info-block patient row g-0 align-items-center mb-3">
+            <div class="col-auto">
+                <div class="icon-wrapper me-3"><i class="bi bi-person-fill"></i></div>
+            </div>
+            <div class="col">
+                <h5 class="info-title mb-1">@Model.BenhNhanInfo.HoTen</h5>
+                <p class="mb-0 text-muted">
+                    Mã KH: <strong>@Model.BenhNhanInfo.MaKH</strong> |
+                    Ngày sinh: <strong>@Model.BenhNhanInfo.NgaySinh.ToString("dd/MM/yyyy")</strong> |
+                    Giới tính: <strong>@Model.BenhNhanInfo.GioiTinh</strong>
+                </p>
+            </div>
+        </div>
+
+        <h5 class="section-title mt-4">2. Kết quả sàng lọc</h5>
+        <div class="info-block screening-pass row g-0 align-items-center mb-3">
+            <div class="col-auto">
+                <div class="icon-wrapper me-3"><i class="bi bi-check-lg"></i></div>
+            </div>
+            <div class="col">
+                <h5 class="info-title mb-1">@Model.KhamSangLocInfo.KetLuan</h5>
+                <p class="mb-0 text-muted">
+                    Bác sĩ khám: <strong>@Model.KhamSangLocInfo.TenBacSiKham</strong> |
+                    Ghi chú: <strong>@(Model.KhamSangLocInfo.GhiChu ?? "Không có")</strong>
+                </p>
+            </div>
+        </div>
+
+        <div class="medical-history-block">
+            <div class="history-title">
+                <i class="bi bi-shield-fill-exclamation"></i>
+                <span>Tiền sử bệnh lý cần lưu ý:</span>
+            </div>
+
+            @if (Model.TienSuBenhNhan != null && Model.TienSuBenhNhan.Any())
+            {
+                <ul class="history-list">
+                    @foreach (var tienSu in Model.TienSuBenhNhan)
+                    {
+                        <li><span class="badge text-bg-danger">@tienSu</span></li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <div style="padding: 10px 15px; color: #6c757d;">
+                    Không có tiền sử bệnh lý nào được ghi nhận.
+                </div>
+            }
+        </div>
+    </section>
+
+    <hr class="my-5">
+
+    @* ========= 2. DANH SÁCH MŨI TIÊM  ========= *@
+    <h5 class="section-title">3. Các mũi tiêm thực hiện</h5>
+
+    @foreach (var muiTiem in Model.DanhSachMuiTiem)
+    {
+        <section class="view-section mb-4">
+            @using (Html.BeginForm("HoanThanhMuiTiem", "ThucHienTiem", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                @Html.HiddenFor(m => m.FormModel.MaChiTietPhieuTiem, new { Value = muiTiem.MaChiTietPhieuTiem })
+                @Html.HiddenFor(m => m.FormModel.MaPhieuTiem, new { Value = Model.MaPhieuTiem })
+
+
+                if (muiTiem.DaTiem)
+                {
+                    <div class="alert alert-success d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            <strong>Đã hoàn thành.</strong>
+                            <small>BS Tiêm: @muiTiem.TenBacSiTiem</small>
+                        </div>
+                        <small>Bạn có thể cập nhật lại thông tin bên dưới.</small>
+                    </div>
+                }
+
+                <h2 class="fw-bold text-primary-emphasis">@muiTiem.TenVaccine</h2>
+                <p class="fs-5 text-muted mb-4">@muiTiem.LoaiTiem</p>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">Mã Lô</label>
+                        <input type="text" class="form-control form-control-lg" value="@muiTiem.MaLo" readonly>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">Hạn sử dụng</label>
+                        <input type="text" class="form-control form-control-lg" value="@muiTiem.HanSuDung.ToString("dd/MM/yyyy")" readonly>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">Bác sĩ tiêm (Bạn)</label>
+                        <input type="text" class="form-control form-control-lg" value="@Model.TenBacSiTiem_Login" readonly>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <h5 class="section-title">Ghi chú thực hiện</h5>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Ghi chú lúc tiêm (vị trí, phản ứng...)</label>
+                    <textarea class="form-control" name="GhiChu" rows="4" placeholder="Ví dụ: Tiêm bắp đùi trái, bệnh nhân hợp tác tốt...">@muiTiem.GhiChu</textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Tình trạng sau tiêm (30 phút)</label>
+                    <textarea class="form-control" name="TinhTrangSauTiem" rows="5" placeholder="Ví dụ: Bình thường, không sốt, không nổi mẩn...">@muiTiem.TinhTrangSauTiem</textarea>
+                </div>
+
+                <div class="alert alert-warning d-flex align-items-center mt-4" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+                    <div>
+                        <strong>Lưu ý:</strong> Chỉ nhấn "Hoàn thành" sau khi đã theo dõi bệnh nhân đủ 30 phút (nếu là lần đầu).
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg px-4">
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        @(muiTiem.DaTiem ? "Cập Nhật Mũi Tiêm" : "Hoàn Thành Mũi Tiêm")
+                    </button>
+                </div>
+            } 
+        </section>
+    }
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script>
+        $(document).ready(function () {
+            $('form').each(function (i) {
+                var form = $(this);
+                var maCTPT = form.find('input[name$="MaChiTietPhieuTiem"]').val();
+
+                if (maCTPT) {
+                    // Đổi tên các trường nhập liệu
+                    form.find('textarea[name$="GhiChu"]').attr('name', 'GhiChu_' + maCTPT);
+                    form.find('textarea[name$="TinhTrangSauTiem"]').attr('name', 'TinhTrangSauTiem_' + maCTPT);
+
+                    form.find('input[name$="MaChiTietPhieuTiem"]').attr('name', 'MaChiTietPhieuTiem_' + maCTPT);
+                    form.find('input[name$="MaPhieuTiem"]').attr('name', 'MaPhieuTiem_' + maCTPT);
+                }
+            });
+
+            // Khi submit form NÀY
+            $('form').on('submit', function () {
+                // Đổi tên lại để Model Binder nhận diện
+                $(this).find('textarea[name^="GhiChu_"]').attr('name', 'GhiChu');
+                $(this).find('textarea[name^="TinhTrangSauTiem_"]').attr('name', 'TinhTrangSauTiem');
+
+                $(this).find('input[name^="MaChiTietPhieuTiem_"]').attr('name', 'MaChiTietPhieuTiem');
+                $(this).find('input[name^="MaPhieuTiem_"]').attr('name', 'MaPhieuTiem');
+            });
+        });
+    </script>
+}

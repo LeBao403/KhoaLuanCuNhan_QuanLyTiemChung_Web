@@ -1,0 +1,121 @@
+﻿@model IEnumerable<QLTiemChung_Web.Models.HoSoTiem>
+@using System.Linq
+@using System.Web.Mvc
+@{
+    ViewBag.Title = "Hồ sơ tiêm chủng";
+    ViewBag.ActiveMenu = "record"; // để sidebar active đúng
+    Layout = "~/Views/Shared/_LayoutProfile.cshtml";
+
+    var selectedMaKH = ViewBag.SelectedMaKH as string;
+}
+
+@section PageHeader {
+    <div class="content-header">
+        <div>
+            <h2>Hồ sơ tiêm chủng</h2>
+            <div class="text-muted mt-1">
+                Mã khách hàng: <strong>@ViewBag.MaKH</strong>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- FORM LỌC -->
+<form id="filterForm" method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <label class="form-label mb-1">Người tiêm</label>
+        <select name="selectedMaKH" class="form-select form-select-sm auto-submit">
+            @foreach (var item in (IEnumerable<SelectListItem>)ViewBag.NguoiTiemList)
+            {
+                <option value="@item.Value" @(item.Selected ? "selected" : "")>@item.Text</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <label class="form-label mb-1">Từ ngày</label>
+        <input type="date" name="fromDate"
+               value="@(ViewBag.FromDate != null ? ((DateTime)ViewBag.FromDate).ToString("yyyy-MM-dd") : "")"
+               class="form-control form-control-sm auto-submit" />
+    </div>
+
+    <div class="col-md-3">
+        <label class="form-label mb-1">Đến ngày</label>
+        <input type="date" name="toDate"
+               value="@(ViewBag.ToDate != null ? ((DateTime)ViewBag.ToDate).ToString("yyyy-MM-dd") : "")"
+               class="form-control form-control-sm auto-submit" />
+    </div>
+
+    <div class="col-md-3">
+        <label class="form-label mb-1">Vaccine</label>
+        <input type="text" name="vaccineKeyword"
+               value="@(ViewBag.VaccineKeyword ?? "")"
+               class="form-control form-control-sm"
+               placeholder="Tên hoặc mã" />
+    </div>
+</form>
+
+<!-- TABLE -->
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Mã phiếu</th>
+                <th>Ngày tiêm</th>
+                <th>Vaccine</th>
+                <th>Mũi thứ</th>
+                <th>Cơ sở tiêm</th>
+                <th class="text-center">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!(Model?.Any() ?? false))
+            {
+                <tr>
+                    <td colspan="6" class="text-center text-muted">
+                        Chưa có hồ sơ tiêm chủng phù hợp.
+                    </td>
+                </tr>
+            }
+            else
+            {
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.MaPhieu</td>
+                        <td>@item.NgayTiem.ToString("dd/MM/yyyy")</td>
+                        <td>@item.TenVacXin</td>
+                        <td>@item.MuiThuMay</td>
+                        <td>@item.CoSoTiem</td>
+                        <td class="text-center">
+                            <a class="btn btn-sm btn-outline-primary"
+                               href="@Url.Action("ChiTietPhieuTiem","KhachHang", new { id = item.MaPhieu, maKHTiem = selectedMaKH })">
+                                Chi tiết
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+<script>
+    // Tự submit khi đổi người tiêm / ngày
+    document.querySelectorAll('#filterForm .auto-submit').forEach(function (el) {
+        el.addEventListener('change', function () {
+            document.getElementById('filterForm').submit();
+        });
+    });
+
+    // Nhấn Enter trong ô Vaccine để lọc
+    const vaccineInput = document.querySelector('input[name="vaccineKeyword"]');
+    if (vaccineInput) {
+        vaccineInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.getElementById('filterForm').submit();
+            }
+        });
+    }
+</script>

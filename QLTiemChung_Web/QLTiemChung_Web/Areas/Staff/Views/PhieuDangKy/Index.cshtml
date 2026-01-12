@@ -1,0 +1,287 @@
+﻿@model IEnumerable<QLTiemChung_Web.Models.PhieuDangKyViewModel>
+@using QLTiemChung_Web.Models
+
+@{
+    ViewBag.Title = "Tra cứu Phiếu đăng ký";
+    Layout = "~/Areas/Staff/Views/Shared/_Layout_Staff.cshtml";
+
+    var filter = ViewBag.CurrentFilter as PhieuDangKyFilterModel ?? new PhieuDangKyFilterModel();
+
+    // --- SỬA LỖI Ở ĐÂY ---
+    // Dùng (ViewBag.Page as int?) để ép kiểu an toàn, nếu null thì lấy mặc định
+    int pageNum = (ViewBag.Page as int?) ?? 1;
+    int pageSizeNum = (ViewBag.PageSize as int?) ?? 10;
+    int totalCountNum = (ViewBag.TotalCount as int?) ?? 0;
+
+    // Lấy thông tin hiển thị (xử lý null luôn cho chắc)
+    string tenNV = ViewBag.TenNhanVien as string ?? "Nhân viên";
+    string maNV = ViewBag.MaNhanVien as string ?? "";
+    string tenPhong = ViewBag.TenPhong as string ?? "Quầy Lễ Tân";
+    string tenCoSo = ViewBag.TenCoSo as string ?? "VNVC System";
+    string diaChiCoSo = ViewBag.DiaChiCoSo as string ?? "";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+    <style>
+        /* Card Styles */
+        .dashboard-info-card {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+            border: 1px solid #edf2f9;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        .info-segment {
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            position: relative;
+            height: 100%;
+            transition: all 0.2s;
+        }
+        .info-segment:hover { background-color: #f8fbff; }
+
+        .icon-wrapper {
+            width: 52px; height: 52px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; margin-right: 1rem; flex-shrink: 0;
+        }
+        /* Colors */
+        .bg-blue-subtle { background-color: #e0f2fe; color: #0284c7; }
+        .bg-green-subtle { background-color: #dcfce7; color: #16a34a; }
+        .bg-orange-subtle { background-color: #ffedd5; color: #ea580c; }
+
+        .dash-label {
+            font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;
+            color: #64748b; font-weight: 700; margin-bottom: 3px;
+        }
+        .dash-value {
+            font-size: 1.05rem; font-weight: 700; color: #1e293b; line-height: 1.2;
+        }
+        .vertical-divider {
+            position: absolute; right: 0; top: 20%; height: 60%; width: 1px; background-color: #e2e8f0;
+        }
+        media (max-width: 991px) {
+            .vertical-divider { display: none; }
+            .info-segment { border-bottom: 1px solid #f1f5f9; }
+        }
+        .animate-fade-in { animation: fadeInUp 0.5s ease-out forwards; }
+        keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* CSS Cũ */
+        :root { --primary-color: #007bff; --secondary-color: #0056b3; }
+        .form-section { background-color: #fff; padding: 2rem; border-radius: 12px; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.07); margin-bottom: 2rem; border-top: 4px solid var(--primary-color); }
+        .form-section-title { color: var(--secondary-color); font-weight: 600; margin-bottom: 1.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 0.75rem; font-size: 1.25rem; }
+        .results-section { background-color: #fff; padding: 2rem; border-radius: 12px; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.07); margin-bottom: 2rem; }
+        .results-section .table th { font-size: 0.9rem; font-weight: 700; color: var(--secondary-color); vertical-align: middle; background-color: #f8f9fa; }
+        .registrant-info { font-weight: 500; line-height: 1.4; }
+        .registrant-info small { color: #6c757d; font-size: 0.9em; }
+    </style>
+}
+
+<div class="container-fluid py-4">
+
+    <h1 class="page-title text-primary text-center mb-4">
+        <i class="bi bi-search-heart-fill me-2"></i>TRA CỨU PHIẾU ĐĂNG KÝ
+    </h1>
+
+    <div class="dashboard-info-card animate-fade-in">
+        <div class="row g-0">
+            <div class="col-lg-4 col-md-12">
+                <div class="info-segment">
+                    <div class="icon-wrapper bg-blue-subtle">
+                        <i class="bi bi-person-badge-fill"></i>
+                    </div>
+                    <div>
+                        <div class="dash-label">Nhân viên lễ tân</div>
+                        <div class="dash-value">@tenNV</div>
+                        <div class="small text-muted mt-1">
+                            <span class="badge bg-light text-dark border fw-normal">ID: @maNV</span>
+                        </div>
+                    </div>
+                    <div class="vertical-divider d-none d-lg-block"></div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-12">
+                <div class="info-segment">
+                    <div class="icon-wrapper bg-green-subtle">
+                        <i class="bi bi-pc-display-horizontal"></i>
+                    </div>
+                    <div>
+                        <div class="dash-label">Vị trí làm việc</div>
+                        <div class="dash-value">@tenPhong</div>
+                        <div class="small text-success fw-bold d-flex align-items-center mt-1">
+                            <i class="bi bi-dot fs-3 lh-1"></i> Đang hoạt động
+                        </div>
+                    </div>
+                    <div class="vertical-divider d-none d-lg-block"></div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-12">
+                <div class="info-segment">
+                    <div class="icon-wrapper bg-orange-subtle">
+                        <i class="bi bi-hospital-fill"></i>
+                    </div>
+                    <div style="min-width: 0;">
+                        <div class="dash-label">Cơ sở tiêm chủng</div>
+                        <div class="dash-value text-truncate" title="@tenCoSo">@tenCoSo</div>
+                        <div class="small text-muted text-truncate mt-1" title="@diaChiCoSo">
+                            <i class="bi bi-geo-alt-fill me-1"></i> @diaChiCoSo
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="form-section" id="searchSection">
+        <h5 class="form-section-title"><i class="bi bi-filter-circle-fill"></i> Bộ lọc tìm kiếm</h5>
+
+        @using (Html.BeginForm("Index", "PhieuDangKy", FormMethod.Get, new { @class = "row g-3 align-items-end", id = "filterForm" }))
+        {
+            <div class="col-md-3">
+                <label for="SDT" class="form-label fw-semibold">Số điện thoại người đăng ký</label>
+                @Html.TextBoxFor(m => filter.SDT, new { @class = "form-control live-search-trigger", id = "searcT", placeholder = "09xxxxxxxx" })
+            </div>
+
+            <div class="col-md-3">
+                <label for="HinhThucDangKy" class="form-label fw-semibold">Hình thức</label>
+                @Html.DropDownListFor(m => filter.HinhThucDangKy, new SelectList(new[] { "Offline", "Online" }, filter.HinhThucDangKy), "Tất cả Hình thức", new { @class = "form-select live-search-trigger", id = "searchHinhThuc" })
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Ngày hẹn tiêm (Từ - Đến)</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-calendar-range"></i></span>
+                    <input type="text" class="form-control" id="searchDateRange" placeholder="Chọn khoảng ngày...">
+                    @Html.HiddenFor(m => filter.FromDate, new { id = "searchFromDate" })
+                    @Html.HiddenFor(m => filter.ToDate, new { id = "searchToDate" })
+                </div>
+            </div>
+
+            <div class="col-md-2 d-grid">
+                <a href="@Url.Action("Index", "PhieuDangKy", new { area = "Staff" })" class="btn btn-outline-secondary w-100" title="Reset">
+                    <i class="bi bi-arrow-clockwise"></i> Reset Lọc
+                </a>
+            </div>
+        }
+    </section>
+
+    <section class="results-section" id="resultsSection">
+        <h5 class="form-section-title"><i class="bi bi-list-check"></i> Kết quả tra cứu</h5>
+
+        @if (ViewBag.ErrorMessage != null)
+        {
+            <div class="alert alert-danger">@ViewBag.ErrorMessage</div>
+        }
+
+        <div class="table-responsive">
+            <table class="table table-hover" id="resultsTable">
+                <thead class="table-light" style="position: sticky; top: 0; z-index: 1;">
+                    <tr>
+                        <th scope="col">Mã Phiếu</th>
+                        <th scope="col">Người Đăng Ký (SĐT)</th>
+                        <th scope="col">Ngày ĐK</th>
+                        <th scope="col">Hình Thức</th>
+                        <th scope="col">Số Người Tiêm</th>
+                        <th scope="col">Trạng Thái</th>
+                        <th scope="col" class="text-center">Chi tiết</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsContainer">
+                    @Html.Partial("_PhieuDangKyTable", Model)
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    @Html.Partial("~/Views/Shared/_Layout_Pagination.cshtml", new PagerViewModel
+    {
+        Page = pageNum,           // Dùng biến an toàn
+        PageSize = pageSizeNum,   // Dùng biến an toàn
+        TotalCount = totalCountNum, // Dùng biến an toàn
+        DisplayPages = 5,
+        ActionName = "Index",
+        RouteValues = new
+        {
+            SDT = filter.SDT,
+            HinhThucDangKy = filter.HinhThucDangKy,
+            FromDate = filter.FromDate?.ToString("yyyy-MM-dd"),
+            ToDate = filter.ToDate?.ToString("yyyy-MM-dd")
+        }
+    })
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/vn.js"></script>
+
+    <script>
+        const paginationContainer = $('.pagination');
+        const targetContainer = $('#resultsContainer');
+        const urlAjax = '@Url.Action("SearchPhieuDangKyAjax", "PhieuDangKy", new { area = "Staff" })';
+        let currentTimeout = null;
+
+        document.addEventListener('DOMContentLoaded', function () {
+            flatpickr("#searchDateRange", {
+                locale: "vn",
+                mode: "range",
+                dateFormat: "Y-m-d",
+                altInput: true,
+                altFormat: "d/m/Y",
+                disableMobile: true,
+                allowInput: true,
+                defaultDate: [$('#searchFromDate').val(), $('#searchToDate').val()].filter(d => d),
+                onChange: function(selectedDates, dateStr, instance) {
+                    if (selectedDates.length === 2) {
+                        $('#searchFromDate').val(instance.formatDate(selectedDates[0], "Y-m-d"));
+                        $('#searchToDate').val(instance.formatDate(selectedDates[1], "Y-m-d"));
+                    } else if (selectedDates.length === 0) {
+                        $('#searchFromDate').val('');
+                        $('#searchToDate').val('');
+                    }
+                    performLiveSearch();
+                }
+            });
+        });
+
+        function performLiveSearch() {
+            const filterData = {
+                SDT: $('#searcT').val().trim(),
+                HinhThucDangKy: $('#searchHinhThuc').val(),
+                FromDate: $('#searchFromDate').val(),
+                ToDate: $('#searchToDate').val()
+            };
+
+            const isFiltered = filterData.SDT.length > 0 || filterData.HinhThucDangKy.length > 0 || filterData.FromDate.length > 0;
+
+            if (currentTimeout) clearTimeout(currentTimeout);
+
+            currentTimeout = setTimeout(function() {
+                $.ajax({
+                    url: urlAjax,
+                    type: 'GET',
+                    data: filterData,
+                    success: function (data) {
+                        targetContainer.html(data);
+                        if (isFiltered) {
+                            paginationContainer.hide();
+                        } else {
+                            paginationContainer.show();
+                        }
+                    },
+                    error: function() {
+                         targetContainer.html('<tr><td colspan="7" class="text-danger text-center">Lỗi khi tải dữ liệu.</td></tr>');
+                    }
+                });
+            }, 300);
+        }
+
+        $(document).ready(function () {
+            $('.live-search-trigger').on('input change', performLiveSearch);
+        });
+    </script>
+}

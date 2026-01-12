@@ -1,0 +1,331 @@
+﻿@model QLTiemChung_Web.Models.GoiVaccine
+@{
+    ViewBag.Title = Model.TenGoi;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <style>
+        /* ... (Toàn bộ CSS của bạn giữ nguyên) ... */
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #0056b3;
+            --accent-color: #ff6b35;
+            --dark-text: #2c3e50;
+        }
+
+        .breadcrumb {
+            background-color: #e9ecef;
+            padding: 0.75rem 1rem;
+            border-radius: 0.375rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .breadcrumb-item a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+            .breadcrumb-item a:hover {
+                text-decoration: underline;
+            }
+
+        .breadcrumb-item.active {
+            color: #6c757d;
+        }
+
+        .package-detail-section {
+            background-color: #fff;
+            padding: 2.5rem;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+
+        .package-image-wrapper {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            border: 4px solid var(--accent-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(255, 107, 53, 0.2);
+            background: linear-gradient(135deg, #ffe8de, #fff5f0);
+        }
+
+            .package-image-wrapper img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                border-radius: 50%;
+            }
+
+        .package-info h1 {
+            font-weight: 700;
+            color: var(--secondary-color);
+            font-size: 2.2rem;
+            margin-bottom: 0.75rem;
+            text-align: center;
+        }
+
+        @@media (min-width: 992px) {
+            .package-info h1 {
+                text-align: left;
+            }
+        }
+
+        .package-price-detail {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-bottom: 1.5rem;
+        }
+
+            .package-price-detail small {
+                font-size: 1rem;
+                color: #6c757d;
+                font-weight: 400;
+                margin-left: 5px;
+            }
+
+        .package-short-description {
+            color: #495057;
+            font-size: 1.05rem;
+            line-height: 1.7;
+            margin-bottom: 2rem;
+        }
+
+        .btn-cta {
+            padding: 0.8rem 1.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-cta-main {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+            .btn-cta-main:hover {
+                background-color: #e65c00;
+                border-color: #e65c00;
+                transform: translateY(-3px);
+                box-shadow: 0 5px 15px rgba(255, 107, 53, 0.4);
+            }
+
+        .package-tabs {
+            margin-top: 3rem;
+        }
+
+        .nav-tabs {
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+            .nav-tabs .nav-link {
+                color: var(--secondary-color);
+                font-weight: 500;
+                border: none;
+                border-bottom: 2px solid transparent;
+                padding: 0.8rem 1.2rem;
+                margin-bottom: -2px;
+                transition: all 0.2s ease;
+            }
+
+                .nav-tabs .nav-link.active {
+                    color: var(--primary-color);
+                    font-weight: 600;
+                    background-color: transparent;
+                    border-color: transparent transparent var(--primary-color) transparent;
+                }
+
+        .tab-content {
+            background-color: #fff;
+            padding: 2rem;
+            border: 1px solid #dee2e6;
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .tab-pane h5 {
+            color: var(--secondary-color);
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px dashed #ccc;
+            display: inline-block;
+        }
+
+        .tab-pane p, .tab-pane li {
+            color: #495057;
+            line-height: 1.7;
+            font-size: 0.95rem;
+        }
+
+        .tab-pane strong {
+            color: var(--dark-text);
+        }
+
+        .schedule-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+
+        .vaccine-list-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: var(--secondary-color);
+            white-space: nowrap;
+        }
+
+        .vaccine-list-table td {
+            vertical-align: middle;
+            font-size: 0.9rem;
+        }
+
+        .vaccine-list-table .vaccine-name {
+            font-weight: 500;
+        }
+
+            .vaccine-list-table .vaccine-name a {
+                text-decoration: none;
+                color: var(--primary-color);
+            }
+
+                .vaccine-list-table .vaccine-name a:hover {
+                    text-decoration: underline;
+                    color: var(--secondary-color);
+                }
+
+        .vaccine-list-table .text-muted {
+            font-size: 0.85rem;
+        }
+
+        .benefits-list li {
+            margin-bottom: 1rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+            .benefits-list li::before {
+                content: '\f058';
+                font-family: 'Font Awesome 6 Free';
+                font-weight: 900;
+                color: #198754;
+                position: absolute;
+                left: 0;
+                top: 4px;
+            }
+    </style>
+}
+
+<main class="container py-4 mt-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("DanhSachGoiVaccine", "Vaccine")">Gói vắc xin</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.TenGoi</li>
+        </ol>
+    </nav>
+
+    <div class="package-detail-section">
+        <div class="row g-4 g-lg-5">
+            <div class="col-lg-4 d-flex align-items-center justify-content-center">
+                <div class="package-image-wrapper">
+                    <img src="https://as1.ftcdn.net/v2/jpg/03/98/20/62/1000_F_398206257_fRo5zNHxmtteI148wYBuZveOTXbSj4mE.jpg" alt="Ảnh gói vắc xin" />
+                </div>
+            </div>
+
+            <div class="col-lg-8 package-info d-flex flex-column">
+                <h1>@Model.TenGoi</h1>
+
+                <div class="package-price-detail">
+                    @Model.Gia.ToString("N0") đ <small>/ Trọn gói</small>
+                </div>
+
+                <p class="package-short-description">
+                    @(Model.MoTa ?? "Thông tin chi tiết về gói vắc xin này.")
+                </p>
+
+                <div class="mt-auto">
+                    <a href="@Url.Action("Create", "DatLich", new { goiId = "GOI" + Model.MaGoi })" class="btn btn-cta btn-cta-main text-white">
+                        <i class="fas fa-cart-plus me-2"></i> Đặt Mua Gói & Lên Lịch Tiêm
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="package-tabs mt-4">
+        <ul class="nav nav-tabs" id="packageTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="vaccines-tab" data-bs-toggle="tab" data-bs-target="#vaccines-pane" type="button" role="tab" aria-controls="vaccines-pane" aria-selected="true">Vắc xin trong gói</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="benefits-tab" data-bs-toggle="tab" data-bs-target="#benefits-pane" type="button" role="tab" aria-controls="benefits-pane" aria-selected="false">Lợi ích của gói</button>
+            </li>
+        </ul>
+        <div class="tab-content" id="packageTabContent">
+
+            <div class="tab-pane fade show active" id="vaccines-pane" role="tabpanel" aria-labelledby="vaccines-tab" tabindex="0">
+                <h5>Danh sách Vắc xin trong Gói @Model.TenGoi</h5>
+
+                @if (Model.VaccineList != null && Model.VaccineList.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover vaccine-list-table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>STT</th>
+                                    <th>Tên Vắc xin</th>
+                                    <th>Loại (Phòng bệnh)</th>
+                                    <th>Nhà sản xuất</th>
+                                    <th>Số mũi trong gói</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{ int counter = 1; }
+                                @foreach (var item in Model.VaccineList)
+                                {
+                                    <tr>
+                                        <td>@(counter++)</td>
+                                        <td class="vaccine-name">
+                                            <a href="@Url.Action("ChiTietVaccine", "Vaccine", new { id = item.VaccineInfo.MaVaccine.Trim() })">
+                                                @item.VaccineInfo.TenVacXin
+                                            </a>
+                                            <br>
+
+                                        </td>
+                                        <td>@(item.VaccineInfo.LoaiVaccine?.TenLoaiVaccine ?? "N/A")</td>
+                                        <td>@(item.VaccineInfo.NhaSanXuat?.TenNSX ?? "N/A")</td>
+                                        <td><span class="badge bg-primary">@item.SoLuong mũi</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info">Gói vắc xin này chưa cập nhật danh sách mũi tiêm chi tiết.</div>
+                }
+            </div>
+
+            <div class="tab-pane fade" id="benefits-pane" role="tabpanel" aria-labelledby="benefits-tab" tabindex="0">
+                <h5>Lợi ích khi chọn Gói vắc xin</h5>
+                <ul class="benefits-list">
+                    <li><strong>Tiết kiệm chi phí:</strong> Giá gói thường ưu đãi hơn so với tiêm lẻ từng mũi.</li>
+                    <li><strong>Không lo khan hiếm vắc xin:</strong> Cam kết giữ đủ vắc xin theo gói đã đăng ký.</li>
+                    <li><strong>Lịch tiêm khoa học:</strong> Gói được thiết kế bởi các chuyên gia y tế, đảm bảo lịch tiêm tối ưu.</li>
+                    <li><strong>Nhắc lịch tự động:</strong> Hệ thống sẽ tự động nhắc lịch tiêm các mũi tiếp theo.</li>
+                    <li><strong>Thanh toán linh hoạt:</strong> Có thể thanh toán một lần hoặc chia thành nhiều lần.</li>
+                    <li><strong>Ưu đãi đi kèm:</strong> Khám sàng lọc miễn phí, quà tặng (tùy theo gói).</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</main>

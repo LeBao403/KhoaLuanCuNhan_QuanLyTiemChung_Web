@@ -1,0 +1,224 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title - VNVC Staff</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+    <link href="@Url.Content("~/Styles/_Layout_admin.css")" rel="stylesheet" />
+
+    @RenderSection("Styles", required: false)
+
+    <style>
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.4);
+            z-index: 1029; /* Dưới sidebar */
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar.show + .sidebar-overlay {
+            opacity: 1;
+            visibility: visible;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <img src="~/Contents/images/logo-vnvc.png" alt="VNVC Logo" class="sidebar-logo" />
+            <h6 class="sidebar-title">Nhân viên VNVC</h6>
+        </div>
+
+        <nav class="nav flex-column sidebar-nav">
+
+            @{
+                int maChucVu = (Session["MaChucVu"] != null) ? (int)Session["MaChucVu"] : 0;
+
+                // ID 10 = Nhân viên lễ tân
+                // ID 4 = Bác sĩ khám sàng lọc
+                // ID 5 = Bác sĩ tiêm chủng
+            }
+
+            @if (maChucVu == 10)
+            {
+                <a class="nav-link @(ViewBag.Title == "Tra cứu Phiếu đăng ký" ? "active" : "")"
+                   href="@Url.Action("Index", "PhieuDangKy", new { area = "Staff" })">
+                    <i class="bi bi-search"></i> <span>Tìm kiếm Phiếu ĐK</span>
+                </a>
+                <a class="nav-link @(ViewBag.Title == "Tạo Phiếu đăng ký" ? "active" : "")"
+                   href="@Url.Action("Create", "PhieuDangKy", new { area = "Staff" })">
+                    <i class="bi bi-journal-plus"></i> <span>Tạo Phiếu ĐK</span>
+                </a>
+
+                <a class="nav-link @(ViewBag.Title == "Phiếu tiêm đã hoàn thành hôm nay" ? "active" : "")"
+                   href="@Url.Action("HoanThanhTiem", "PhieuDangKy", new { area = "Staff" })">
+                    <i class="bi bi-check2-circle"></i> <span>Đã tiêm (Hôm nay)</span>
+                </a>
+            }
+
+            @if (maChucVu == 4)
+            {
+                <hr style="border-top: 1px solid rgba(255, 255, 255, 0.15);">
+                <a class="nav-link @(ViewBag.Title == "Quản lý khám sàng lọc" ? "active" : "")"
+                   href="@Url.Action("Index", "KhamSangLoc", new { area = "Staff" })">
+                    <i class="bi bi-file-earmark-text"></i> <span>Khám sàng lọc</span>
+                </a>
+            }
+
+            @if (maChucVu == 5)
+            {
+                <hr style="border-top: 1px solid rgba(255, 255, 255, 0.15);">
+                <a class="nav-link @(ViewBag.Title == "Quản lý tiêm chủng" ? "active" : "")"
+                   href="@Url.Action("Index", "ThucHienTiem", new { area = "Staff" })">
+                    <i class="bi bi-file-earmark-text"></i> <span>Quản lý tiêm chủng</span>
+                </a>
+            }
+
+            @if (maChucVu == 9)
+            {
+                <hr style="border-top: 1px solid rgba(255, 255, 255, 0.15);">
+                <a class="nav-link @(ViewBag.Title == "Quản lý Thanh toán (Thu ngân)" ? "active" : "")"
+                   href="@Url.Action("Index", "ThuNgan", new { area = "Staff" })">
+                    <i class="bi bi-wallet2"></i> <span>Quản lý Thanh toán</span>
+                </a>
+            }
+
+            <a class="nav-link logout-link" href="@Url.Action("Logout", "Account", new { area = "" })">
+                <i class="bi bi-box-arrow-right"></i> <span>Đăng xuất</span>
+            </a>
+        </nav>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="main-content" id="main-content">
+        <header class="admin-header">
+            <div class="d-flex align-items-center flex-shrink-0">
+                <button class="toggle-btn me-2" id="toggleSidebar"><i class="bi bi-list"></i></button>
+                <h5 class="header-title mb-0">@ViewBag.Title</h5>
+            </div>
+            <div class="user-info flex-shrink-0">
+                <i class="bi bi-person-circle me-1"></i>
+                <span>Xin chào, <strong>@(Session["HoTen"] ?? "Staff")</strong></span>
+            </div>
+        </header>
+
+        <main class="page-content">
+            @RenderBody()
+            <div class="notifications"></div>
+        </main>
+
+        <footer class="admin-footer">
+            <p>&copy; @DateTime.Now.Year Trung tâm Tiêm chủng VNVC.</p>
+            <p>Phát triển bởi <a href="#">Nhóm của bạn</a></p>
+        </footer>
+        <div aria-live="polite" aria-atomic="true" style="position: fixed; top: 1rem; right: 1rem; z-index: 2000;">
+            <div id="toast-container" class="toast-container">
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/Scripts/toast-utility.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            const toggleBtn = $('#toggleSidebar');
+            const sidebar = $('#sidebar');
+            const mainContent = $('#main-content');
+            const sidebarOverlay = $('#sidebarOverlay');
+            const sidebarStateKey = 'sidebarCollapsed';
+
+            function applySidebarState() {
+                const isCollapsed = localStorage.getItem(sidebarStateKey) === 'true';
+
+                if ($(window).width() > 992) {
+                    // DESKTOP
+                    sidebar.removeClass('show');
+                    if (isCollapsed) {
+                        sidebar.addClass('collapsed');
+                        mainContent.addClass('expanded');
+                    } else {
+                        sidebar.removeClass('collapsed');
+                        mainContent.removeClass('expanded');
+                    }
+                } else {
+                    // MOBILE
+                    sidebar.removeClass('collapsed');
+                    mainContent.removeClass('expanded');
+                }
+            }
+
+            function toggleSidebar() {
+                if ($(window).width() > 992) {
+                    // DESKTOP
+                    sidebar.toggleClass('collapsed');
+                    mainContent.toggleClass('expanded');
+                    localStorage.setItem(sidebarStateKey, sidebar.hasClass('collapsed'));
+                } else {
+                    // MOBILE
+                    sidebar.toggleClass('show');
+                    if (sidebar.hasClass('show')) {
+                        $('body').append(sidebarOverlay);
+                        sidebarOverlay.show();
+                    } else {
+                        sidebarOverlay.hide();
+                    }
+                }
+            }
+
+            toggleBtn.on('click', toggleSidebar);
+
+            sidebarOverlay.on('click', function () {
+                sidebar.removeClass('show');
+                $(this).hide();
+            });
+
+            $(window).on('resize', applySidebarState);
+            applySidebarState();
+        });
+
+        // --- LOGIC HIỂN THỊ TOAST SAU ĐĂNG NHẬP ---
+        document.addEventListener('DOMContentLoaded', function () {
+            // Kiểm tra và hiển thị Toast nếu có dữ liệu trong TempData/Session Flash (đã set từ Controller)
+            const lichHenJson = localStorage.getItem('lichHenSapToi');
+
+            if (lichHenJson && lichHenJson !== '[]') {
+                try {
+                    const lichHenData = JSON.parse(lichHenJson);
+
+                    lichHenData.forEach(function (hen) {
+                        const ngayHen = new Date(hen.NgayHen).toLocaleDateString('vi-VN');
+                        const title = "🔔 Lịch hẹn tiêm sắp tới!";
+                        const message = `Mũi tiêm ${hen.MuiThuMay} (${hen.TenVaccine}) tại ${hen.CoSoTiem} có hẹn vào ngày <b>${ngayHen}</b>.`;
+
+                        showToast('warning', title, message, 7000); // Hiện 7 giây
+                    });
+
+                    // Xóa dữ liệu khỏi localStorage để không hiển thị lại khi refresh
+                    localStorage.removeItem('lichHenSapToi');
+
+                } catch (e) {
+                    console.error("Lỗi xử lý lịch hẹn:", e);
+                }
+            }
+        });
+    </script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

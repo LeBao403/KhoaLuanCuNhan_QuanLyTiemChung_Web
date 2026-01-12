@@ -1,0 +1,272 @@
+﻿@{
+    ViewBag.Title = "Sao lưu & Phục hồi dữ liệu";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout_Admin.cshtml";
+
+    string backupPath = ViewBag.BackupPath as string ?? "";
+    DateTime? lastBackup = ViewBag.LastBackup as DateTime?;
+    DateTime? lastRestore = ViewBag.LastRestore as DateTime?;
+}
+
+@section Styles {
+    <style>
+        .backup-wrapper {
+            max-width: 1100px;
+            margin: 1rem auto 2rem;
+        }
+
+        .backup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .backup-title {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+        }
+
+        .backup-title-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0d6efd, #0dcaf0);
+            color: #fff;
+            font-size: 1.4rem;
+        }
+
+        .backup-subtitle {
+            margin: 0;
+            color: #6c757d;
+            font-size: .9rem;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            padding: .3rem .7rem;
+            border-radius: 999px;
+            font-size: .8rem;
+            font-weight: 500;
+        }
+
+        .status-pill.ok {
+            background: rgba(25, 135, 84, 0.08);
+            color: #198754;
+        }
+
+        .status-pill.warn {
+            background: rgba(255, 193, 7, 0.12);
+            color: #b58100;
+        }
+
+        .status-dot {
+            width: .6rem;
+            height: .6rem;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .card-backup {
+            border-radius: 1rem;
+        }
+
+        .card-backup .card-body {
+            padding: 1.5rem 1.5rem 1.25rem;
+        }
+
+        .card-backup h5 {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+
+        .info-line {
+            font-size: .85rem;
+            margin-bottom: .3rem;
+        }
+
+        .info-label {
+            color: #6c757d;
+            min-width: 110px;
+            display: inline-block;
+        }
+
+        code.backup-path {
+            font-size: .8rem;
+            padding: .2rem .45rem;
+            border-radius: .35rem;
+            background: #f8f9fa;
+        }
+
+        .btn-backup-main {
+            min-width: 190px;
+            font-weight: 600;
+        }
+
+        .danger-note {
+            font-size: .85rem;
+        }
+
+        @@media (max-width: 768px) {
+            .backup-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+}
+
+<div class="container-fluid backup-wrapper">
+
+    <div class="backup-header">
+        <div>
+            <div class="backup-title">
+                <div class="backup-title-icon">
+                    <i class="bi bi-shield-lock"></i>
+                </div>
+                <div>
+                    <h4 class="mb-1">Sao lưu &amp; Phục hồi dữ liệu</h4>
+                    <p class="backup-subtitle">
+                        Quản lý bản sao an toàn cho cơ sở dữ liệu hệ thống tiêm chủng.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-end">
+            @if (lastBackup != null)
+            {
+                <div class="status-pill ok mb-1">
+                    <span class="status-dot"></span>
+                    <span>Đã sao lưu</span>
+                </div>
+                <div class="small text-muted">
+                    Lần gần nhất: @lastBackup.Value.ToString("dd/MM/yyyy HH:mm:ss")
+                </div>
+            }
+            else
+            {
+                <div class="status-pill warn mb-1">
+                    <span class="status-dot"></span>
+                    <span>Chưa có bản sao lưu</span>
+                </div>
+                <div class="small text-muted">
+                    Nên thực hiện sao lưu ngay khi hệ thống đi vào vận hành.
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-octagon me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+    }
+
+    <div class="row g-3">
+        <!-- Khối sao lưu -->
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 card-backup">
+                <div class="card-body">
+                    <h5 class="card-title mb-2">
+                        <i class="bi bi-hdd-network text-primary"></i>
+                        Sao lưu dữ liệu
+                    </h5>
+                    <p class="text-muted mb-3">
+                        Tạo bản sao lưu toàn bộ cơ sở dữ liệu hiện tại để phòng tránh mất mát dữ liệu.
+                    </p>
+
+                    <div class="info-line">
+                        <span class="info-label">Đường dẫn file:</span>
+                        <code class="backup-path">@backupPath</code>
+                    </div>
+
+                    <div class="info-line">
+                        <span class="info-label">Lần sao lưu:</span>
+                        @if (lastBackup != null)
+                        {
+                            <span>@lastBackup.Value.ToString("dd/MM/yyyy HH:mm:ss")</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Chưa có bản sao lưu nào.</span>
+                        }
+                    </div>
+
+                    <hr class="my-3" />
+
+                    @using (Html.BeginForm("Backup", "BackupRestore", FormMethod.Post, new { area = "Admin" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-primary btn-backup-main">
+                            <i class="bi bi-cloud-arrow-down me-2"></i> Thực hiện sao lưu
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Khối phục hồi -->
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 card-backup">
+                <div class="card-body">
+                    <h5 class="card-title mb-2 text-danger">
+                        <i class="bi bi-arrow-clockwise"></i>
+                        Phục hồi dữ liệu
+                    </h5>
+                    <p class="text-muted mb-2">
+                        Khôi phục dữ liệu về trạng thái tại thời điểm bản sao lưu gần nhất.
+                    </p>
+
+                    <p class="danger-note mb-3">
+                        <i class="bi bi-exclamation-triangle-fill text-warning me-1"></i>
+                        <strong class="text-danger">Lưu ý:</strong> Thao tác phục hồi sẽ
+                        <strong>đè toàn bộ dữ liệu hiện tại</strong> bằng dữ liệu trong file sao lưu.
+                    </p>
+
+                    <div class="info-line">
+                        <span class="info-label">File sử dụng:</span>
+                        <code class="backup-path">@backupPath</code>
+                    </div>
+
+                    <div class="info-line mb-3">
+                        <span class="info-label">Lần phục hồi:</span>
+                        @if (lastRestore != null)
+                        {
+                            <span>@lastRestore.Value.ToString("dd/MM/yyyy HH:mm:ss")</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Chưa từng thực hiện phục hồi.</span>
+                        }
+                    </div>
+
+                    @using (Html.BeginForm("Restore", "BackupRestore", FormMethod.Post, new { area = "Admin" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-danger"
+                                onclick="return confirm('Bạn chắc chắn muốn khôi phục dữ liệu từ bản backup? Dữ liệu hiện tại sẽ bị thay thế không thể hoàn tác.');">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i> Phục hồi từ bản backup
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

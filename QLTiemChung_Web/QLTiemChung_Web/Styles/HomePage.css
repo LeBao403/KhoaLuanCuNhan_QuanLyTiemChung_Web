@@ -1,0 +1,352 @@
+﻿/* === CSS CHO VIEW TRANG CHỦ === */
+
+/* Hero Slider */
+.hero-section {
+    /* ===== ĐÃ XÓA: Bỏ margin-top vì layout đã xử lý ===== */
+    /* margin-top: 70px; */
+    height: 600px;
+    position: relative;
+}
+
+.carousel-item {
+    height: 600px;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+}
+
+    .carousel-item::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, rgba(0,160,227,0.8), rgba(0,86,179,0.6));
+    }
+
+.carousel-caption {
+    top: 50%;
+    transform: translateY(-50%);
+    bottom: auto;
+    text-align: left;
+}
+
+    .carousel-caption h1 {
+        font-size: 3.5rem;
+        font-weight: bold;
+        margin-bottom: 20px;
+        text-shadow: 2px 2px 10px rgba(0,0,0,0.3);
+    }
+
+    .carousel-caption p {
+        font-size: 1.3rem;
+        margin-bottom: 30px;
+        text-shadow: 1px 1px 5px rgba(0,0,0,0.3);
+    }
+
+.btn-hero {
+    padding: 15px 40px;
+    font-size: 1.1rem;
+    border-radius: 30px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-hero-primary {
+    background: white;
+    color: var(--primary-color);
+}
+
+    .btn-hero-primary:hover {
+        background: var(--accent-color);
+        color: white;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    }
+
+/* Quick Actions */
+.quick-actions {
+    background: white;
+    margin-top: -50px;
+    position: relative;
+    z-index: 10;
+    border-radius: 15px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    padding: 30px;
+}
+
+.quick-action-item {
+    text-align: center;
+    padding: 20px;
+    transition: all 0.3s ease;
+    border-radius: 10px;
+}
+
+    .quick-action-item:hover {
+        background: var(--light-bg);
+        transform: translateY(-5px);
+    }
+
+    .quick-action-item i {
+        font-size: 3rem;
+        color: var(--primary-color);
+        margin-bottom: 15px;
+    }
+
+    .quick-action-item h5 {
+        font-weight: 600;
+        color: var(--dark-text);
+    }
+
+/* Vaccine Cards */
+.vaccine-card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    transition: all 0.4s ease;
+    height: 100%;
+    border: 2px solid transparent;
+}
+
+    .vaccine-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 40px rgba(0,160,227,0.2);
+        border-color: var(--primary-color);
+    }
+
+.vaccine-card-img {
+    height: 200px;
+    background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+    .vaccine-card-img i {
+        font-size: 5rem;
+        color: var(--primary-color);
+        opacity: 0.3;
+    }
+
+.vaccine-card-body {
+    padding: 25px;
+}
+
+    .vaccine-card-body h5 {
+        font-weight: bold;
+        color: var(--secondary-color);
+        margin-bottom: 15px;
+        font-size: 1.2rem;
+    }
+
+    .vaccine-card-body p {
+        color: #666;
+        font-size: 0.95rem;
+        margin-bottom: 15px;
+        line-height: 1.6;
+    }
+
+.vaccine-price {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: var(--accent-color);
+    margin-bottom: 15px;
+}
+
+.btn-vaccine {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-vaccine-primary {
+    background: var(--primary-color);
+    color: white;
+    border: none;
+}
+
+    .btn-vaccine-primary:hover {
+        background: var(--secondary-color);
+        transform: scale(1.05);
+    }
+
+/* Package Cards */
+.package-card {
+    background: linear-gradient(135deg, #fff5f0, #ffe8de);
+    border-radius: 15px;
+    padding: 35px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    transition: all 0.4s ease;
+    height: 100%;
+    border: 2px solid transparent;
+}
+
+    .package-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 40px rgba(255,107,53,0.2);
+        border-color: var(--accent-color);
+    }
+
+.package-icon {
+    width: 80px;
+    height: 80px;
+    background: var(--accent-color);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 25px;
+    font-size: 2.5rem;
+    color: white;
+}
+
+.package-card h5 {
+    font-weight: bold;
+    color: var(--secondary-color);
+    margin-bottom: 20px;
+    font-size: 1.3rem;
+    text-align: center;
+}
+
+.package-features {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 25px;
+}
+
+    .package-features li {
+        padding: 10px 0;
+        border-bottom: 1px solid rgba(0,0,0,0.1);
+        color: #555;
+    }
+
+        .package-features li i {
+            color: var(--accent-color);
+            margin-right: 10px;
+        }
+
+/* Trust Signals */
+.trust-section {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+}
+
+.trust-item {
+    text-align: center;
+    padding: 30px 20px;
+}
+
+.trust-icon {
+    width: 100px;
+    height: 100px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 3rem;
+    transition: all 0.3s ease;
+}
+
+.trust-item:hover .trust-icon {
+    background: rgba(255,255,255,0.3);
+    transform: scale(1.1) rotate(5deg);
+}
+
+.trust-item h5 {
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.trust-item p {
+    font-size: 0.95rem;
+    opacity: 0.9;
+}
+
+/* News Cards */
+.news-card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+    height: 100%;
+}
+
+    .news-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+
+.news-img {
+    height: 220px;
+    background: linear-gradient(135deg, #e8eaf6, #c5cae9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+    .news-img i {
+        font-size: 4rem;
+        color: var(--primary-color);
+        opacity: 0.3;
+    }
+
+.news-body {
+    padding: 25px;
+}
+
+.news-meta {
+    color: #999;
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+}
+
+    .news-meta i {
+        margin-right: 5px;
+    }
+
+.news-body h5 {
+    font-weight: bold;
+    color: var(--secondary-color);
+    margin-bottom: 15px;
+    line-height: 1.4;
+}
+
+.news-body p {
+    color: #666;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+/* Responsive riêng cho trang chủ */
+@media (max-width: 768px) {
+    .carousel-caption h1 {
+        font-size: 2rem;
+    }
+
+    .carousel-caption p {
+        font-size: 1rem;
+    }
+
+    .section-title h2 {
+        font-size: 1.8rem;
+    }
+
+    .quick-actions {
+        margin-top: 0;
+    }
+
+    .hero-section,
+    .carousel-item {
+        height: 400px;
+    }
+}

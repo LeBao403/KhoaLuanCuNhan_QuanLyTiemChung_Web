@@ -1,0 +1,60 @@
+﻿@model IEnumerable<QLTiemChung_Web.Models.NhanVienManageViewModel>
+
+@if (Model != null && Model.Any())
+{
+    foreach (var item in Model)
+    {
+        <tr>
+            <td><strong>@item.MaNV</strong></td>
+            <td>@item.HoTen</td>
+            <td>@item.TenChucVu</td>
+            <td>
+                @item.SDT
+                <br />
+                <span class="text-muted small">@item.Email</span>
+            </td>
+            <td>@item.GioiTinh</td>
+            <td>
+                <span class="badge @(item.Username != "N/A" ? "bg-primary" : "bg-danger")">@item.Username</span>
+            </td>
+            <td>
+                <div class="password-toggle-wrapper">
+                    <input type="password" class="form-control-plaintext password-field" value="@item.PasswordHash" readonly>
+                    <i class="bi bi-eye-slash toggle-password-icon" title="Hiện mật khẩu"></i>
+                </div>
+            </td>
+
+            <td class="text-center">
+                <a href="@Url.Action("Details", "NhanVien", new { area = "Admin", id = item.MaNV.Trim() })"
+                   class="btn btn-sm btn-info me-1" title="Xem chi tiết">
+                    <i class="bi bi-eye"></i>
+                </a>
+
+                <a href="@Url.Action("Edit", "NhanVien", new { area = "Admin", id = item.MaNV.Trim() })"
+                   class="btn btn-sm btn-warning me-1" title="Chỉnh sửa">
+                    <i class="bi bi-pencil-square"></i>
+                </a>
+
+                <form method="post"
+                      action="@Url.Action("Delete", "NhanVien", new { area = "Admin" })"
+                      style="display:inline;"
+                      onsubmit="return confirm('Bạn có chắc muốn xóa nhân viên @item.MaNV?');">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@item.MaNV.Trim()" />
+                    <button type="submit" class="btn btn-sm btn-danger" title="Xóa">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </form>
+            </td>
+        </tr>
+    }
+}
+else
+{
+    <tr>
+        <td colspan="8" class="text-center text-muted p-4">
+            <i class="bi bi-person-x fs-3 d-block mb-2"></i>
+            Không tìm thấy nhân viên nào phù hợp.
+        </td>
+    </tr>
+}

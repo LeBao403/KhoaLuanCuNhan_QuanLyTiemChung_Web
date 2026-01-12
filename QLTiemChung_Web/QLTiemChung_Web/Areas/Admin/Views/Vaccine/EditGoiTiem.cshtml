@@ -1,0 +1,378 @@
+﻿@model QLTiemChung_Web.Models.GoiVaccineManageModel
+@{
+    ViewBag.Title = "Chỉnh sửa gói vaccine";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout_Admin.cshtml";
+
+    // Lấy danh sách chi tiết từ ViewBag (để hiển thị)
+    var existingVaccines = ViewBag.ExistingVaccines as List<QLTiemChung_Web.Models.ChiTietGoiVaccineItem>
+                           ?? new List<QLTiemChung_Web.Models.ChiTietGoiVaccineItem>();
+
+    // Lấy tổng số lượng từ Model (để đếm)
+    var existingCount = Model.SelectedVaccineIds != null ? Model.SelectedVaccineIds.Count : 0;
+
+    // Danh sách vaccine trong gói (distinct) để dùng cho dropdown phác đồ
+    var vaccineOptions = existingVaccines
+        .Select(x => x.VaccineInfo)
+        .GroupBy(v => v.MaVaccine)
+        .Select(g => g.First())
+        .ToList();
+}
+
+<link href="~/Content/goi-vaccine.css" rel="stylesheet" />
+
+<div class="container mt-4">
+    <div class="page-header d-flex align-items-center justify-content-between">
+        <h3 class="m-0"><i class="bi bi-pencil-square text-primary me-2"></i> Chỉnh sửa gói vaccine</h3>
+        <a href="@Url.Action("ChiTietGoiTiem", "Vaccine", new { id = Model.MaGoi, area = "Admin" })" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-x-lg"></i> Hủy
+        </a>
+    </div>
+
+    <hr />
+
+    @using (Html.BeginForm("EditGoiTiem", "Vaccine", FormMethod.Post, new { @class = "row g-4" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+        @Html.HiddenFor(m => m.MaGoi)
+
+        <!-- CỘT TRÁI: THÔNG TIN CƠ BẢN -->
+        <div class="col-lg-5">
+            <div class="bg-white p-4 rounded shadow-sm sticky-top" style="top: 20px;">
+                <h5 class="mb-3">Thông tin cơ bản</h5>
+
+                <div class="mb-3">
+                    <label for="TenGoi" class="form-label fw-semibold">Tên gói vaccine <span class="text-danger">*</span></label>
+                    @Html.TextBoxFor(m => m.TenGoi, new { @class = "form-control", placeholder = "VD: Gói vaccine cho trẻ 0-6 tháng" })
+                    @Html.ValidationMessageFor(m => m.TenGoi, "", new { @class = "text-danger small" })
+                </div>
+
+                <div class="mb-3">
+                    <label for="MoTa" class="form-label fw-semibold">Mô tả</label>
+                    @Html.TextAreaFor(m => m.MoTa, new { @class = "form-control", rows = 3, placeholder = "Mô tả ngắn về gói..." })
+                </div>
+
+                <div class="mb-3">
+                    <label for="Gia" class="form-label fw-semibold">Giá gói (VNĐ) <span class="text-danger">*</span></label>
+                    @Html.TextBoxFor(m => m.Gia, new { @class = "form-control", type = "number", placeholder = "VD: 3000000" })
+                    @Html.ValidationMessageFor(m => m.Gia, "", new { @class = "text-danger small" })
+                </div>
+            </div>
+        </div>
+
+        <!-- CỘT PHẢI: VACCINE + PHÁC ĐỒ -->
+        <div class="col-lg-7">
+            <div class="bg-white p-4 rounded shadow-sm">
+
+                <!-- TÌM VACCINE -->
+                <div class="mb-3">
+                    <label for="vaccineSearchInput" class="form-label fw-semibold">Thêm vaccine vào gói</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text"
+                               class="form-control"
+                               id="vaccineSearchInput"
+                               placeholder="Tìm theo tên hoặc mã vaccine..."
+                               data-url="@Url.Action("AjaxSearchVaccine", "Vaccine", new { area = "Admin" })">
+                    </div>
+                </div>
+
+                <div class="search-results-container rounded" id="vaccineSearchResults">
+                </div>
+
+                <hr class="my-4" />
+
+                <!-- DANH SÁCH VACCINE TRONG GÓI -->
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="m-0">Vaccine trong gói (<span id="selected-count">@existingCount</span>)</h5>
+                </div>
+
+                <!-- HIDDEN INPUTS ĐỂ POST SelectedVaccineIds -->
+                <div id="hidden-inputs-container">
+                    @if (Model.SelectedVaccineIds != null)
+                    {
+                        foreach (var vaccineId in Model.SelectedVaccineIds)
+                        {
+                            <input type="hidden" name="SelectedVaccineIds" value="@vaccineId" />
+                        }
+                    }
+                </div>
+
+                <ul class="list-group list-group-flush" id="selected-vaccine-list">
+                    @if (existingVaccines.Any())
+                    {
+                        foreach (var item in existingVaccines)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0"
+                                data-id="@item.VaccineInfo.MaVaccine">
+                                <div>
+                                    <div class="fw-semibold">@item.VaccineInfo.TenVacXin</div>
+                                    <small class="text-muted">
+                                        (@item.VaccineInfo.MaVaccine) - @(item.VaccineInfo.NhaSanXuat?.TenNSX ?? "Không rõ")
+                                    </small>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge bg-primary rounded-pill">x @item.SoLuong</span>
+                                    <button type="button" class="btn btn-sm btn-outline-danger btn-remove-vaccine" title="Xóa toàn bộ">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </li>
+                        }
+                    }
+                    else
+                    {
+                        <li id="empty-selected-msg">
+                            <p class="text-muted text-center">Chưa có vaccine nào được chọn.</p>
+                        </li>
+                    }
+                </ul>
+
+                <!-- PHẦN PHÁC ĐỒ GÓI -->
+                <hr class="my-4" />
+
+                <h5 class="mb-2 text-primary">Phác đồ gói</h5>
+                <p class="text-muted small">
+                    Định nghĩa trình tự tiêm các mũi trong gói theo vaccine và thời gian.
+                </p>
+
+                <div id="phacdo-goi-edit-container">
+                    @if (Model.PhacDoGoi != null && Model.PhacDoGoi.Any())
+                    {
+                        for (int i = 0; i < Model.PhacDoGoi.Count; i++)
+                        {
+                            var pd = Model.PhacDoGoi[i];
+                            <div class="row g-2 align-items-end mb-2 phacdo-goi-row">
+                                <div class="col-md-4">
+                                    <label class="form-label small mb-1">Vaccine</label>
+                                    <select class="form-select form-select-sm" name="PhacDoGoi[@i].MaVaccine">
+                                        <option value="">-- Chọn vaccine --</option>
+                                        @foreach (var v in vaccineOptions)
+                                        {
+                                            <option value="@v.MaVaccine" @(v.MaVaccine == pd.MaVaccine ? "selected" : "")>
+                                                @v.TenVacXin (@v.MaVaccine)
+                                            </option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label small mb-1">Mũi thứ</label>
+                                    <input type="number"
+                                           class="form-control form-control-sm"
+                                           name="PhacDoGoi[@i].ThuTuMui"
+                                           value="@pd.ThuTuMui"
+                                           min="1" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small mb-1">Cách mũi đầu (ngày)</label>
+                                    <input type="number"
+                                           class="form-control form-control-sm"
+                                           name="PhacDoGoi[@i].KhoangCachNgay"
+                                           value="@pd.KhoangCachNgay"
+                                           min="0" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small mb-1">Ghi chú</label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="text"
+                                               class="form-control"
+                                               name="PhacDoGoi[@i].GhiChu"
+                                               value="@pd.GhiChu"
+                                               placeholder="VD: Tiêm nhắc lại..." />
+                                        <button type="button"
+                                                class="btn btn-outline-danger btn-sm btn-remove-phacdo-goi">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted small" id="no-phacdo-goi-msg">
+                            Chưa có phác đồ gói nào. Hãy thêm mũi mới.
+                        </p>
+                    }
+                </div>
+
+                <button type="button" id="btn-add-phacdo-goi-edit" class="btn btn-sm btn-outline-primary mt-2">
+                    <i class="bi bi-plus-lg"></i> Thêm mũi trong phác đồ
+                </button>
+
+            </div>
+        </div>
+
+        <!-- BUTTONS -->
+        <div class="col-12">
+            <div class="sticky-bottom bg-light p-3 border-top mt-4 d-flex justify-content-end">
+                <a href="@Url.Action("ChiTietGoiTiem", "Vaccine", new { id = Model.MaGoi, area = "Admin" })" class="btn btn-secondary me-2">
+                    <i class="bi bi-x-lg"></i> Hủy
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i> Lưu thay đổi
+                </button>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+            const searchInput = $('#vaccineSearchInput');
+            const searchUrl = searchInput.data('url');
+            const searchResultsContainer = $('#vaccineSearchResults');
+            const selectedList = $('#selected-vaccine-list');
+            const hiddenInputsContainer = $('#hidden-inputs-container');
+            const countSpan = $('#selected-count');
+
+            function updateCount() {
+                let totalCount = hiddenInputsContainer.find('input[name="SelectedVaccineIds"]').length;
+                countSpan.text(totalCount);
+                if (totalCount > 0) {
+                    selectedList.find('#empty-selected-msg').remove();
+                } else {
+                    if (selectedList.find('#empty-selected-msg').length === 0) {
+                        selectedList.html('<li id="empty-selected-msg"><p class="text-muted text-center">Chưa có vaccine nào được chọn.</p></li>');
+                    }
+                }
+            }
+
+            // --- TÌM KIẾM AJAX ---
+            searchInput.on('input', function () {
+                let term = $(this).val();
+                if (term.length < 2) {
+                    searchResultsContainer.empty().hide();
+                    return;
+                }
+
+                $.ajax({
+                    url: searchUrl,
+                    type: 'GET',
+                    data: { searchTerm: term },
+                    success: function (data) {
+                        searchResultsContainer.html(data).show();
+                    }
+                });
+            });
+
+            // --- THÊM VACCINE TỪ KẾT QUẢ TÌM KIẾM ---
+            searchResultsContainer.on('click', '.add-vaccine-btn', function () {
+                let $this = $(this);
+                let id = $this.data('id');
+                let name = $this.data('name');
+                let nsx = $this.data('nsx');
+
+                // 1. input hidden
+                hiddenInputsContainer.append(`<input type="hidden" name="SelectedVaccineIds" value="${id}">`);
+
+                // 2. cập nhật visual
+                let existingLi = selectedList.find(`li[data-id="${id}"]`);
+                if (existingLi.length > 0) {
+                    let count = hiddenInputsContainer.find(`input[value="${id}"]`).length;
+                    existingLi.find('.badge').text('x ' + count);
+                } else {
+                    selectedList.find('#empty-selected-msg').remove();
+                    let li = `
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0" data-id="${id}">
+                            <div>
+                                <div class="fw-semibold">${name}</div>
+                                <small class="text-muted">(${id}) - ${nsx}</small>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-primary rounded-pill">x 1</span>
+                                <button type="button" class="btn btn-sm btn-outline-danger btn-remove-vaccine" title="Xóa toàn bộ">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </li>`;
+                    selectedList.append(li);
+                }
+
+                updateCount();
+                searchResultsContainer.empty().hide();
+                searchInput.val('').focus();
+            });
+
+            // --- XÓA 1 LOẠI VACCINE KHỎI GÓI ---
+            selectedList.on('click', '.btn-remove-vaccine', function () {
+                let $li = $(this).closest('li');
+                let id = $li.data('id');
+                $li.remove();
+                hiddenInputsContainer.find(`input[value="${id}"]`).remove();
+                updateCount();
+            });
+
+            updateCount();
+
+
+            // ================== PHÁC ĐỒ GÓI (EDIT) ==================
+
+            let phacDoGoiIndex = @((Model.PhacDoGoi != null ? Model.PhacDoGoi.Count : 0));
+
+            // Build options HTML từ server cho dropdown vaccine
+            var vaccineOptionsHtml = `
+                <option value="">-- Chọn vaccine --</option>
+                @foreach (var v in vaccineOptions)
+                {
+                    @:<option value="@v.MaVaccine">@v.TenVacXin (@v.MaVaccine)</option>
+                }
+            `;
+
+            function addPhacDoGoiRowEdit() {
+
+                if (@vaccineOptions.Count == 0)
+                {
+                    alert('Gói hiện chưa có vaccine nào, hãy thêm vaccine trước khi tạo phác đồ.');
+                    return;
+                }
+
+                const idx = phacDoGoiIndex++;
+                const rowHtml = `
+                    <div class="row g-2 align-items-end mb-2 phacdo-goi-row">
+                        <div class="col-md-4">
+                            <label class="form-label small mb-1">Vaccine</label>
+                            <select class="form-select form-select-sm" name="PhacDoGoi[${idx}].MaVaccine">
+                                ${vaccineOptionsHtml}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small mb-1">Mũi thứ</label>
+                            <input type="number" class="form-control form-control-sm"
+                                   name="PhacDoGoi[${idx}].ThuTuMui" min="1" value="${idx + 1}" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small mb-1">Cách mũi đầu (ngày)</label>
+                            <input type="number" class="form-control form-control-sm"
+                                   name="PhacDoGoi[${idx}].KhoangCachNgay" min="0" value="0" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small mb-1">Ghi chú</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" class="form-control"
+                                       name="PhacDoGoi[${idx}].GhiChu" placeholder="VD: Tiêm nhắc lại..." />
+                                <button type="button" class="btn btn-outline-danger btn-sm btn-remove-phacdo-goi">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>`;
+
+                $('#no-phacdo-goi-msg').remove();
+                $('#phacdo-goi-edit-container').append(rowHtml);
+            }
+
+            $('#btn-add-phacdo-goi-edit').on('click', function () {
+                addPhacDoGoiRowEdit();
+            });
+
+            $(document).on('click', '.btn-remove-phacdo-goi', function () {
+                $(this).closest('.phacdo-goi-row').remove();
+            });
+
+        });
+    </script>
+}

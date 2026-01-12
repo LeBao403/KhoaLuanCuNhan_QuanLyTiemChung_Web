@@ -1,0 +1,23 @@
+﻿@model List<QLTiemChung_Web.Models.CoSoTiem>
+@* Partial View này chỉ render các card bên trong khu vực tìm kiếm *@
+
+@if (Model != null && Model.Any())
+{
+    foreach (var coSo in Model)
+    {
+        <div class="card mb-3 co-so-item" id="co-so-@coSo.MaCoSo"
+             data-lat="@coSo.ViDo"
+             data-lng="@coSo.KinhDo"
+             onclick="centerMapOnCoSo(@coSo.ViDo, @coSo.KinhDo, @coSo.MaCoSo)">
+            <div class="card-body">
+                <h5 class="card-title text-primary">@coSo.TenCoSo</h5>
+                <p class="card-text mb-1"><i class="fas fa-map-marker-alt me-2 text-danger"></i> @coSo.DiaChi</p>
+                <p class="card-text mb-0"><i class="fas fa-phone me-2 text-success"></i> @coSo.SDT</p>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <p class="text-muted">Không tìm thấy cơ sở tiêm chủng nào phù hợp với điều kiện lọc.</p>
+}

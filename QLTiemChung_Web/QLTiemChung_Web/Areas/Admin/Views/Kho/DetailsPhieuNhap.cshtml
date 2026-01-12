@@ -1,0 +1,155 @@
+﻿@using QLTiemChung_Web.Models.Kho
+@model PhieuNhapDetailsViewModel
+
+@{
+    ViewBag.Title = "Chi tiết phiếu nhập #" + Model.MaPN;
+    Layout = "~/Areas/Admin/Views/Shared/_Layout_Admin.cshtml";
+
+    // Mapper trạng thái
+    string trangThaiText;
+    string trangThaiClass;
+
+    switch (Model.TrangThai)
+    {
+        case 1:
+            trangThaiText = "Đã duyệt";
+            trangThaiClass = "bg-success";
+            break;
+        case 2:
+            trangThaiText = "Từ chối";
+            trangThaiClass = "bg-danger";
+            break;
+        default:
+            trangThaiText = "Chờ duyệt";
+            trangThaiClass = "bg-warning text-dark";
+            break;
+    }
+
+    int maChucVu = (Session["MaChucVu"] != null) ? (int)Session["MaChucVu"] : 0;
+}
+
+<div class="container mt-4">
+    <h4 class="mb-3 text-primary">
+        <i class="bi bi-file-earmark-text"></i> Chi tiết phiếu nhập #@Model.MaPN
+    </h4>
+
+    @if (TempData["msg"] != null)
+    {
+        <div class="alert alert-info">@TempData["msg"]</div>
+    }
+
+    <!-- THÔNG TIN PHIẾU -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Mã phiếu</dt>
+                <dd class="col-sm-9">@Model.MaPN</dd>
+
+                <dt class="col-sm-3">Ngày nhập</dt>
+                <dd class="col-sm-9">@Model.NgayNhap.ToString("dd/MM/yyyy")</dd>
+
+                <dt class="col-sm-3">Cơ sở nhận</dt>
+                <dd class="col-sm-9">Kho tổng</dd>
+
+                <dt class="col-sm-3">Nhân viên nhập</dt>
+                <dd class="col-sm-9">@Model.MaNV</dd>
+
+                <dt class="col-sm-3">Tổng tiền</dt>
+                <dd class="col-sm-9">
+                    @(Model.TongTien.HasValue
+                        ? String.Format("{0:N0} đ", Model.TongTien.Value)
+                        : "-")
+                </dd>
+
+                <dt class="col-sm-3">Trạng thái</dt>
+                <dd class="col-sm-9">
+                    <span class="badge @trangThaiClass">@trangThaiText</span>
+                </dd>
+            </dl>
+        </div>
+    </div>
+
+    <!-- DANH SÁCH LÔ -->
+    <h5 class="mb-2 text-primary"><i class="bi bi-box-seam"></i> Danh sách lô trong phiếu</h5>
+
+    <div class="table-responsive mb-4">
+        <table class="table table-bordered table-hover bg-white">
+            <thead class="table-secondary">
+                <tr>
+                    <th>Mã lô</th>
+                    <th>Tên vaccine</th>
+                    <th>HSD</th>
+                    <th>Đơn giá</th>
+                    <th>Số lượng nhập</th>
+                    <th>Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.ChiTiet != null && Model.ChiTiet.Any())
+                {
+                    foreach (var ct in Model.ChiTiet)
+                    {
+                        <tr>
+                            <td>@ct.MaLo</td>
+                            <td>@ct.TenVacXin</td>
+                            <td>@ct.HanSuDung.ToString("dd/MM/yyyy")</td>
+                            <td>@String.Format("{0:N0} đ", ct.DonGia)</td>
+                            <td>@ct.SoLuong</td>
+                            <td>@String.Format("{0:N0} đ", ct.SoLuong * ct.DonGia)</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">Không có chi tiết.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Nút quay lại -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a href="@Url.Action("DanhSachPhieuNhap", "Kho", new { area = "Admin" })" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Quay lại danh sách
+        </a>
+
+        @* Chỉ cho thao tác khi đang chờ duyệt VÀ là Admin (1 hoặc 20) *@
+        @if (Model.TrangThai == 0 && (maChucVu == 1 || maChucVu == 20))
+        {
+            <div class="d-flex gap-3">
+
+                @* DUYỆT *@
+                @using (Html.BeginForm("DuyetPhieuNhap", "Kho", FormMethod.Post, new { area = "Admin", @class = "mb-0" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.Hidden("id", Model.MaPN)
+
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check2-circle"></i> Duyệt phiếu
+                    </button>
+                }
+
+                @* TỪ CHỐI *@
+                @using (Html.BeginForm("TuChoiPhieuNhap", "Kho", FormMethod.Post,
+                                       new { area = "Admin", @class = "d-flex align-items-center mb-0" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.Hidden("id", Model.MaPN)
+
+                    <input type="text"
+                           name="ghiChu"
+                           class="form-control form-control-sm me-2"
+                           placeholder="Lý do từ chối..."
+                           style="width:250px;" />
+
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-x-circle"></i> Từ chối
+                    </button>
+                }
+
+            </div>
+        }
+    </div>
+</div>

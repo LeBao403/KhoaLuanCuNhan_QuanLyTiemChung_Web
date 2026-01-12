@@ -1,0 +1,150 @@
+﻿@model QLTiemChung_Web.Models.LoVaccineViewModel
+
+<link href="~/Content/co-so-tiem.css" rel="stylesheet" />
+
+@{
+    ViewBag.Title = "Chi tiết lô vaccine";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout_Admin.cshtml";
+}
+
+<div class="container mt-4 mb-5">
+    <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+        <div class="card-header bg-gradient bg-primary text-white text-center fs-4 fw-semibold py-3">
+            <i class="bi bi-box-seam me-2"></i> Chi tiết lô vaccine
+        </div>
+
+        <div class="card-body p-4">
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger text-center fw-semibold">
+                    @TempData["Error"]
+                </div>
+            }
+
+            <!-- Thông tin lô vaccine -->
+            <div class="co-so-info mb-4">
+                <h5 class="section-title">
+                    <i class="bi bi-info-circle me-2"></i> Thông tin chung
+                </h5>
+
+                <div class="info-card">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <i class="bi bi-upc-scan info-icon"></i>
+                            <div>
+                                <span class="info-label">Mã lô</span>
+                                <span class="info-value">@Model.MaLo</span>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="bi bi-capsule-pill info-icon"></i>
+                            <div>
+                                <span class="info-label">Vaccine</span>
+                                <span class="info-value">
+                                    @Model.TenVaccine
+                                    <small class="text-muted">(@Model.MaVaccine)</small>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="bi bi-calendar-event info-icon"></i>
+                            <div>
+                                <span class="info-label">Hạn sử dụng</span>
+                                <span class="info-value">
+                                    @Model.HanSuDung.ToString("dd/MM/yyyy")
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="bi bi-clipboard-pulse info-icon"></i>
+                            <div>
+                                <span class="info-label">Tình trạng</span>
+                                <span class="info-value">
+                                    @if (Model.TinhTrang == "Thành công")
+                                    {
+                                        <span class="badge bg-success status-badge">Thành công</span>
+                                    }
+                                    else if (Model.TinhTrang == "Đã hết vaccine")
+                                    {
+                                        <span class="badge bg-secondary status-badge">Đã hết vaccine</span>
+                                    }
+                                    else if (Model.TinhTrang == "Hết hạn sử dụng")
+                                    {
+                                        <span class="badge bg-danger status-badge">Hết hạn sử dụng</span>
+                                    }
+                                    else if (Model.TinhTrang == "Lỗi")
+                                    {
+                                        <span class="badge bg-warning text-dark status-badge">Lỗi</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-info status-badge">@Model.TinhTrang</span>
+                                    }
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thông tin số lượng -->
+            <div class="co-so-info mb-4">
+                <h5 class="section-title">
+                    <i class="bi bi-bar-chart-line me-2"></i> Thông tin số lượng
+                </h5>
+
+                <div class="info-card">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <i class="bi bi-box-arrow-in-down info-icon"></i>
+                            <div>
+                                <span class="info-label">Số lượng nhập</span>
+                                <span class="info-value">@Model.SoLuongNhap</span>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="bi bi-check2-circle info-icon"></i>
+                            <div>
+                                <span class="info-label">Đã sử dụng</span>
+                                <span class="info-value">@Model.DaSuDung</span>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="bi bi-box2-heart info-icon"></i>
+                            <div>
+                                <span class="info-label">Còn lại</span>
+                                <span class="info-value">
+                                    @(Model.SoLuongNhap - Model.DaSuDung)
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="bi bi-cash-stack info-icon"></i>
+                            <div>
+                                <span class="info-label">Đơn giá</span>
+                                <span class="info-value">
+                                    @String.Format("{0:N0} đ", Model.DonGia)
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nút quay lại -->
+            <div class="mt-4 text-center">
+                <a href="javascript:history.back()"
+                   class="btn btn-outline-primary px-4 py-2 rounded-pill fw-semibold shadow-sm">
+                    ← Quay lại
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

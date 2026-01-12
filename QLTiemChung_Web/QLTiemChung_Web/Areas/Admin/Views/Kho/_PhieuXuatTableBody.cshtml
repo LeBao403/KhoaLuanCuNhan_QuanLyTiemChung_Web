@@ -1,0 +1,50 @@
+﻿@using QLTiemChung_Web.Models.Kho
+@model IEnumerable<PhieuXuatListItem>
+
+@if (Model != null && Model.Any())
+{
+    foreach (var px in Model)
+    {
+        <tr>
+            <td><strong>#@px.MaPX</strong></td>
+            <td>@px.NgayXuat.ToString("dd/MM/yyyy")</td>
+            <td>Kho tổng</td>
+            <td>@px.TenCoSoNhan</td>
+            <td>@px.MaNV</td>
+            <td>
+                @(px.TongTien.HasValue
+                    ? String.Format("{0:N0} đ", px.TongTien.Value)
+                    : "-")
+            </td>
+            <td>
+                @if (px.TrangThai == 1)
+                {
+                    <span class="badge bg-success">Đã duyệt</span>
+                }
+                else if (px.TrangThai == 2)
+                {
+                    <span class="badge bg-danger">Từ chối</span>
+                }
+                else
+                {
+                    <span class="badge bg-warning text-dark">Chờ duyệt</span>
+                }
+            </td>
+            <td class="text-center">
+                <a href="@Url.Action("DetailsPhieuXuat", "Kho", new { area = "Admin", id = px.MaPX })"
+                   class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-eye"></i> Chi tiết
+                </a>
+            </td>
+        </tr>
+    }
+}
+else
+{
+    <tr>
+        <td colspan="8" class="text-center text-muted p-4">
+            <i class="bi bi-inboxes fs-3 d-block mb-2"></i>
+            Không tìm thấy phiếu xuất nào.
+        </td>
+    </tr>
+}

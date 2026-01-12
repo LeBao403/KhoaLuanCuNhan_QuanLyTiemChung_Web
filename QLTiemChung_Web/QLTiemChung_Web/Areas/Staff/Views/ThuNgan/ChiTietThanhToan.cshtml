@@ -1,0 +1,198 @@
+﻿@model QLTiemChung_Web.Models.ChiTietThanhToanViewModel
+
+@{
+    ViewBag.Title = "Chi tiết Thanh toán Phiếu đăng ký " + Model.MaPhieuDK;
+    Layout = "~/Areas/Staff/Views/Shared/_Layout_Staff.cshtml";
+    bool isFullyPaid = Model.TrangThaiThanhToanChung == "Đã thanh toán";
+}
+
+<div class="container-fluid py-4">
+    <h3 class="fw-bold text-primary mb-4 border-bottom pb-2">
+        <i class="bi bi-file-earmark-bar-graph me-2"></i> Chi tiết Thanh toán 
+    </h3>
+
+    @* Hiển thị thông báo lỗi/thành công từ TempData *@
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-triangle-fill"></i> @TempData["ErrorMessage"]</div>
+    }
+    @if (TempData["InfoMessage"] != null)
+    {
+        <div class="alert alert-info" role="alert"><i class="bi bi-info-circle-fill"></i> @TempData["InfoMessage"]</div>
+    }
+
+    <section class="summary-section mb-4 p-4 bg-white shadow rounded-lg">
+        <h5 class="section-title text-success mb-3"><i class="bi bi-person-lines-fill me-2"></i> Thông tin Thanh toán Chung</h5>
+        <div class="row">
+            <div class="col-md-6">
+                <p><strong>Người Đăng ký (Đại diện):</strong> @Model.TenNguoiDK (@Model.SDTNguoiDK)</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <p class="fs-5">
+                    <strong>Trạng thái Chung:</strong>
+                    <span class="badge bg-@(isFullyPaid ? "success" : "danger") fs-6">@Model.TrangThaiThanhToanChung</span>
+                </p>
+            </div>
+        </div>
+        <div class="row border-top pt-3 mt-3">
+            <div class="col-md-6">
+                <p class="fs-4 fw-bold">
+                    Tổng tiền còn phải thu:
+                </p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <p class="fs-4 fw-bold text-@(Model.TongTienPhaiThu > 0 ? "danger" : "success")">
+                    @Model.TongTienPhaiThu.ToString("N0") VNĐ
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="detail-section p-4 bg-white shadow rounded-lg">
+        <h5 class="section-title text-success mb-3"><i class="bi bi-list-nested me-2"></i> Chi tiết các Khoản thu</h5>
+
+        @if (Model.Items != null && Model.Items.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th scope="col">Người tiêm (Quan hệ)</th>
+                            <th scope="col">Loại Dịch vụ</th>
+                            <th scope="col">Mã CT</th>
+                            <th scope="col">Tổng tiền</th>
+                            <th scope="col">Trạng thái TT</th>
+                            <th scope="col">Hình thức</th>
+                            <th scope="col">Ngày TT</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            bool isPaidItem = item.TrangThaiTT == "Đã thanh toán";
+                            <tr>
+                                <td>@item.TenNguoiTiem <small class="d-block text-muted">(@item.QuanHe)</small></td>
+                                <td><span class="badge bg-secondary">@item.LoaiDichVu</span></td>
+                                <td>@item.MaChungTu</td>
+                                <td>@item.TongTien.ToString("N0") VNĐ</td>
+
+                                <td><span class="badge bg-@(isPaidItem ? "success" : "danger")">@item.TrangThaiTT</span></td>
+
+                                <td>@(!string.IsNullOrEmpty(item.HinhThucTT) ? item.HinhThucTT : "---")</td>
+                                <td>@(item.NgayTT.HasValue ? item.NgayTT.Value.ToString("dd/MM/yyyy") : "---")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-warning text-center">
+                <i class="bi bi-info-circle me-1"></i> Không tìm thấy chi tiết khoản thu nào cho phiếu đăng ký này.
+            </div>
+        }
+    </section>
+
+    <div class="text-end mt-4">
+        <a href="@Url.Action("Index", "ThuNgan")" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i> Quay lại Danh sách Thanh toán
+        </a>
+        @if (!isFullyPaid)
+        {
+            <button type="button" class="btn btn-success ms-2 confirm-payment-btn"
+                    data-bs-toggle="modal"
+                    data-bs-target="#paymentModal"
+                    data-ma-pdk="@Model.MaPhieuDK"
+                    data-tong-no="@Model.TongTienPhaiThu.ToString("N0")">
+                <i class="bi bi-cash me-1"></i> Thu tiền
+            </button>
+        }
+    </div>
+
+    @* --- ĐÃ SỬA LỖI: THÊM MODAL HTML VÀO TRANG NÀY --- *@
+    <div class="modal fade" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="paymentModalLabel"><i class="bi bi-cash me-2"></i> Xác nhận Thanh toán</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-2">Xác nhận đã nhận khoản thanh toán cho Phiếu đăng ký <span id="modalMaPDK" class="fw-bold"></span>?</p>
+                    <p class="fs-5 fw-bold text-danger">Tổng tiền phải thu: <span id="modalTongNo"></span> VNĐ</p>
+                    <div class="mb-3">
+                        <label for="hinhThucTT" class="form-label">Hình thức thanh toán:</label>
+                        <select class="form-select" id="hinhThucTT">
+                            <option value="Tiền mặt">Tiền mặt</option>
+                            <option value="Chuyển khoản">Chuyển khoản</option>
+                            <option value="Thẻ">Thẻ</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-success" id="btnSubmitPayment">
+                        <i class="bi bi-check-circle me-1"></i> Xác nhận Thu tiền
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    @* --- KẾT THÚC MODAL --- *@
+</div>
+
+@section Scripts {
+    <script>
+        var currentMaPDK = 0; // Biến lưu trữ MaPhieuDK hiện tại
+
+        // --- LOGIC XỬ LÝ MODAL VÀ THANH TOÁN (AJAX POST) ---
+
+        // Khi Modal được hiển thị, lấy dữ liệu từ nút
+        $('#paymentModal').on('show.bs.modal', function (event) {
+            var button = $(event.relatedTarget);
+            currentMaPDK = button.data('ma-pdk');
+            var tongNo = button.data('tong-no');
+
+            var modal = $(this);
+            modal.find('#modalMaPDK').text(currentMaPDK);
+            modal.find('#modalTongNo').text(tongNo);
+        });
+
+        // Xử lý khi nhấn nút "Xác nhận Thu tiền" trong modal
+        $('#btnSubmitPayment').on('click', function () {
+            var hinhThucTT = $('#hinhThucTT').val();
+            var $btn = $(this);
+
+            $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Đang xử lý...');
+
+            $.ajax({
+                url: '@Url.Action("ConfirmPayment", "ThuNgan")',
+                type: 'POST',
+                data: {
+                    maPhieuDK: currentMaPDK,
+                    hinhThucTT: hinhThucTT
+                },
+                success: function (response) {
+                    $('#paymentModal').modal('hide');
+
+                    if (response.success) {
+                        alert(response.message);
+                        // Sau khi thanh toán thành công, chuyển hướng về trang Index
+                        window.location.href = '@Url.Action("Index", "ThuNgan")';
+                    } else {
+                        alert('Lỗi: ' + response.message);
+                    }
+                },
+                error: function () {
+                    $('#paymentModal').modal('hide');
+                    alert('Lỗi kết nối hoặc lỗi server.');
+                },
+                complete: function() {
+                    $btn.prop('disabled', false).html('<i class="bi bi-check-circle me-1"></i> Xác nhận Thu tiền');
+                }
+            });
+        });
+
+    </script>
+}

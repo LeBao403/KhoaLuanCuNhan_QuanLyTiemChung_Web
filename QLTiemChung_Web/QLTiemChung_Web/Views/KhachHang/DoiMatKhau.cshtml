@@ -1,0 +1,59 @@
+﻿@model QLTiemChung_Web.Models.ChangePasswordViewModel
+@{
+    ViewBag.Title = "Đổi mật khẩu";
+    ViewBag.ActiveMenu = "password"; // để sidebar highlight đúng
+    Layout = "~/Views/Shared/_LayoutProfile.cshtml";
+}
+
+@section PageHeader {
+    <div class="content-header">
+        <div>
+            <h2>Đổi mật khẩu</h2>
+            <div class="text-muted mt-1">
+                Vui lòng nhập mật khẩu hiện tại và mật khẩu mới.
+            </div>
+        </div>
+    </div>
+}
+
+@if (ViewBag.Success != null)
+{
+    <div class="alert alert-success">
+        @ViewBag.Success
+    </div>
+}
+
+@Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+@using (Html.BeginForm("DoiMatKhau", "KhachHang", FormMethod.Post, new { @class = "row g-4" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="col-md-6">
+        <h5 class="form-section-title">Đổi mật khẩu</h5>
+
+        <div class="mb-3">
+            @Html.LabelFor(m => m.MatKhauHienTai, new { @class = "form-label fw-bold" })
+            @Html.PasswordFor(m => m.MatKhauHienTai, new { @class = "form-control", placeholder = "Nhập mật khẩu hiện tại" })
+            @Html.ValidationMessageFor(m => m.MatKhauHienTai, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="mb-3">
+            @Html.LabelFor(m => m.MatKhauMoi, new { @class = "form-label fw-bold" })
+            @Html.PasswordFor(m => m.MatKhauMoi, new { @class = "form-control", placeholder = "Nhập mật khẩu mới" })
+            @Html.ValidationMessageFor(m => m.MatKhauMoi, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="mb-3">
+            @Html.LabelFor(m => m.XacNhanMatKhauMoi, new { @class = "form-label fw-bold" })
+            @Html.PasswordFor(m => m.XacNhanMatKhauMoi, new { @class = "form-control", placeholder = "Nhập lại mật khẩu mới" })
+            @Html.ValidationMessageFor(m => m.XacNhanMatKhauMoi, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="text-end mt-4">
+            <button type="submit" class="btn btn-save-profile">
+                <i class="fas fa-save me-2"></i> Đổi mật khẩu
+            </button>
+        </div>
+    </div>
+}

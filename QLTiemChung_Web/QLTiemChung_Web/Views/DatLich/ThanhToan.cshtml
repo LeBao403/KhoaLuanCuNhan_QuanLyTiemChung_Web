@@ -1,0 +1,215 @@
+﻿@{
+    ViewBag.Title = "Thanh toán Đơn hàng";
+    Layout = "~/Views/Shared/_Layout.cshtml"; // (Đổi lại Layout của bạn)
+
+    int maPhieuDK = ViewBag.MaPhieuDK;
+    decimal tongTien = ViewBag.TongTien;
+}
+
+@section Styles {
+    <style>
+        .payment-container {
+            max-width: 800px;
+            /* Đẩy view xuống, cách xa navigation */
+            margin: 5rem auto 2rem;
+        }
+
+        .payment-option {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            cursor: pointer;
+        }
+
+            .payment-option:hover,
+            .payment-option input:checked + .form-check-label {
+                border-color: #007bff;
+                box-shadow: 0 4px 12px rgba(0, 123, 255, 0.1);
+            }
+
+            /* Căn chỉnh icon và text */
+            .payment-option .form-check-label {
+                font-weight: 600;
+                font-size: 1.1rem;
+                color: #212529;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+            }
+
+                .payment-option .form-check-label .option-content {
+                    margin-left: 0.75rem;
+                }
+
+            .payment-option .form-check-input {
+                margin-top: 0.2rem;
+                cursor: pointer;
+                align-self: flex-start;
+            }
+
+            .payment-option .form-check-label p {
+                font-size: 0.9rem;
+                color: #6c757d;
+                font-weight: 400;
+                margin-bottom: 0;
+                margin-top: 4px;
+            }
+
+        /* PayOS section */
+        .payos-section {
+            margin-top: 1.5rem;
+            padding-top: 1.25rem;
+            border-top: 1px dashed #ddd;
+        }
+
+        .payos-badge {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .btn-payos {
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 1.05rem;
+            padding: 0.85rem 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .5rem;
+            box-shadow: 0 6px 18px rgba(25, 135, 84, 0.25);
+        }
+
+            .btn-payos:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 10px 22px rgba(25, 135, 84, 0.35);
+            }
+    </style>
+}
+
+<div class="payment-container">
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-light text-center p-4">
+            <h2>Thanh toán Đơn hàng</h2>
+            <p class="lead mb-2">Phiếu đăng ký: <strong class="text-primary">#@maPhieuDK</strong></p>
+            <h3 class="mb-0">Tổng tiền: <span class="text-danger fw-bold">@tongTien.ToString("N0") VNĐ</span></h3>
+        </div>
+
+        <div class="card-body p-4 p-md-5">
+            <h5 class="mb-3 fw-normal">Chọn hình thức thanh toán:</h5>
+
+            <div class="form-check payment-option" onclick="$('#payQR').prop('checked', true).change();">
+                <input class="form-check-input" type="radio" name="paymentMethod" id="payQR" value="QR" checked>
+                <label class="form-check-label w-100" for="payQR">
+                    <i class="bi bi-qr-code-scan fs-2 text-primary"></i>
+                    <div class="option-content">
+                        Thanh toán QR (PayOS)
+                        <p>Quét mã VietQR qua cổng PayOS, hệ thống tự động xác nhận.</p>
+                    </div>
+                </label>
+            </div>
+
+            <div class="form-check payment-option" onclick="$('#payCard').prop('checked', true).change();">
+                <input class="form-check-input" type="radio" name="paymentMethod" id="payCard" value="Card">
+                <label class="form-check-label w-100" for="payCard">
+                    <i class="bi bi-credit-card-fill fs-2 text-success"></i>
+                    <div class="option-content">
+                        Thẻ (Visa/Master)
+                        <p>(Giả lập) Nhập thông tin thẻ để thanh toán.</p>
+                    </div>
+                </label>
+            </div>
+
+            <div class="form-check payment-option" onclick="$('#payCounter').prop('checked', true).change();">
+                <input class="form-check-input" type="radio" name="paymentMethod" id="payCounter" value="Counter">
+                <label class="form-check-label w-100" for="payCounter">
+                    <i class="bi bi-shop fs-2 text-info"></i>
+                    <div class="option-content">
+                        Thanh toán tại quầy (Trả sau)
+                        <p>Giữ lịch hẹn & thanh toán tại quầy lễ tân.</p>
+                    </div>
+                </label>
+            </div>
+
+            <hr class="my-4" />
+
+            <div id="payment-details-container"></div>
+
+            <div id="payos-section" class="payos-section">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <span class="payos-badge text-success fw-semibold">Khuyến nghị</span>
+                        <h6 class="mb-0 mt-1">Thanh toán nhanh qua cổng PayOS</h6>
+                        <p class="text-muted small mb-0">Hệ thống tự động xác nhận lịch hẹn ngay sau khi bạn chuyển khoản thành công.</p>
+                    </div>
+                    <i class="bi bi-shield-check text-success fs-3 d-none d-md-block"></i>
+                </div>
+
+                @using (Html.BeginForm("ThanhToanPayOS", "DatLich", FormMethod.Post, new { id = "frmPayOS" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.Hidden("maPhieuDK", maPhieuDK)
+                    <button type="submit" id="btnPayOS" class="btn btn-success btn-payos w-100 mt-2">
+                        <i class="bi bi-qr-code-scan fs-5"></i>
+                        <span>Thanh toán QR (PayOS)</span>
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            @*const maPhieuDK = @maPhieuDK;
+            const tongTien = @tongTien;*@
+            const maPhieuDK = '@maPhieuDK';
+            const tongTien  = '@tongTien';
+            const container = $('#payment-details-container');
+            const payosSection = $('#payos-section');
+            const url_card = '@Url.Action("LoadPaymentCard", "DatLich")';
+
+            function loadPaymentView() {
+                var selectedVal = $('input[name="paymentMethod"]:checked').val();
+                if (selectedVal === 'QR') {
+                    payosSection.show();
+                    container.html('<div class="alert alert-info small mb-0 text-center">Nhấn nút <strong>Thanh toán QR (PayOS)</strong> để tạo mã QR thanh toán.</div>');
+                } else if (selectedVal === 'Card') {
+                    payosSection.hide();
+                    container.html('<div class="text-center p-4"><div class="spinner-border text-primary" role="status"></div></div>');
+                    container.load(url_card + '?maPhieuDK=' + maPhieuDK + '&tongTien=' + tongTien);
+                } else { // Counter
+                    payosSection.hide();
+                    container.html(
+                        `@using (Html.BeginForm("ThanhToanTaiQuay", "DatLich", FormMethod.Post, new { @class = "d-grid" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="maPhieuDK" value="${maPhieuDK}" />
+                            <button type="submit" class="btn btn-secondary btn-lg py-3 fw-semibold">
+                                <i class="bi bi-check-circle-fill me-2"></i> Xác nhận Đặt lịch (Trả sau)
+                            </button>
+                        }`
+                    );
+                }
+            }
+
+            loadPaymentView();
+            $('input[name="paymentMethod"]').on('change', loadPaymentView);
+
+            // Disable nút PayOS khi click
+            $('#frmPayOS').on('submit', function () {
+                var btn = $('#btnPayOS');
+                btn.prop('disabled', true);
+                btn.html('<span class="spinner-border spinner-border-sm me-2" role="status"></span>Đang tạo QR...');
+            });
+        });
+    </script>
+}

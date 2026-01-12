@@ -1,0 +1,279 @@
+﻿/* === CSS RIÊNG CHO TRANG GIỚI THIỆU === */
+
+/* --- Hero Section --- */
+.hero-section-about {
+    background: linear-gradient(135deg, rgba(0, 123, 255, 0.85), rgba(0, 86, 179, 0.85)), url('https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=1600&q=80') center center/cover no-repeat;
+    /* Placeholder background image - replace with a relevant one */
+    padding: 100px 0;
+    color: white;
+    position: relative;
+    overflow: hidden; /* For potential pseudo-elements */
+}
+
+.hero-title {
+    font-size: 3rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.hero-subtitle {
+    font-size: 1.3rem;
+    font-weight: 300;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+    opacity: 0.9;
+}
+
+/* --- Section Heading --- */
+.section-heading {
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    letter-spacing: -0.5px;
+}
+/* Reusing .section-title from layout.css for consistency where applicable */
+
+/* --- Introduction Section --- */
+.intro-section img {
+    border: 5px solid white; /* White border effect */
+}
+
+/* --- Why Choose Section --- */
+.why-choose-section {
+    /* bg-light is applied via class */
+}
+
+.why-card {
+    background-color: #fff;
+    padding: 2rem;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    text-align: center;
+    transition: all 0.3s ease;
+    border-top: 4px solid var(--primary-color); /* Blue top border */
+    opacity: 0; /* Initial state for animation */
+}
+
+    .why-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0, 123, 255, 0.15);
+    }
+
+.why-icon {
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 1.5rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: white;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    box-shadow: 0 4px 10px rgba(0, 123, 255, 0.3);
+}
+
+.why-card h5 {
+    font-weight: 600;
+    color: var(--secondary-color);
+    margin-bottom: 0.75rem;
+}
+
+.why-card p {
+    color: #6c757d;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+/* Optional: Different icon colors */
+.icon-vaccine {
+    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    box-shadow: 0 4px 10px rgba(46, 204, 113, 0.3);
+}
+/* Green */
+.icon-staff {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+}
+/* Blue */
+.icon-facility {
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    box-shadow: 0 4px 10px rgba(231, 76, 60, 0.3);
+}
+/* Red */
+.icon-service {
+    background: linear-gradient(135deg, #f39c12, #e67e22);
+    box-shadow: 0 4px 10px rgba(243, 156, 18, 0.3);
+}
+/* Orange */
+
+
+/* --- Services Section --- */
+.service-card {
+    background-color: #fff;
+    padding: 2.5rem 1.5rem;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+    position: relative; /* For stretched link */
+    opacity: 0; /* Initial state for animation */
+}
+
+    .service-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.1);
+    }
+
+.service-icon {
+    font-size: 3rem;
+    color: var(--primary-color);
+    margin-bottom: 1.5rem !important;
+}
+
+.service-card h5 {
+    font-weight: 600;
+    color: var(--secondary-color);
+    margin-bottom: 0.75rem;
+}
+
+.service-card p {
+    color: #6c757d;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+
+/* --- Centers Network Section --- */
+.centers-section {
+    /* bg-light applied via class */
+}
+
+.center-card {
+    background-color: #fff;
+    padding: 1.75rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+    transition: all 0.3s ease;
+    border-left: 4px solid var(--primary-color);
+    opacity: 0; /* Initial state for animation */
+}
+
+    .center-card:hover {
+        transform: scale(1.03);
+        box-shadow: 0 8px 20px rgba(0, 123, 255, 0.12);
+    }
+
+.center-name {
+    font-weight: 600;
+    color: var(--secondary-color);
+    margin-bottom: 0.75rem;
+    font-size: 1.1rem;
+}
+
+.center-address, .center-phone {
+    color: #495057;
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+    display: flex; /* Align icon and text */
+    align-items: flex-start; /* Align top for long addresses */
+}
+
+    .center-address i, .center-phone i {
+        width: 20px; /* Ensure icons align */
+        text-align: center;
+        margin-top: 3px; /* Adjust vertical align */
+    }
+
+    .center-phone a {
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+        .center-phone a:hover {
+            text-decoration: underline;
+            color: var(--secondary-color);
+        }
+
+/* --- Commitment Section --- */
+.commitment-list li {
+    font-size: 1.05rem;
+    color: #495057;
+    margin-bottom: 1rem;
+    line-height: 1.7;
+}
+
+.commitment-list i {
+    font-size: 1.2rem;
+    vertical-align: middle;
+}
+
+.commitment-section img {
+    border: 8px solid #eef2ff; /* Light blue border */
+}
+
+
+/* --- Call to Action Section --- */
+.cta-section {
+    background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+}
+
+.cta-title {
+    font-weight: 700;
+    margin-bottom: 1rem;
+    font-size: 2.2rem;
+}
+
+.cta-text {
+    opacity: 0.9;
+}
+/* Reusing btn-lg from Bootstrap, maybe customize btn-warning */
+.btn-warning {
+    background-color: var(--accent-color);
+    border-color: var(--accent-color);
+    color: white;
+}
+
+    .btn-warning:hover {
+        background-color: #e65c00; /* Darker orange */
+        border-color: #e65c00;
+        color: white;
+    }
+
+
+/* --- Animation Classes (Ensure fadeInUp is in layout.css or define here) --- */
+/* Add animations if not present in layout.css */
+/* Keyframes already defined in script, but good to have in CSS too */
+@keyframes fadeInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fadeInRight {
+    from {
+        opacity: 0;
+        transform: translateX(40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Utility classes for animation triggers (if needed) */
+.animate-fade-in-left {
+    opacity: 0;
+}
+
+.animate-fade-in-right {
+    opacity: 0;
+}

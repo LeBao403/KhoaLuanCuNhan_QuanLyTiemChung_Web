@@ -1,0 +1,66 @@
+﻿@model IEnumerable<QLTiemChung_Web.Models.Vaccine>
+@using QLTiemChung_Web.Models
+
+<div class="row g-4">
+    @if (Model != null && Model.Any())
+    {
+        foreach (var vc in Model)
+        {
+            <div class="col-lg-4 col-md-6 mb-3">
+                <div class="vaccine-card-custom shadow-sm">
+
+                    <div class="card-img-wrapper">
+                        <i class="fas fa-virus card-icon-big"></i>
+                        <div class="card-icon-center">
+                            <i class="fas fa-syringe"></i>
+                        </div>
+                    </div>
+
+                    <div class="card-body-custom">
+                        <div class="d-flex gap-2 mb-2">
+                            <span class="badge badge-custom badge-loai">
+                                @(vc.LoaiVaccine?.TenLoaiVaccine ?? "Vắc xin")
+                            </span>
+                            <span class="badge badge-custom badge-nsx">
+                                @(vc.NhaSanXuat?.TenNSX ?? "N/A")
+                            </span>
+                        </div>
+
+                        <h5 class="card-title-link" title="@vc.TenVacXin">
+                            @vc.TenVacXin
+                        </h5>
+
+                        <p class="card-desc">
+                            @(string.IsNullOrEmpty(vc.MoTa) ? "Đang cập nhật thông tin chi tiết về loại vắc xin này..." : vc.MoTa)
+                        </p>
+
+                        <div class="card-footer-custom">
+                            <div class="d-flex flex-column">
+                                <small class="text-muted" style="font-size: 0.7rem;">Giá tham khảo</small>
+                                <span class="price-text">@vc.Gia.ToString("N0") <small>đ</small></span>
+                            </div>
+
+                            <a href="@Url.Action("Create", "DatLich", new { vaccineId = vc.MaVaccine.Trim() })"
+                               class="btn-dat-lich">
+                                <i class="fas fa-cart-plus me-1"></i> Đặt ngay
+                            </a>
+                        </div>
+                    </div>
+
+                    <a href="@Url.Action("ChiTietVaccine", "Vaccine", new { id = vc.MaVaccine.Trim() })"
+                       class="stretched-link" aria-label="Xem chi tiết"></a>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="col-12">
+            <div class="text-center py-5 bg-light rounded-3 border border-dashed">
+                <i class="fas fa-box-open fa-3x text-muted mb-3 opacity-50"></i>
+                <h5 class="text-muted">Không tìm thấy vắc xin nào</h5>
+                <p class="text-muted small mb-0">Hãy thử thay đổi bộ lọc hoặc từ khóa tìm kiếm.</p>
+            </div>
+        </div>
+    }
+</div>

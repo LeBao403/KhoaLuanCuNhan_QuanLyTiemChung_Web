@@ -1,0 +1,74 @@
+﻿@using QLTiemChung_Web.Models.Kho
+@model IEnumerable<PhieuXuatListItem>
+
+@{
+    ViewBag.Title = "Danh sách phiếu xuất kho";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout_Admin.cshtml";
+
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+}
+
+<div class="container mt-4">
+    <h4 class="mb-3 text-primary">
+        <i class="bi bi-box-arrow-up"></i> Danh sách phiếu xuất kho
+    </h4>
+
+    @if (TempData["msg"] != null)
+    {
+        <div class="alert alert-info">@TempData["msg"]</div>
+    }
+
+    <!-- Live search -->
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <input type="text"
+                   class="form-control live-search"
+                   placeholder="Tìm mã PX / cơ sở / nhân viên..."
+                   data-url="@Url.Action("TimPhieuXuat", "Kho", new { area = "Admin" })"
+                   data-target="#tbodyPhieuXuat" />
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover bg-white">
+            <thead class="table-secondary">
+                <tr>
+                    <th>Mã PX</th>
+                    <th>Ngày xuất</th>
+                    <th>Cơ sở xuất</th>
+                    <th>Cơ sở nhận</th>
+                    <th>Nhân viên</th>
+                    <th>Tổng tiền</th>
+                    <th>Trạng thái</th>
+                    <th style="width:120px;"></th>
+                </tr>
+            </thead>
+            <tbody id="tbodyPhieuXuat">
+                @Html.Partial("_PhieuXuatTableBody", Model)
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    @if (totalPages > 1)
+    {
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    <li class="page-item @(i == currentPage ? "active" : "")">
+                        <a class="page-link"
+                           href="@Url.Action("DanhSachPhieuXuat", "Kho", new { area = "Admin", page = i })">
+                            @i
+                        </a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/Scripts/live-search.js"></script>
+}

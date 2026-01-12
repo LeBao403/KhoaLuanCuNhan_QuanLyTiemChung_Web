@@ -1,0 +1,73 @@
+﻿@model IEnumerable<QLTiemChung_Web.Models.GoiVaccine>
+@using QLTiemChung_Web.Models
+
+<div class="row g-4">
+    @if (Model != null && Model.Any())
+    {
+        foreach (var goi in Model)
+        {
+            <div class="col-lg-4 col-md-6 mb-3">
+                <div class="vaccine-card-custom shadow-sm">
+
+                    <div class="card-img-wrapper">
+                        <i class="fas fa-shield-virus card-icon-big"></i>
+                        <div class="card-icon-center">
+                            <i class="fas fa-box-open"></i>
+                        </div>
+                    </div>
+
+                    <div class="card-body-custom">
+                        <div class="d-flex gap-2 mb-2">
+                            @if (goi.VaccineList != null && goi.VaccineList.Any())
+                            {
+                                <span class="badge badge-custom badge-mui" title="Tổng số mũi tiêm">
+                                    <i class="fas fa-syringe me-1"></i> @goi.VaccineList.Sum(v => v.SoLuong) Mũi
+                                </span>
+                                <span class="badge badge-custom badge-loai" title="Số loại vắc xin trong gói">
+                                    <i class="fas fa-layer-group me-1"></i> @goi.VaccineList.Count Loại
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-custom bg-secondary text-white">Chưa cập nhật</span>
+                            }
+                        </div>
+
+                        <h5 class="card-title-link" title="@goi.TenGoi">
+                            @goi.TenGoi
+                        </h5>
+
+                        <p class="card-desc">
+                            @(goi.MoTa != null ? goi.MoTa : "Thông tin chi tiết gói vắc xin đang được cập nhật...")
+                        </p>
+
+                        <div class="card-footer-custom">
+                            <div class="d-flex flex-column">
+                                <small class="text-muted" style="font-size: 0.7rem;">Trọn gói</small>
+                                <span class="price-text">@goi.Gia.ToString("N0") <small>đ</small></span>
+                            </div>
+
+                            <a href="@Url.Action("Create", "DatLich", new { goiId = "GOI" + goi.MaGoi })"
+                               class="btn-dat-lich">
+                                <i class="fas fa-cart-plus me-1"></i> Đặt ngay
+                            </a>
+                        </div>
+                    </div>
+
+                    <a href="@Url.Action("ChiTietGoiVaccine", "Vaccine", new { id = goi.MaGoi })"
+                       class="stretched-link" aria-label="Xem chi tiết gói @goi.TenGoi"></a>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="col-12">
+            <div class="text-center py-5 bg-light rounded-3 border border-dashed">
+                <i class="fas fa-box-open fa-3x text-muted mb-3 opacity-50"></i>
+                <h5 class="text-muted">Không tìm thấy gói vắc xin nào</h5>
+                <p class="text-muted small mb-0">Hãy thử thay đổi bộ lọc hoặc từ khóa tìm kiếm.</p>
+            </div>
+        </div>
+    }
+</div>

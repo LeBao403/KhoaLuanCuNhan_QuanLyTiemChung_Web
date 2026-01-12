@@ -1,0 +1,394 @@
+﻿@model QLTiemChung_Web.Models.LichHenSapToiPageViewModel
+@{
+    ViewBag.Title = "Lịch hẹn sắp tới";
+    Layout = null;
+
+    // Thông tin user: luôn an toàn dù Model kiểu gì
+    string hoTen = ViewBag.HoTen as string ?? "Khách hàng";
+    string sdt = ViewBag.SDT as string ?? "";
+    string active = "upcoming";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewBag.Title - VNVC</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color:#00a0e3; --secondary-color:#0056b3; --light-bg:#f8f9fa;
+            --dark-text:#2c3e50; --border-color:#e9ecef;
+        }
+        html,body{height:100%}
+        body{font-family:'Inter',sans-serif;background:var(--light-bg);color:var(--dark-text)}
+
+        .navbar-custom{background:linear-gradient(135deg,var(--primary-color),var(--secondary-color));
+            padding:10px 0; position:fixed; top:0; width:100%; z-index:1000;
+            box-shadow:0 2px 20px rgba(0,0,0,.1); transition:transform .6s ease-in-out}
+        .navbar-custom.hidden{transform:translateY(-100%)}
+        .navbar-brand{font-weight:700; color:#fff!important; display:flex; align-items:center; gap:.5rem}
+
+        main{padding-top:120px; padding-bottom:3rem}
+
+        .dashboard-page{min-height:calc(100vh - 140px); align-items:stretch}
+        .dashboard-sidebar,.dashboard-content{background:#fff; border-radius:10px; box-shadow:0 5px 20px rgba(0,0,0,.05); padding:1.5rem; height:100%}
+        .dashboard-content{padding:2rem}
+
+        .user-profile-card{text-align:center; border-bottom:1px solid var(--border-color); padding-bottom:1.5rem; margin-bottom:1.5rem}
+        .user-profile-card img{width:80px; height:80px; border-radius:50%; border:3px solid var(--primary-color); padding:3px; margin-bottom:.5rem}
+
+        .sidebar-nav{list-style:none; padding-left:0}
+        .sidebar-nav .nav-link{display:flex; align-items:center; gap:1rem; padding:.85rem 1rem; border-radius:8px; color:var(--dark-text); font-weight:500; text-decoration:none; transition:.3s}
+        .sidebar-nav .nav-link:hover{background:var(--light-bg); color:var(--primary-color)}
+        .sidebar-nav .nav-link.active{background:var(--primary-color); color:#fff; box-shadow:0 4px 15px rgba(0,160,227,.3)}
+
+        .content-header{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; border-bottom:1px solid var(--border-color); padding-bottom:1rem; margin-bottom:1rem}
+
+        /* Card lịch hẹn */
+        .appointment-card{background:#fff; border:1px solid var(--border-color); border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.06); padding:1.25rem; margin-bottom:1rem; position:relative}
+        .appointment-card::before,.appointment-card::after{content:none!important} /* ngăn vệt chéo lạ */
+        .app-header{display:flex; align-items:center; justify-content:space-between; gap:1rem; padding-bottom:1rem; border-bottom:1px solid var(--border-color)}
+        .app-date{font-size:1.125rem; font-weight:700; color:var(--secondary-color)}
+
+        .table-vaccine thead th{font-weight:600; color:#6c757d; border-bottom:1px solid #eee}
+        .table-vaccine tbody td{vertical-align:middle}
+
+        @@media (max-width: 991.98px){
+            .dashboard-page{min-height:auto}
+            .dashboard-sidebar,.dashboard-content{height:auto}
+        }
+    </style>
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="@Url.Action("Index","Home")"><i class="fas fa-syringe"></i> VNVC</a>
+
+            <button class="navbar-toggler d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenuOffcanvas" style="background:#fff">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse d-none d-lg-flex justify-content-end">
+                <ul class="navbar-nav user-menu">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" data-bs-toggle="dropdown">
+                            <img src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=80&q=80" class="user-avatar me-2" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid #fff" />
+                            Xin chào, @hoTen
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                            <li><a class="dropdown-item" href="@Url.Action("Profile","KhachHang")"><i class="fas fa-user-edit me-2"></i> Thông tin tài khoản</a></li>
+                            <li><a class="dropdown-item" href="@Url.Action("HoSoTiemChung","KhachHang")"><i class="fas fa-notes-medical me-2"></i> Hồ sơ tiêm chủng</a></li>
+                            <li><a class="dropdown-item" href="@Url.Action("LichSuTiem","KhachHang")"><i class="fas fa-clipboard-list me-2"></i> Lịch sử tiêm chủng</a></li>
+                            <li><a class="dropdown-item" href="@Url.Action("LichHenSapToi","KhachHang")"><i class="fas fa-calendar-check me-2"></i> Lịch hẹn sắp tới</a></li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li><a class="dropdown-item" href="@Url.Action("Logout","Account")"><i class="fas fa-sign-out-alt me-2"></i> Đăng xuất</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN -->
+    <main>
+        <div class="container">
+            <div class="row g-4 dashboard-page">
+                <!-- SIDEBAR -->
+                <div class="col-lg-3 d-none d-lg-block">
+                    <div class="dashboard-sidebar">
+                        <div class="user-profile-card">
+                            <img src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=80&q=80" alt="Avatar" />
+                            <h5>@hoTen</h5>
+                            <p>@(string.IsNullOrWhiteSpace(sdt) ? "Chưa có số điện thoại" : sdt)</p>
+                        </div>
+
+                        <ul class="sidebar-nav">
+                            <li><a class="nav-link @(active=="info"?"active":"")" href="@Url.Action("Profile","KhachHang")"><i class="fas fa-user-edit"></i><span>Thông tin tài khoản</span></a></li>
+                            <li><a class="nav-link @(active=="record"?"active":"")" href="@Url.Action("HoSoTiemChung","KhachHang")"><i class="fas fa-file-medical"></i><span>Hồ sơ tiêm chủng</span></a></li>
+                            <li><a class="nav-link @(active=="history"?"active":"")" href="@Url.Action("LichSuTiem","KhachHang")"><i class="fas fa-clipboard-list"></i><span>Lịch sử tiêm chủng</span></a></li>
+                            <li><a class="nav-link @(active=="upcoming"?"active":"")" href="@Url.Action("LichHenSapToi","KhachHang")"><i class="fas fa-calendar-check"></i><span>Lịch hẹn sắp tới</span></a></li>
+                            <li><a class="nav-link @(active=="password"?"active":"")" href="@Url.Action("DoiMatKhau","KhachHang")"><i class="fas fa-key"></i><span>Đổi mật khẩu</span></a></li>
+                            <li><a class="nav-link" href="@Url.Action("Logout","Account")"><i class="fas fa-sign-out-alt"></i><span>Đăng xuất</span></a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- CONTENT -->
+                <div class="col-lg-9">
+                    <div class="dashboard-content">
+                        @if (TempData["SuccessMessage"] != null)
+                        {
+                            <div class="alert alert-success shadow-sm"><i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]</div>
+                        }
+                        @if (TempData["ErrorMessage"] != null)
+                        {
+                            <div class="alert alert-danger shadow-sm"><i class="fas fa-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]</div>
+                        }
+
+                        <div class="content-header">
+                            <div><h2>Lịch hẹn sắp tới</h2></div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="text-muted me-2">Xem lịch của:</span>
+                                @using (Html.BeginForm("LichHenSapToi", "KhachHang", FormMethod.Get, new { @class = "d-flex" }))
+                                {
+                                    @Html.DropDownListFor(m => m.SelectedMaKH, Model.NguoiTiemList, new { @class = "form-select border-primary", onchange = "this.form.submit()" })
+                                }
+                            </div>
+                        </div>
+
+                        @if (Model.LichHen != null && Model.LichHen.Any())
+                        {
+                            var groups = Model.LichHen.GroupBy(x => x.MaPhieu).ToList();
+                            foreach (var group in groups)
+                            {
+                                var firstItem = group.First();
+                                <div class="appointment-card">
+                                    <div class="app-header">
+                                        <div>
+                                            <div class="text-muted small text-uppercase fw-bold mb-1">Ngày hẹn tiêm</div>
+                                            <div class="app-date"><i class="far fa-calendar-alt me-2"></i>@firstItem.NgayHen.ToString("dd/MM/yyyy")</div>
+                                        </div>
+
+                                        <button type="button" class="btn btn-outline-warning text-dark fw-bold"
+                                                onclick="openRescheduleModal('@firstItem.MaPhieu','@firstItem.NgayHen.ToString("yyyy-MM-dd")','Phiếu tiêm #@firstItem.MaPhieu')">
+                                            <i class="fas fa-clock me-2"></i> Dời ngày
+                                        </button>
+                                    </div>
+
+                                    <div class="app-body">
+                                        <div class="mb-3 small text-muted">
+                                            <i class="fas fa-map-marker-alt me-1"></i> <strong>Địa điểm:</strong> @firstItem.CoSoTiem
+                                        </div>
+
+                                        <h6 class="fw-bold text-dark mb-3">Danh sách vắc xin trong phiếu này:</h6>
+                                        <div class="table-responsive">
+                                            <table class="table table-vaccine mb-0">
+                                                <thead>
+                                                    <tr>
+                                                        <th style="width:40%">Vắc xin</th>
+                                                        <th style="width:20%">Mũi thứ</th>
+                                                        <th style="width:20%;text-align:center">Thanh toán</th>
+                                                        <th style="width:20%;text-align:right">Thao tác</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var item in group)
+                                                    {
+                                                        <tr>
+                                                            <td><span class="fw-semibold text-primary">@item.TenVaccine</span></td>
+                                                            <td><span class="badge bg-light text-dark border">@(item.MuiThuMay==0?"-":item.MuiThuMay.ToString())</span></td>
+                                                            <td class="text-center">
+                                                                @if (item.DaThanhToan)
+                                                                {<span class="badge bg-success">Đã TT</span> }
+                                                                else
+                                                                { <span class="badge bg-warning text-dark">Chưa TT</span>}
+                                                            </td>
+                                                            <td class="text-end">
+                                                                @if (item.DaThanhToan)
+                                                                {
+                                                                    <button type="button" class="btn btn-sm btn-light border text-muted"
+                                                                            title="Đã thanh toán. Liên hệ trung tâm để hủy"
+                                                                            onclick="alert('Lịch hẹn này ĐÃ THANH TOÁN. Vui lòng liên hệ Hotline để được hỗ trợ hủy/hoàn tiền.')">
+                                                                        <i class="fas fa-ban me-1"></i> Hủy
+                                                                    </button>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <button type="button" class="btn btn-sm btn-outline-danger fw-bold"
+                                                                            onclick="openCancelModal('@item.MaPhieu','@item.TenVaccine')">
+                                                                        <i class="fas fa-trash-alt me-1"></i> Hủy
+                                                                    </button>
+                                                                }
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="text-center text-muted py-5">
+                                <i class="fas fa-calendar-times fs-1 d-block mb-3 opacity-50"></i>
+                                <h5>Không có lịch hẹn nào sắp tới</h5>
+                                <p>Quý khách có thể đăng ký tiêm chủng mới ngay bây giờ.</p>
+                                <a href="@Url.Action("Create", "DatLich")" class="btn btn-primary mt-2">Đăng ký tiêm ngay</a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- OFFCANVAS (mobile) -->
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileMenuOffcanvas">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title">Menu</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body p-0">
+            <div class="dashboard-sidebar">
+                <ul class="sidebar-nav">
+                    <li><a class="nav-link @(active=="info"?"active":"")" href="@Url.Action("Profile","KhachHang")"><i class="fas fa-user-edit"></i><span>Thông tin tài khoản</span></a></li>
+                    <li><a class="nav-link @(active=="record"?"active":"")" href="@Url.Action("HoSoTiemChung","KhachHang")"><i class="fas fa-file-medical"></i><span>Hồ sơ tiêm chủng</span></a></li>
+                    <li><a class="nav-link @(active=="history"?"active":"")" href="@Url.Action("LichSuTiem","KhachHang")"><i class="fas fa-clipboard-list"></i><span>Lịch sử tiêm chủng</span></a></li>
+                    <li><a class="nav-link @(active=="upcoming"?"active":"")" href="@Url.Action("LichHenSapToi","KhachHang")"><i class="fas fa-calendar-check"></i><span>Lịch hẹn sắp tới</span></a></li>
+                    <li><a class="nav-link @(active=="password"?"active":"")" href="@Url.Action("DoiMatKhau","KhachHang")"><i class="fas fa-key"></i><span>Đổi mật khẩu</span></a></li>
+                    <li><a class="nav-link" href="@Url.Action("Logout","Account")"><i class="fas fa-sign-out-alt"></i><span>Đăng xuất</span></a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Dời ngày -->
+    <div class="modal fade" id="rescheduleModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-calendar-day me-2"></i>Thay Đổi Lịch Hẹn</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                @using (Html.BeginForm("DoiLichHen", "KhachHang", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="modal-body p-4">
+                        <input type="hidden" name="maPhieuTiem" id="modalMaPhieuTiem" />
+                        <div class="alert alert-light border mb-4">
+                            <div class="small text-muted text-uppercase fw-bold">Đang thao tác cho:</div>
+                            <div class="fw-bold text-primary fs-5 mb-1" id="modalVaccineName">...</div>
+                            <div class="small text-secondary">Ngày hiện tại: <strong id="modalNgayCu" class="text-danger">...</strong></div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-dark">Chọn ngày mong muốn <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="fas fa-calendar-alt text-primary"></i></span>
+                                <input type="text" name="ngayMoi" id="modalNgayMoi" class="form-control form-control-lg bg-white" placeholder="Chọn ngày..." required />
+                            </div>
+                        </div>
+                        <label class="form-label small text-muted fw-bold">Gợi ý dời nhanh:</label>
+                        <div class="d-flex gap-2 flex-wrap mb-3">
+                            <button type="button" class="btn btn-sm btn-outline-secondary quick-date" data-add="1" data-unit="W">+1 Tuần</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary quick-date" data-add="1" data-unit="M">+1 Tháng</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary quick-date" data-add="1" data-unit="Y">+1 Năm</button>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label fw-bold text-dark">Lý do thay đổi (Tùy chọn):</label>
+                            <textarea name="lyDo" class="form-control" rows="2" placeholder="VD: Bận công tác, sức khỏe..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Hủy bỏ</button>
+                        <button type="submit" class="btn btn-save-profile px-4">Xác nhận đổi</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Hủy -->
+    <div class="modal fade" id="cancelModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-trash-alt me-2"></i>Xác Nhận Hủy Lịch</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                @using (Html.BeginForm("HuyLichHen", "KhachHang", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="modal-body p-4 text-center">
+                        <input type="hidden" name="maPhieuTiem" id="cancelMaPhieuTiem" />
+                        <i class="fas fa-exclamation-circle text-warning display-1 mb-3"></i>
+                        <h5 class="fw-bold text-dark">Bạn chắc chắn muốn hủy?</h5>
+                        <p class="text-muted mb-4">
+                            Lịch hẹn cho: <strong id="cancelPhieuInfo" class="text-danger"></strong><br />
+                            Thao tác này sẽ hủy bỏ lịch hẹn và trả lại vắc xin (nếu có).
+                        </p>
+                        <div class="text-start">
+                            <label class="form-label fw-bold text-dark small">Lý do hủy (Bắt buộc):</label>
+                            <textarea name="lyDoHuy" class="form-control" rows="2" required placeholder="VD: Đổi ý, đã tiêm nơi khác..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light justify-content-center">
+                        <button type="button" class="btn btn-light border px-4" data-bs-dismiss="modal">Giữ lại</button>
+                        <button type="submit" class="btn btn-danger fw-bold px-4">Đồng ý Hủy</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/vn.js"></script>
+    <script>
+        // Navbar scroll
+        let lastScroll = 0; const navbar = document.querySelector('.navbar-custom');
+        window.addEventListener('scroll', () => {
+            const y = window.pageYOffset;
+            if (y <= 0) { navbar.classList.remove('hidden'); return; }
+            if (y > lastScroll && y > 100) navbar.classList.add('hidden'); else navbar.classList.remove('hidden');
+            lastScroll = y;
+        });
+
+        let fpInstance = null;
+        $(function () {
+            // Khởi tạo Flatpickr 1 lần khi trang load
+            fpInstance = flatpickr("#modalNgayMoi", {
+                locale: "vn", dateFormat: "Y-m-d", altInput: true, altFormat: "d/m/Y",
+                minDate: "today", disableMobile: true, monthSelectorType: 'static'
+            });
+
+            // Nút gợi ý dời nhanh
+            $('.quick-date').on('click', function () {
+                var add = parseInt($(this).data('add')), unit = $(this).data('unit');
+                var base = fpInstance.selectedDates[0] ? fpInstance.selectedDates[0] : new Date();
+                var d = new Date(base);
+                if (unit === 'W') d.setDate(d.getDate() + add * 7);
+                else if (unit === 'M') d.setMonth(d.getMonth() + add);
+                else if (unit === 'Y') d.setFullYear(d.getFullYear() + add);
+                fpInstance.setDate(d);
+            });
+        });
+
+        // Mở modal Dời ngày
+        function openRescheduleModal(maPhieu, ngayCuStr, infoName) {
+            $('#modalMaPhieuTiem').val(maPhieu);
+            $('#modalVaccineName').text(infoName);
+            $('#modalNgayCu').text(formatDateVN(ngayCuStr));
+            $('textarea[name="lyDo"]').val('');
+
+            var dateCu = new Date(ngayCuStr), today = new Date(); today.setHours(0, 0, 0, 0);
+            fpInstance.setDate(dateCu < today ? today : dateCu);
+
+            new bootstrap.Modal(document.getElementById('rescheduleModal')).show();
+        }
+
+        // Mở modal Hủy
+        function openCancelModal(maPhieu, infoName) {
+            $('#cancelMaPhieuTiem').val(maPhieu);
+            $('#cancelPhieuInfo').text(infoName);
+            $('textarea[name="lyDoHuy"]').val('');
+            new bootstrap.Modal(document.getElementById('cancelModal')).show();
+        }
+
+        function formatDateVN(s) { if (!s) return ""; var d = new Date(s); return d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear(); }
+    </script>
+</body>
+</html>

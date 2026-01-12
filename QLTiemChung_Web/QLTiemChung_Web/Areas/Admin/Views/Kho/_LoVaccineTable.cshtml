@@ -1,0 +1,78 @@
+﻿@using QLTiemChung_Web.Models
+@using System.Linq
+@model IEnumerable<LoVaccine>
+
+@{
+    // Lấy dữ liệu & ép về List để dùng lại nhiều lần
+    var list = (Model ?? Enumerable.Empty<LoVaccine>()).ToList();
+
+    // Sắp xếp: các tình trạng xấu (hết hạn, hết vaccine, lỗi) xuống cuối
+    var sorted = list
+        .OrderBy(x =>
+            string.Equals(x.TinhTrang, "Hết hạn sử dụng", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(x.TinhTrang, "Đã hết vaccine", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(x.TinhTrang, "Lỗi", StringComparison.OrdinalIgnoreCase)
+                ? 1   // Nhóm xấu → cho xuống cuối
+                : 0   // Nhóm bình thường → lên đầu
+        )
+        .ThenBy(x => x.HanSuDung);  // trong từng nhóm vẫn sort theo hạn sử dụng
+}
+
+@foreach (var item in sorted)
+{
+    var conLai = item.SoLuongNhap - item.DaSuDung;
+    <tr>
+        <td>@item.MaLo</td>
+        <td>@item.TenVacXin</td>
+        <td>@item.TenLoaiVaccine</td>
+        <td>
+            @if (string.Equals(item.TinhTrang, "Hết hạn sử dụng", StringComparison.OrdinalIgnoreCase))
+            {
+                <span class="badge bg-danger badge-tt">@item.TinhTrang</span>
+            }
+            else if (string.Equals(item.TinhTrang, "Đã hết vaccine", StringComparison.OrdinalIgnoreCase))
+            {
+                <span class="badge bg-secondary badge-tt">@item.TinhTrang</span>
+            }
+            else if (string.Equals(item.TinhTrang, "Lỗi", StringComparison.OrdinalIgnoreCase))
+            {
+                <span class="badge bg-warning text-dark badge-tt">@item.TinhTrang</span>
+            }
+            else
+            {
+                <span class="badge bg-success badge-tt">@item.TinhTrang</span>
+            }
+        </td>
+        <td>@item.HanSuDung.ToString("dd/MM/yyyy")</td>
+        <td>@item.SoLuongNhap</td>
+        <td>@item.DaSuDung</td>
+        <td class="fw-bold @(conLai <= 0 ? "text-danger" : "text-success")">@conLai</td>
+        <td class="text-center">
+            <a href="@Url.Action("DetailsLo", "Kho", new { area = "Admin", id = item.MaLo.Trim() })"
+               class="btn btn-sm btn-info me-1" title="Xem chi tiết">
+                <i class="bi bi-eye"></i>
+            </a>
+            <a href="@Url.Action("EditLo", "Kho", new { area = "Admin", id = item.MaLo.Trim() })"
+               class="btn btn-sm btn-outline-primary me-1" title="Sửa">
+                <i class="bi bi-pencil-square"></i>
+            </a>
+            @using (Html.BeginForm("DeleteLo", "Kho", new { area = "Admin", id = item.MaLo.Trim() }, FormMethod.Post,
+        new { style = "display:inline;", onsubmit = "return confirm('Xóa lô " + item.MaLo + " ?');" }))
+            {
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                    <i class="bi bi-trash"></i>
+                </button>
+            }
+        </td>
+    </tr>
+}
+
+@if (!list.Any())
+{
+    <tr>
+        <td colspan="9" class="text-center text-muted">
+            Không tìm thấy lô vaccine phù hợp.
+        </td>
+    </tr>
+}

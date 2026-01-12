@@ -1,0 +1,191 @@
+﻿@model QLTiemChung_Web.Models.NhanVienManageViewModel
+@{
+    ViewBag.Title = "Chi tiết nhân viên";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout_Admin.cshtml";
+    Func<string, IHtmlString> ShowOrNA = s => new HtmlString(string.IsNullOrWhiteSpace(s) ? "<span class='not-available'>Chưa cung cấp</span>" : HttpUtility.HtmlEncode(s));
+}
+
+<style>
+    /* --- Đồng bộ style với Details Khách hàng --- */
+    .profile-card {
+        background: linear-gradient(135deg, #e3f2fd, #ffffff);
+        border-radius: 15px;
+        padding: 25px 30px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        transition: all .3s ease;
+    }
+
+        .profile-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+        }
+
+    .profile-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 25px;
+    }
+
+    .profile-icon {
+        font-size: 60px;
+        color: #0d6efd;
+        background: #eaf2ff;
+        border-radius: 50%;
+        padding: 15px;
+    }
+
+    .edit-btn {
+        background: #0d6efd;
+        border: none;
+        color: #fff;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: .3s;
+    }
+
+        .edit-btn:hover {
+            background: #0b5ed7;
+        }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit,minmax(250px,1fr));
+        gap: 15px;
+    }
+
+    .info-box {
+        background: #fff;
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+        padding: 15px;
+        box-shadow: 0 2px 6px rgba(0,0,0,.05);
+        transition: .3s;
+    }
+
+        .info-box:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,.08);
+            transform: translateY(-2px);
+        }
+
+        .info-box strong {
+            color: #0d6efd;
+            display: block;
+            margin-bottom: 5px;
+            font-size: 15px;
+        }
+
+        .info-box span {
+            font-size: 16px;
+            color: #333;
+        }
+
+    .section-title {
+        color: #0d6efd;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+        .section-title i {
+            margin-right: 8px;
+        }
+
+    .not-available {
+        font-style: italic;
+        color: #888;
+        font-size: 15px;
+    }
+</style>
+
+<div class="container mt-4">
+    <h4 class="section-title"><i class="bi bi-person-workspace"></i> Thông tin nhân viên</h4>
+
+    <div class="profile-card">
+        <div class="profile-header">
+            <i class="bi bi-person-circle profile-icon"></i>
+            <a href="@Url.Action("Edit", "NhanVien", new { area = "Admin", id = Model.MaNV?.Trim() })" class="edit-btn">
+                <i class="bi bi-pencil-square"></i> Chỉnh sửa thông tin
+            </a>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-box">
+                <strong>Mã NV</strong>
+                <span>@(Model.MaNV?.Trim())</span>
+            </div>
+            <div class="info-box">
+                <strong>Họ tên</strong>
+                <span>@Html.Raw(ShowOrNA(Model.HoTen))</span>
+            </div>
+            <div class="info-box">
+                <strong>Chức vụ</strong>
+                <span>@Html.Raw(ShowOrNA(Model.TenChucVu))</span>
+            </div>
+            <div class="info-box">
+                <strong>Cơ sở</strong>
+                <span>@Html.Raw(ShowOrNA(Model.TenCoSo))</span>
+            </div>
+            <div class="info-box">
+                <strong>Phòng làm việc</strong>
+                <span>@(Model.TenPhong ?? "Chưa có phòng")</span>
+            </div>
+            <div class="info-box">
+                <strong>Giới tính</strong>
+                <span>@Html.Raw(ShowOrNA(Model.GioiTinh))</span>
+            </div>
+            <div class="info-box">
+                <strong>SĐT</strong>
+                <span>@Html.Raw(ShowOrNA(Model.SDT))</span>
+            </div>
+            <div class="info-box">
+                <strong>Email</strong>
+                <span>@Html.Raw(ShowOrNA(Model.Email))</span>
+            </div>
+            <div class="info-box" style="grid-column: span 2;">
+                <strong>Địa chỉ</strong>
+                <span>@Html.Raw(ShowOrNA(Model.DiaChi))</span>
+            </div>
+            <div class="info-box">
+                <strong>Trạng thái</strong>
+                <span>
+                    @if (Model.TrangThai)
+                    {<span class="badge bg-success">Đang làm</span> }
+                    else
+                    { <span class="badge bg-secondary">Đã nghỉ việc</span>}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="section-title mt-5"><i class="bi bi-key-fill"></i> Thông tin tài khoản</h4>
+    @if (!string.IsNullOrWhiteSpace(Model.Username) && Model.Username != "N/A")
+    {
+        <div class="profile-card">
+            <div class="info-grid">
+                <div class="info-box">
+                    <strong>Username</strong>
+                    <span>@Model.Username</span>
+                </div>
+                <div class="info-box">
+                    <strong>Mật khẩu</strong>
+                    <span>******** <span class="text-muted">(ẩn vì bảo mật)</span></span>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-secondary">
+            <i class="bi bi-info-circle"></i> Nhân viên này chưa có tài khoản đăng nhập.
+        </div>
+    }
+
+    <div class="mt-3 mb-5">
+        <a href="@Url.Action("DanhSachNhanVien", "NhanVien", new { Area = "Admin" })" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Quay lại danh sách
+        </a>
+    </div>
+</div>

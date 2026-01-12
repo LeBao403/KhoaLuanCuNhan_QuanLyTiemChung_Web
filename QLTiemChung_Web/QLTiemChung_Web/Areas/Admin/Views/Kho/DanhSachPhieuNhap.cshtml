@@ -1,0 +1,73 @@
+﻿@using QLTiemChung_Web.Models.Kho
+@model IEnumerable<PhieuNhapListItem>
+
+@{
+    ViewBag.Title = "Danh sách phiếu nhập kho";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout_Admin.cshtml";
+
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+}
+
+<div class="container mt-4">
+    <h4 class="mb-3 text-primary">
+        <i class="bi bi-box-arrow-in-down"></i> Danh sách phiếu nhập kho
+    </h4>
+
+    @if (TempData["msg"] != null)
+    {
+        <div class="alert alert-info">@TempData["msg"]</div>
+    }
+
+    <!-- Ô tìm kiếm live search -->
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <input type="text"
+                   class="form-control live-search"
+                   placeholder="Tìm mã phiếu / cơ sở / nhân viên..."
+                   data-url="@Url.Action("TimPhieuNhap", "Kho", new { area = "Admin" })"
+                   data-target="#tbodyPhieuNhap" />
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover bg-white">
+            <thead class="table-secondary">
+                <tr>
+                    <th>Mã phiếu</th>
+                    <th>Ngày nhập</th>
+                    <th>Cơ sở nhận</th>
+                    <th>Nhân viên</th>
+                    <th>Tổng tiền</th>
+                    <th>Trạng thái</th>
+                    <th style="width:120px;"></th>
+                </tr>
+            </thead>
+            <tbody id="tbodyPhieuNhap">
+                @Html.Partial("_PhieuNhapTableBody", Model)
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Phân trang -->
+    @if (totalPages > 1)
+    {
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    <li class="page-item @(i == currentPage ? "active" : "")">
+                        <a class="page-link"
+                           href="@Url.Action("DanhSachPhieuNhap", "Kho", new { area = "Admin", page = i })">
+                            @i
+                        </a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/Scripts/live-search.js"></script>
+}

@@ -1,0 +1,187 @@
+﻿/* File: ~/Styles/toast.css */
+
+/* === TOAST CONTAINER === */
+.toast-container {
+    position: fixed;
+    top: 6rem; /* Cách top để tránh Navbar */
+    right: 1rem;
+    z-index: 9999; /* Cao nhất để đè lên mọi thứ */
+    max-width: 380px;
+    width: 90%;
+    /* QUAN TRỌNG: Cho phép click xuyên qua vùng trống của container */
+    pointer-events: none;
+}
+
+/* === TOAST CARD === */
+.toast-custom {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    margin-bottom: 1rem;
+    display: flex;
+    overflow: hidden;
+    border-left: 6px solid #ccc;
+    animation: slideInRight 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    /* QUAN TRỌNG: Kích hoạt lại click cho bản thân toast (vì container đang none) */
+    pointer-events: auto;
+    position: relative;
+}
+
+    .toast-custom.slide-out {
+        animation: slideOutRight 0.6s cubic-bezier(0.55, 0.085, 0.68, 0.53) forwards;
+    }
+
+    /* === CÁC LOẠI TOAST === */
+    .toast-custom.warning {
+        border-left-color: #ffc107;
+    }
+
+    .toast-custom.success {
+        border-left-color: #198754;
+    }
+
+    .toast-custom.danger {
+        border-left-color: #dc3545;
+    }
+
+    .toast-custom.info {
+        border-left-color: #0dcaf0;
+    }
+
+/* === CỘT ICON === */
+.toast-icon {
+    font-size: 1.5rem;
+    padding: 1.2rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.toast-custom.warning .toast-icon {
+    color: #ffc107;
+}
+
+.toast-custom.success .toast-icon {
+    color: #198754;
+}
+
+.toast-custom.danger .toast-icon {
+    color: #dc3545;
+}
+
+.toast-custom.info .toast-icon {
+    color: #0dcaf0;
+}
+
+/* === CỘT NỘI DUNG === */
+.toast-content {
+    flex-grow: 1;
+    padding: 1.2rem 0; /* Bỏ padding phải để tránh đẩy nút close */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.toast-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 0.25rem;
+}
+
+.toast-message {
+    font-size: 0.95rem;
+    color: #666;
+    line-height: 1.4;
+    padding-right: 10px; /* Cách nút close một chút */
+}
+
+/* === NÚT ĐÓNG (X) - ĐÃ SỬA LỖI === */
+.toast-close {
+    background: none;
+    border: none;
+    color: #aaa;
+    cursor: pointer;
+    font-size: 1.2rem;
+    padding: 0.5rem 1rem; /* Vùng click rộng ra */
+    transition: all 0.2s ease;
+    /* Định vị flex để icon nằm đúng chỗ */
+    display: flex;
+    align-items: flex-start;
+    padding-top: 1.2rem;
+    /* Đảm bảo nút không bị co lại khi nội dung dài */
+    flex-shrink: 0;
+    /* Đưa lên lớp trên cùng */
+    z-index: 100;
+}
+
+    .toast-close:hover {
+        color: #333;
+        transform: scale(1.1);
+    }
+
+    /* QUAN TRỌNG: Chặn sự kiện click vào icon con để sự kiện truyền thẳng vào button */
+    .toast-close i {
+        pointer-events: none;
+    }
+
+/* === PROGRESS BAR === */
+.toast-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 4px;
+    width: 100%;
+    background: rgba(0,0,0,0.1);
+    z-index: 1;
+}
+
+.toast-progress-bar {
+    height: 100%;
+    animation-name: progress;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+}
+
+/* === KEYFRAMES === */
+@keyframes slideInRight {
+    from {
+        transform: translateX(110%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOutRight {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+
+    to {
+        transform: translateX(110%);
+        opacity: 0;
+    }
+}
+
+@keyframes progress {
+    from {
+        width: 100%;
+    }
+
+    to {
+        width: 0%;
+    }
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 576px) {
+    .toast-container {
+        width: 95%;
+        right: 0.5rem;
+    }
+}

@@ -1,0 +1,144 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    // Thay số điện thoại Zalo của bạn vào đây
+    string sdtZalo = "0987072753";
+}
+
+<style>
+    /* 1. Sửa lỗi bị Navbar che: Đẩy toàn bộ nội dung trang xuống */
+    .contact-wrapper {
+        padding-top: 100px; /* Khoảng cách an toàn để không bị menu đè lên */
+        padding-bottom: 50px;
+    }
+
+    /* 2. Hiệu ứng cho khung liên hệ */
+    .contact-card {
+        border: none;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1) !important;
+    }
+
+    /* 3. Nút Zalo trong trang */
+    .btn-zalo {
+        background-color: #0068ff;
+        color: white !important;
+        border: none;
+        transition: all 0.3s ease;
+    }
+
+        .btn-zalo:hover {
+            background-color: #0056d2;
+            transform: translateY(-2px);
+        }
+
+    /* 4. Nút Zalo nổi (Chỉ xuất hiện riêng ở trang này) */
+    .zalo-fixed-contact {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 60px;
+        height: 60px;
+        background-color: #0068ff;
+        color: white !important;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        z-index: 1000;
+        text-decoration: none;
+        animation: zalo-bounce 2s infinite;
+    }
+
+    @@keyframes zalo-bounce {
+        0%, 100% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.1);
+        }
+    }
+</style>
+
+<div class="contact-wrapper bg-light">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-11">
+                <div class="card contact-card">
+                    <div class="row g-0">
+                        <div class="col-md-5 bg-primary text-white p-5 d-flex flex-column">
+                            <h2 class="fw-bold mb-4">Thông tin liên hệ</h2>
+                            <p class="mb-5 opacity-75">Quý khách có thể liên hệ trực tiếp với VNVC qua các kênh sau để được hỗ trợ nhanh nhất.</p>
+
+                            <ul class="list-unstyled flex-grow-1">
+                                <li class="mb-4 d-flex">
+                                    <i class="bi bi-geo-alt-fill fs-4 me-3"></i>
+                                    <span>180 Trường Chinh, Q. Đống Đa, Hà Nội</span>
+                                </li>
+                                <li class="mb-4 d-flex">
+                                    <i class="bi bi-telephone-fill fs-4 me-3"></i>
+                                    <span>Hotline: 1800 6595</span>
+                                </li>
+                                <li class="mb-4 d-flex">
+                                    <i class="bi bi-chat-left-dots-fill fs-4 me-3"></i>
+                                    <div>
+                                        <p class="mb-0">Zalo tư vấn viên:</p>
+                                        <a href="https://zalo.me/@sdtZalo" target="_blank" class="text-white fw-bold">@sdtZalo</a>
+                                    </div>
+                                </li>
+                                <li class="mb-4 d-flex">
+                                    <i class="bi bi-envelope-at-fill fs-4 me-3"></i>
+                                    <span>Email: cskh@vnvc.vn</span>
+                                </li>
+                            </ul>
+
+                            <div class="pt-4 border-top border-white-50 mt-4">
+                                <p class="mb-0 small">Phục vụ từ 7h30 - 17h00 hàng ngày</p>
+                            </div>
+                        </div>
+
+                        <div class="col-md-7 p-5 bg-white">
+                            <h3 class="text-primary fw-bold mb-2">Gửi yêu cầu tư vấn</h3>
+                            <p class="text-muted mb-4 small italic text-danger">* VNVC sẽ phản hồi bạn trong vòng 24h.</p>
+
+                            <form action="#">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Họ và tên</label>
+                                    <input type="text" class="form-control rounded-3" placeholder="Nhập họ tên của bạn">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Số điện thoại</label>
+                                    <input type="tel" class="form-control rounded-3" placeholder="Nhập số điện thoại">
+                                </div>
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold">Nội dung thắc mắc</label>
+                                    <textarea class="form-control rounded-3" rows="4" placeholder="Bạn cần tư vấn về loại vaccine nào?"></textarea>
+                                </div>
+
+                                <div class="d-grid gap-2">
+                                    <button type="button" class="btn btn-primary btn-lg rounded-pill fw-bold py-3 shadow-sm">
+                                        GỬI THÔNG TIN
+                                    </button>
+
+                                    <div class="text-center mt-3">
+                                        <span class="text-muted d-block mb-2">Hoặc nhắn tin nhanh qua Zalo để gặp tư vấn viên</span>
+                                        <a href="https://zalo.me/@sdtZalo" target="_blank" class="btn btn-zalo btn-lg w-100 rounded-pill py-3 fw-bold shadow-sm">
+                                            <i class="bi bi-chat-fill me-2"></i> NHẮN ZALO NGAY
+                                        </a>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<a href="https://zalo.me/@sdtZalo" class="zalo-fixed-contact" target="_blank">
+    <i class="bi bi-chat-dots-fill"></i>
+</a>

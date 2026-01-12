@@ -1,0 +1,59 @@
+﻿@{
+    Layout = null;
+    string vietQR_URL = ViewBag.VietQR_URL;
+    string maThanhToan = ViewBag.MaThanhToan;
+    decimal tongTien = ViewBag.TongTien;
+}
+
+<h5 class="text-center">Quét mã để thanh toán</h5>
+<p class="text-center text-muted">Sử dụng App ngân hàng của bạn để quét mã.</p>
+<div class="text-center">
+    <img src="@vietQR_URL" alt="Mã VietQR" class="img-fluid" style="max-width: 300px; border: 1px solid #ddd; border-radius: 8px;" />
+</div>
+<ul class="list-group list-group-flush mt-3">
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+        <span>Nội dung CK:</span>
+        <div>
+            <strong class="text-primary me-2" id="payment-code">@maThanhToan</strong>
+            <button class="btn btn-outline-secondary btn-sm" id="copy-btn" title="Copy mã">
+                <i class="bi bi-clipboard"></i>
+            </button>
+        </div>
+    </li>
+    <li class="list-group-item d-flex justify-content-between">
+        <span>Trạng thái:</span>
+        <strong class="text-warning" id="qr-status">Đang chờ thanh toán...</strong>
+    </li>
+</ul>
+<div class="alert alert-info mt-3" id="qr-note-waiting">
+    <div class="spinner-border spinner-border-sm me-2" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+    <strong>Hệ thống đang chờ xác nhận...</strong>
+    <p class="small mb-0 mt-2" id="qr-status-text">Sau khi bạn chuyển khoản, trang sẽ tự động chuyển hướng.</p>
+</div>
+<div class="alert alert-success mt-3 d-none" id="qr-note-success">
+    <i class="bi bi-check-circle-fill"></i>
+    <strong>Thanh toán thành công!</strong> Đang chuyển hướng...
+</div>
+
+<script>
+    $('#copy-btn').on('click', function () {
+        var code = $('#payment-code').text();
+        navigator.clipboard.writeText(code).then(function () {
+            // Đổi icon và text tạm thời
+            var btn = $('#copy-btn');
+            var icon = btn.find('i');
+            btn.attr('title', 'Đã copy!');
+            icon.removeClass('bi-clipboard').addClass('bi-check-lg');
+
+            setTimeout(function () {
+                btn.attr('title', 'Copy mã');
+                icon.removeClass('bi-check-lg').addClass('bi-clipboard');
+            }, 2000);
+
+        }).catch(function (err) {
+            alert('Không thể copy: ', err);
+        });
+    });
+</script>

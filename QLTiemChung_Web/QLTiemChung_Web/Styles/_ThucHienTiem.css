@@ -1,0 +1,145 @@
+﻿/* === BIẾN MÀU & CÀI ĐẶT CHUNG === */
+:root {
+    --bs-border-radius: 0.5rem; /* Bo góc 8px */
+    --bs-primary-rgb: 0, 123, 255;
+    --bs-success-rgb: 25, 135, 84;
+    --bs-danger-rgb: 220, 53, 69;
+}
+
+.page-title {
+    font-weight: 700;
+    color: #222;
+    margin-bottom: 2.5rem;
+}
+
+/* Thẻ Section chung */
+.view-section {
+    background: #ffffff;
+    border-radius: var(--bs-border-radius);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e9ecef;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.section-title {
+    font-weight: 700;
+    color: var(--bs-primary);
+    margin-bottom: 1.5rem;
+}
+
+/* === Trang Chi Tiết (Detail View) === */
+
+/* Thẻ thông tin (Bệnh nhân & Sàng lọc) */
+.info-block {
+    padding: 1.5rem;
+    border-radius: var(--bs-border-radius);
+}
+
+    .info-block .icon-wrapper {
+        flex-shrink: 0;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+    }
+
+    /* Block Bệnh nhân */
+    .info-block.patient {
+        background-color: var(--bs-primary-bg-subtle);
+        border: 1px solid var(--bs-primary-border-subtle);
+    }
+
+        .info-block.patient .icon-wrapper {
+            background-color: var(--bs-primary);
+            color: white;
+        }
+
+        .info-block.patient .info-title {
+            font-weight: 700;
+            color: var(--bs-primary-text-emphasis);
+        }
+
+    /* Block Sàng Lọc (Pass) */
+    .info-block.screening-pass {
+        background-color: var(--bs-success-bg-subtle);
+        border: 1px solid var(--bs-success-border-subtle);
+    }
+
+        .info-block.screening-pass .icon-wrapper {
+            background-color: var(--bs-success);
+            color: white;
+        }
+
+        .info-block.screening-pass .info-title {
+            font-weight: 700;
+            color: var(--bs-success-text-emphasis);
+        }
+
+/* === (MỚI) KHỐI TIỀN SỬ BỆNH "HOÀNH TRÁNG" === */
+.medical-history-block {
+    background-color: var(--bs-danger-bg-subtle);
+    border: 1px solid var(--bs-danger-border-subtle);
+    border-left: 5px solid var(--bs-danger);
+    border-radius: var(--bs-border-radius);
+    padding: 1.5rem;
+    margin-top: 1rem;
+}
+
+    .medical-history-block .history-title {
+        display: flex;
+        align-items: center;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--bs-danger-text-emphasis);
+        margin-bottom: 1rem;
+    }
+
+        .medical-history-block .history-title i {
+            font-size: 1.5rem;
+            margin-right: 0.75rem;
+        }
+
+    .medical-history-block .history-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        padding-left: 0;
+        margin-bottom: 0;
+    }
+
+        .medical-history-block .history-list .badge {
+            font-size: 0.9rem;
+            padding: 0.5em 0.75em;
+            font-weight: 600;
+        }
+
+/* === (SỬA) KHỐI VALIDATION SUMMARY === */
+/* Style cho ô đỏ khi NÓ CÓ LỖI */
+.validation-summary-errors {
+    border: 1px solid var(--bs-danger-border-subtle);
+    background-color: var(--bs-danger-bg-subtle);
+    color: var(--bs-danger-text-emphasis);
+    border-radius: var(--bs-border-radius);
+    padding: 1rem 1.5rem;
+}
+    /* Ẩn tiêu đề "Please fix..." mặc định của MVC */
+    .validation-summary-errors span {
+        display: none;
+    }
+
+    .validation-summary-errors ul {
+        margin-bottom: 0;
+    }
+
+/* Style cho ô khi NÓ KHÔNG CÓ LỖI (Quan trọng) */
+.validation-summary-valid {
+    display: none; /* Luôn ẩn nếu không có lỗi */
+}
+.medical-history-block .history-list li {
+    list-style: none; /* Bỏ dấu chấm */
+    margin-bottom: 0.5rem; /* Thêm một chút khoảng cách giữa các hàng badge */
+}

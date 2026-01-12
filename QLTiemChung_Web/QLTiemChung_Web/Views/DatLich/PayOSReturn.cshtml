@@ -1,0 +1,184 @@
+﻿@{
+    ViewBag.Title = "Kết quả thanh toán";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    bool success = ViewBag.IsSuccess != null && (bool)ViewBag.IsSuccess;
+    int maPhieuDK = ViewBag.MaPhieuDK != null ? (int)ViewBag.MaPhieuDK : 0;
+    decimal tongTien = ViewBag.TongTien != null ? (decimal)ViewBag.TongTien : 0;
+    string message = ViewBag.Message as string ?? "";
+}
+
+<style>
+    /* Đẩy trang xuống tránh bị Navbar che */
+    .payment-result-wrapper {
+        padding-top: 100px;
+        padding-bottom: 60px;
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        background-color: #f8f9fa;
+    }
+
+    .result-card {
+        border: none;
+        border-radius: 24px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+
+    .status-header {
+        padding: 40px;
+        text-align: center;
+    }
+
+    .success-gradient {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+    }
+
+    .error-gradient {
+        background: linear-gradient(135deg, #dc3545 0%, #ff4d5e 100%);
+        color: white;
+    }
+
+    .status-icon {
+        font-size: 85px;
+        line-height: 1;
+        margin-bottom: 15px;
+        filter: drop-shadow(0 5px 10px rgba(0,0,0,0.1));
+        animation: scaleUp 0.5s ease-out;
+    }
+
+    @@keyframes scaleUp {
+        0% {
+            transform: scale(0.5);
+            opacity: 0;
+        }
+
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px dashed #dee2e6;
+    }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+    .btn-action {
+        padding: 12px 28px;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+</style>
+
+<div class="payment-result-wrapper">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-5">
+                <div class="card result-card bg-white">
+
+                    @* PHẦN ĐẦU: TRẠNG THÁI *@
+                    <div class="status-header @(success ? "success-gradient" : "error-gradient")">
+                        <div class="status-icon">
+                            @if (success)
+                            {
+                                <i class="bi bi-check-circle-fill"></i>
+                            }
+                            else
+                            {
+                                <i class="bi bi-exclamation-circle-fill"></i>
+                            }
+                        </div>
+                        <h2 class="fw-bold mb-0">@(success ? "Thanh toán thành công" : "Giao dịch thất bại")</h2>
+                    </div>
+
+                    <div class="card-body p-4 p-md-5">
+                        @* PHẦN GIỮA: CHI TIẾT GIAO DỊCH *@
+                        <div class="transaction-details mb-4">
+                            @if (maPhieuDK > 0)
+                            {
+                                <div class="info-row">
+                                    <span class="text-muted">Mã phiếu đăng ký:</span>
+                                    <span class="fw-bold text-primary">#@maPhieuDK</span>
+                                </div>
+                            }
+
+                            @if (tongTien > 0)
+                            {
+                                <div class="info-row">
+                                    <span class="text-muted">Số tiền thanh toán:</span>
+                                    <span class="fw-bold text-danger">@tongTien.ToString("N0") VNĐ</span>
+                                </div>
+                            }
+
+                            <div class="info-row">
+                                <span class="text-muted">Thời gian:</span>
+                                <span class="fw-semibold">@DateTime.Now.ToString("dd/MM/yyyy HH:mm")</span>
+                            </div>
+                        </div>
+
+                        @* THÔNG BÁO TỪ HỆ THỐNG *@
+                        @if (!string.IsNullOrWhiteSpace(message))
+                        {
+                            <div class="alert @(success ? "alert-light border" : "alert-danger-subtle border border-danger-subtle") rounded-3 small mb-4">
+                                <i class="bi bi-info-circle me-2"></i> @Html.Raw(message)
+                            </div>
+                        }
+
+                        <p class="text-center text-muted small mb-4">
+                            @if (success)
+                            {
+                                <span>Lịch hẹn đã được xác nhận. Vui lòng mang theo CMND/CCCD khi đến trung tâm tiêm chủng.</span>
+                            }
+                            else
+                            {
+                                <span>Yêu cầu thanh toán của bạn gặp sự cố. Bạn có thể thử lại hoặc chọn thanh toán trực tiếp tại trung tâm.</span>
+                            }
+                        </p>
+
+                        @* NÚT HÀNH ĐỘNG *@
+                        <div class="d-grid gap-3">
+                            @if (success)
+                            {
+                                <a href="@Url.Action("ChiTiet", "DatLich", new { id = maPhieuDK })" class="btn btn-primary btn-action shadow-sm">
+                                    <i class="bi bi-calendar3 me-2"></i>Xem chi tiết lịch hẹn
+                                </a>
+                            }
+                            else if (maPhieuDK > 0)
+                            {
+                                <a href="@Url.Action("ThanhToan", "DatLich", new { id = maPhieuDK })" class="btn btn-danger btn-action shadow-sm">
+                                    <i class="bi bi-arrow-clockwise me-2"></i>Thử thanh toán lại
+                                </a>
+                            }
+
+                            <a href="@Url.Action("Index", "Home")" class="btn btn-outline-secondary btn-action">
+                                <i class="bi bi-house me-2"></i>Quay về trang chủ
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                @* CHÂN TRANG KẾT QUẢ *@
+                <div class="text-center mt-4">
+                    <p class="text-muted small">
+                        Cần hỗ trợ? Gọi ngay Hotline: <strong class="text-primary">1800 6595</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

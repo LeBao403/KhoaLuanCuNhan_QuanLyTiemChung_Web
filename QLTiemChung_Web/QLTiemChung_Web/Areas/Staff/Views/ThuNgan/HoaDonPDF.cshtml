@@ -1,0 +1,328 @@
+﻿@model QLTiemChung_Web.Models.HoaDonPrintViewModel
+@{
+    Layout = null;
+    int stt = 1;
+    // Màu sắc chủ đạo từ ảnh mẫu (Vàng cam + Xanh đậm)
+    string primaryBlue = "#004085";
+    string primaryOrange = "#e89f13";
+    string textGray = "#555";
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>Hóa đơn @Model.MaPhieuDK</title>
+    <style>
+        body {
+            font-family: 'Times New Roman', Times, serif; /* Font chân phương, chuyên nghiệp */
+            font-size: 14px;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            line-height: 1.4;
+        }
+
+        .invoice-box {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* === HEADER === */
+        .header-table { width: 100%; margin-bottom: 20px; border-bottom: 2px solid @primaryBlue; padding-bottom: 15px; }
+        .company-name {
+            color: @primaryBlue;
+            font-size: 16px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        .company-info { font-size: 12px; color: #444; }
+
+        /* === TITLE === */
+        .title-section { text-align: center; margin-bottom: 30px; }
+        .invoice-main-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: @primaryBlue;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        .invoice-sub-title { font-style: italic; color: #666; font-size: 13px; }
+        .invoice-number { font-weight: bold; margin-top: 5px; }
+
+        /* === INFO SECTION (KHÁCH HÀNG & PHIẾU) === */
+        /* Dùng table layout để chia cột không bị vỡ trên PDF */
+        .info-layout-table { width: 100%; margin-bottom: 20px; }
+        .info-layout-table td { vertical-align: top; }
+
+        .info-box {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 4px;
+        }
+        .info-label { font-weight: bold; color: #444; width: 110px; display: inline-block; }
+        .info-row { margin-bottom: 6px; }
+
+        /* === MAIN DATA TABLE === */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        .data-table th {
+            background-color: #f2f2f2;
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        .data-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            vertical-align: top;
+        }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .text-bold { font-weight: bold; }
+
+        /* === TOTAL SECTION (Phần bạn muốn sửa) === */
+        .total-layout-table { width: 100%; margin-top: 10px; }
+        .total-table { width: 100%; border-collapse: collapse; }
+        .total-table td { padding: 8px 5px; text-align: right; }
+
+        .final-total-row {
+            background-color: #f2f2f2;
+            color: #d9534f; /* Màu đỏ */
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .final-total-label {
+            text-transform: uppercase;
+            color: #333;
+            font-weight: bold;
+            padding: 10px 5px;
+        }
+
+        /* === SIGNATURE === */
+        .signature-table { width: 100%; margin-top: 40px; text-align: center; }
+        .signature-title { font-weight: bold; font-size: 12px; text-transform: uppercase; margin-bottom: 5px; }
+        .signature-space { height: 80px; }
+
+        /* === FOOTER === */
+        .footer {
+            margin-top: 50px;
+            text-align: center;
+            font-size: 11px;
+            color: #999;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+
+        /* Dấu mộc điện tử */
+        .stamp-box {
+            border: 2px dashed #0056b3;
+            color: #0056b3;
+            padding: 5px 15px;
+            display: inline-block;
+            margin-top: 20px;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 11px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="invoice-box">
+        <table class="header-table">
+            <tr>
+                <td style="width: 140px; vertical-align: top;">
+                    <img src="https://vnvc.vn/wp-content/uploads/2024/05/vnvc-logo.png" style="width: 120px;" alt="VNVC" />
+                </td>
+                <td style="vertical-align: top; padding-left: 20px;">
+                    <div class="company-name">Hệ thống Tiêm chủng VNVC</div>
+                    <div class="company-info">
+                        <strong>Đơn vị:</strong> Công Ty Cổ Phần Vacxin Việt Nam<br />
+                        <strong>Chi nhánh:</strong> @(string.IsNullOrEmpty(Model.TenCoSo) ? "VNVC Hồ Chí Minh - Quận 1" : Model.TenCoSo)<br />
+                        <strong>Địa chỉ:</strong> @(string.IsNullOrEmpty(Model.DiaChiCoSo) ? "198 Hoàng Văn Thụ, Phường 9, Quận Phú Nhuận, TP. Hồ Chí Minh" : Model.DiaChiCoSo)<br />
+                        <strong>Hotline:</strong> 028 7300 6595 | <strong>Website:</strong> vnvc.vn
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <div class="title-section">
+            <div class="invoice-main-title">HÓA ĐƠN THANH TOÁN</div>
+            <div class="invoice-sub-title">(Kiêm Phiếu xác nhận dịch vụ)</div>
+            <div class="invoice-number">Số phiếu: #@Model.MaPhieuDK.ToString("D6")</div>
+        </div>
+
+        <table class="info-layout-table">
+            <tr>
+                <td style="width: 55%; padding-right: 20px;">
+                    <div class="info-box">
+                        <div style="font-weight:bold; text-transform:uppercase; margin-bottom:10px; color:#555; border-bottom:1px solid #ddd; padding-bottom:5px;">
+                            THÔNG TIN KHÁCH HÀNG
+                        </div>
+                        <div class="info-row"><span class="info-label">Họ tên:</span> <span style="text-transform:uppercase; font-weight:bold;">@Model.TenKhachHang</span></div>
+                        <div class="info-row"><span class="info-label">Số điện thoại:</span> @Model.SDTKhachHang</div>
+                        <div class="info-row"><span class="info-label">Mã khách hàng:</span> KH-@(Model.SDTKhachHang.Length > 4 ? Model.SDTKhachHang.Substring(Model.SDTKhachHang.Length - 4) : "NEW")</div>
+                    </div>
+                </td>
+
+                <td style="width: 45%;">
+                    <div style="padding-left: 10px; font-size: 13px;">
+                        <div class="info-row" style="margin-top: 35px;">
+                            <strong>Ngày thanh toán:</strong> @Model.NgayThanhToan.ToString("dd/MM/yyyy HH:mm")
+                        </div>
+                        <div class="info-row">
+                            <strong>Hình thức TT:</strong> @Model.HinhThucThanhToan
+                        </div>
+                        <div class="info-row">
+                            <strong>Thu ngân:</strong>
+                            @if (!string.IsNullOrEmpty(Model.MaNhanVien) && Model.MaNhanVien != "SYSTEM")
+                            {
+                                @Model.MaNhanVien @:- @Model.TenNhanVien
+                            }
+                            else if (!string.IsNullOrEmpty(Model.TenNhanVien) && Model.TenNhanVien != "Hệ thống tự động")
+                            {
+                                @Model.TenNhanVien
+                            }
+                            else
+                            {
+                                @:Hệ thống tự động
+                            }
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th class="text-center" style="width: 50px;">STT</th>
+                    <th>Tên Vắc xin / Dịch vụ</th>
+                    <th class="text-center" style="width: 80px;">ĐVT</th>
+                    <th class="text-center" style="width: 60px;">SL</th>
+                    <th class="text-right" style="width: 120px;">Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.ChiTietLe != null)
+                {
+                    foreach (var item in Model.ChiTietLe)
+                    {
+                        <tr>
+                            <td class="text-center">@(stt++)</td>
+                            <td>
+                                <strong>@item.TenVaccine</strong><br />
+                                @*<span style="font-size:11px; color:#666; font-style:italic;">Người tiêm: @item.TenNguoiTiem<br />Số lô: @item.MaLo</span>*@
+                                <span style="font-size:11px; color:#666; font-style:italic;">Người tiêm: @item.TenNguoiTiem<br /></span>
+                            </td>
+                            <td class="text-center">Mũi</td>
+                            <td class="text-center">1</td>
+                            <td class="text-right">@item.DonGia.ToString("N0") ₫</td>
+                        </tr>
+                    }
+                }
+
+                @if (Model.ChiTietGoi != null)
+                {
+                    foreach (var item in Model.ChiTietGoi)
+                    {
+                        <tr>
+                            <td class="text-center">@(stt++)</td>
+                            <td>
+                                <strong>Gói: @item.TenGoiVaccine</strong><br />
+                                <span style="font-size:11px; color:#666; font-style:italic;">Người sử dụng: @item.TenNguoiTiem</span>
+                            </td>
+                            <td class="text-center">Gói</td>
+                            <td class="text-center">1</td>
+                            <td class="text-right">@item.DonGia.ToString("N0") ₫</td>
+                        </tr>
+                    }
+                }
+
+                @if ((Model.ChiTietLe == null || !Model.ChiTietLe.Any()) && (Model.ChiTietGoi == null || !Model.ChiTietGoi.Any()))
+                {
+                    <tr><td colspan="5" class="text-center">Chưa có dữ liệu</td></tr>
+                }
+            </tbody>
+        </table>
+
+        <table class="total-layout-table">
+            <tr>
+                <td style="width: 60%; vertical-align: top; padding-right: 20px;">
+                    <div style="font-size: 11px; color: #666; font-style: italic;">
+                        <p style="margin:0;">Lưu ý:</p>
+                        <ul style="margin: 5px 0 0 15px; padding: 0;">
+                            <li>Khách hàng vui lòng kiểm tra kỹ hóa đơn trước khi rời quầy.</li>
+                            <li>Hóa đơn này dùng để check-in tại phòng tiêm.</li>
+                        </ul>
+                    </div>
+                </td>
+
+                <td style="width: 40%; vertical-align: top;">
+                    <table class="total-table">
+                        <tr>
+                            <td style="font-weight:bold;">Tổng tiền hàng:</td>
+                            <td style="width: 120px;">@Model.TongTien.ToString("N0") ₫</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:bold;">Chiết khấu/Giảm giá:</td>
+                            <td>0 ₫</td>
+                        </tr>
+                        <tr class="final-total-row">
+                            <td class="final-total-label">TỔNG THANH TOÁN:</td>
+                            <td style="padding: 10px 5px;">@Model.TongTien.ToString("N0") ₫</td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+
+        <table class="signature-table">
+            <tr>
+                <td style="width: 50%;">
+                    <div class="signature-title">KHÁCH HÀNG</div>
+                    <div style="font-size:11px; font-style:italic;">(Ký và ghi rõ họ tên)</div>
+                    <div class="signature-space"></div>
+                    <div style="font-weight:bold; text-transform:uppercase;">@Model.TenKhachHang</div>
+                </td>
+                <td style="width: 50%;">
+                    <div class="signature-title">NGƯỜI LẬP PHIẾU</div>
+                    <div style="font-size:11px; font-style:italic;">(Ký và ghi rõ họ tên)</div>
+
+                    <div style="height: 50px; display: flex; align-items: center; justify-content: center;">
+                        @if (string.IsNullOrEmpty(Model.MaNhanVien) || Model.MaNhanVien == "SYSTEM")
+                        {
+                            <div class="stamp-box">ĐÃ KÝ ĐIỆN TỬ</div>
+                        }
+                    </div>
+
+                    <div style="font-weight:bold; margin-top: 10px;">
+                        @if (!string.IsNullOrEmpty(Model.TenNhanVien) && Model.TenNhanVien != "Hệ thống tự động")
+                        {
+                            @Model.TenNhanVien
+                        }
+                        else
+                        {
+                            @:Hệ thống tự động
+                        }
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <div class="footer">
+            <p>Cảm ơn Quý khách đã tin tưởng và sử dụng dịch vụ tại VNVC!</p>
+            <p>Hóa đơn điện tử được khởi tạo từ hệ thống QLTiemChung - Ngày in: @DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss")</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,88 @@
+﻿@model IEnumerable<QLTiemChung_Web.Models.GoiVaccine>
+@using QLTiemChung_Web.Models
+@{
+    ViewBag.Title = "DanhSachGoiTiem";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout_Admin.cshtml";
+}
+
+
+<link href="~/Content/goi-vaccine.css" rel="stylesheet" />
+
+
+<div class="container mt-4">
+    <div class="page-header d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-3">
+            <h3 class="m-0"><i class="bi bi-boxes"></i> Quản lý gói tiêm chủng</h3>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <a href="@Url.Action("CreateGoiTiem", "Vaccine", new { area = "Admin" })" class="btn btn-add-new shadow-sm">
+                <i class="bi bi-plus-circle me-1"></i> Thêm gói mới
+            </a>
+        </div>
+    </div>
+
+    <div class="my-3">
+        <input type="text" class="form-control live-search"
+               data-url="@Url.Action("SearchGoiTiem", "Vaccine", new { area = "Admin" })"
+               data-target="#goiVaccineResult"
+               placeholder="Tìm theo tên gói, mô tả..."
+               id="liveSearchGoiTiem">
+    </div>
+
+
+    <div id="goiVaccineResult" class="mt-3">
+        @Html.Partial("_DanhSachGoiTiemTable", Model)
+    </div>
+</div>
+
+@Html.Partial("~/Views/Shared/_Layout_Pagination.cshtml", new PagerViewModel
+{
+    Page = ViewBag.Page,
+    PageSize = ViewBag.PageSize,
+    TotalCount = ViewBag.TotalCount,
+    DisplayPages = 5,
+    ActionName = "DanhSachGoiTiem", 
+    RouteValues = new
+    {
+        area = "Admin"
+
+    }
+})
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Đặt tên cho pagination để dễ ẩn/hiện
+            var paginationContainer = $('.pagination');
+
+            $('.live-search').on('input', function () {
+                let $this = $(this);
+                let keyword = $this.val().trim();
+                let url = $this.data('url');
+                let target = $this.data('target');
+
+                $.ajax({
+                    url: url,
+                    type: 'GET',
+                    data: { q: keyword }, // Vẫn gửi 'q' lên server
+                    success: function (data) {
+                        // data trả về là HTML của PartialView
+                        $(target).html(data);
+
+                        // Ẩn/hiện phân trang
+                        if (keyword.length > 0) {
+                            paginationContainer.hide();
+                        } else {
+                            paginationContainer.show();
+                        }
+                    },
+                    error: function() {
+                        $(target).html('<p class="text-danger text-center">Lỗi khi tải dữ liệu.</p>');
+                    }
+                });
+            });
+        });
+    </script>
+}
+

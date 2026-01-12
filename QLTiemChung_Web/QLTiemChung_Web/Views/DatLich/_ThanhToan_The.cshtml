@@ -1,0 +1,77 @@
+﻿@*@{
+        Layout = null;
+        int maPhieuDK = ViewBag.MaPhieuDK;
+        decimal tongTien = ViewBag.TongTien;
+    }
+
+    @using (Html.BeginForm("ThanhToanThe", "DatLich", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="maPhieuDK" value="@maPhieuDK" />
+
+        <p class="text-muted text-center">Nhập thông tin thẻ (chỉ giả lập)</p>
+
+        <div class="mb-3">
+            <label for="cardNumber" class="form-label">Số thẻ</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-credit-card"></i></span>
+                <input type="text" id="cardNumber" class="form-control" placeholder="4567 1234 5678 9010" required />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label for="cardName" class="form-label">Tên chủ thẻ</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+                <input type="text" id="cardName" class="form-control" placeholder="NGUYEN VAN A" required />
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-7 mb-3">
+                <label for="cardExpiry" class="form-label">Ngày hết hạn</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
+                    <input type="text" id="cardExpiry" class="form-control" placeholder="MM/YY" required />
+                </div>
+            </div>
+            <div class="col-md-5 mb-3">
+                <label for="cardCVV" class="form-label">CVV</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                    <input type="text" id="cardCVV" class="form-control" placeholder="123" required />
+                </div>
+            </div>
+        </div>
+
+        <div class="d-grid mt-3">
+            <button type="submit" class="btn btn-primary btn-lg py-3 fw-semibold">
+                <i class="bi bi-lock-fill me-2"></i> Thanh toán @tongTien.ToString("N0") VNĐ
+            </button>
+        </div>
+    }*@
+
+
+@{
+    Layout = null;
+    int maPhieuDK = ViewBag.MaPhieuDK;
+    decimal tongTien = ViewBag.TongTien;
+}
+
+<div class="text-center">
+    <div class="alert alert-light border">
+        <img src="https://sandbox.vnpayment.vn/paymentv2/images/icons/vnpay.svg" alt="VNPAY" style="height: 40px; margin-bottom: 15px;" />
+        <p class="mb-0">Bạn sẽ được chuyển hướng đến cổng thanh toán <strong>VNPAY Sandbox</strong> để nhập thông tin thẻ an toàn.</p>
+        <p class="small text-muted">(Hỗ trợ thẻ ATM nội địa, Visa, Master, JCB...)</p>
+    </div>
+
+    <div class="d-grid mt-3">
+        <a href="@Url.Action("CreatePaymentUrl", "Payment", new { maPhieuDK = maPhieuDK, tongTien = tongTien })" class="btn btn-primary btn-lg py-3 fw-semibold">
+            <i class="bi bi-credit-card-2-front-fill me-2"></i> Thanh toán ngay @((tongTien / 100).ToString("N0")) VNĐ
+        </a>
+    </div>
+
+    <div class="mt-3 small text-muted">
+        <i class="bi bi-shield-check me-1"></i> Giao dịch được bảo mật bởi VNPAY.
+    </div>
+</div>

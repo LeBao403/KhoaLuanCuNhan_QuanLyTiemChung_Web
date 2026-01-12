@@ -1,0 +1,253 @@
+﻿@model IEnumerable<QLTiemChung_Web.Models.DanhSachChoTiem_PhieuViewModel>
+
+@{
+    ViewBag.Title = "Danh sách chờ tiêm";
+    Layout = "~/Areas/Staff/Views/Shared/_Layout_Staff.cshtml";
+
+    // Lấy thông tin từ ViewBag (đã gán ở Controller)
+    string tenBacSi = ViewBag.TenBacSi as string;
+}
+
+@section Styles {
+    <link href="@Url.Content("~/Styles/_ThucHienTiem.css")" rel="stylesheet" />
+
+    <style>
+        .dashboard-info-card {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+            border: 1px solid #edf2f9;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        .info-segment {
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            position: relative;
+            height: 100%;
+            transition: all 0.2s;
+        }
+        .info-segment:hover { background-color: #f8fbff; }
+        .icon-wrapper {
+            width: 52px; height: 52px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; margin-right: 1rem; flex-shrink: 0;
+        }
+        .bg-blue-subtle { background-color: #e0f2fe; color: #0284c7; }
+        .bg-green-subtle { background-color: #dcfce7; color: #16a34a; }
+        .bg-orange-subtle { background-color: #ffedd5; color: #ea580c; }
+        .dash-label {
+            font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;
+            color: #64748b; font-weight: 700; margin-bottom: 3px;
+        }
+        .dash-value {
+            font-size: 1.05rem; font-weight: 700; color: #1e293b; line-height: 1.2;
+        }
+        .vertical-divider {
+            position: absolute; right: 0; top: 20%; height: 60%; width: 1px; background-color: #e2e8f0;
+        }
+        media (max-width: 991px) {
+            .vertical-divider { display: none; }
+            .info-segment { border-bottom: 1px solid #f1f5f9; }
+        }
+
+        /* Style riêng cho bảng */
+        .row-completed { background-color: #f0fff4; opacity: 0.8; }
+        .row-waiting { background-color: #fff; }
+        .row-monitoring { background-color: #fffbf0; }
+        .row-completed:hover, .row-monitoring:hover { opacity: 1.0; background-color: #e9f5ff; }
+
+        /* Bộ lọc */
+        .filter-container {
+            background: white; padding: 15px; border-radius: 8px;
+            margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); text-align: center;
+        }
+        .btn-check:checked + .btn-outline-primary { background-color: #0d6efd; color: white; }
+    </style>
+}
+
+<div class="container-fluid py-4 page-wrapper">
+
+    <h1 class="page-title text-center mb-4">
+        <i class="bi bi-syringe text-primary me-2"></i>PHÒNG TIÊM CHỦNG
+    </h1>
+
+    <div class="dashboard-info-card animate-fade-in">
+        <div class="row g-0">
+            <div class="col-lg-4 col-md-12">
+                <div class="info-segment">
+                    <div class="icon-wrapper bg-blue-subtle">
+                        <i class="bi bi-person-badge-fill"></i>
+                    </div>
+                    <div>
+                        <div class="dash-label">Bác sĩ tiêm</div>
+                        <div class="dash-value">@tenBacSi</div>
+                        <div class="small text-muted mt-1">ID: @ViewBag.MaBacSi</div>
+                    </div>
+                    <div class="vertical-divider d-none d-lg-block"></div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-12">
+                <div class="info-segment">
+                    <div class="icon-wrapper bg-green-subtle">
+                        <i class="bi bi-door-open-fill"></i>
+                    </div>
+                    <div>
+                        <div class="dash-label">Phòng làm việc</div>
+                        <div class="dash-value">@ViewBag.TenPhong</div>
+                        <div class="small text-success fw-bold d-flex align-items-center mt-1">
+                            <i class="bi bi-dot fs-3 lh-1"></i> Đang hoạt động
+                        </div>
+                    </div>
+                    <div class="vertical-divider d-none d-lg-block"></div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-12">
+                <div class="info-segment">
+                    <div class="icon-wrapper bg-orange-subtle">
+                        <i class="bi bi-hospital-fill"></i>
+                    </div>
+                    <div style="min-width: 0;">
+                        <div class="dash-label">Cơ sở tiêm chủng</div>
+                        <div class="dash-value text-truncate" title="@ViewBag.TenCoSo">@ViewBag.TenCoSo</div>
+                        <div class="small text-muted text-truncate mt-1" title="@ViewBag.DiaChiCoSo">
+                            <i class="bi bi-geo-alt-fill me-1"></i> @ViewBag.DiaChiCoSo
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @if (ViewBag.ErrorMessage != null)
+    {<div class="alert alert-danger">@ViewBag.ErrorMessage</div>}
+    @if (TempData["SuccessMessage"] != null)
+    {<div class="alert alert-success">@TempData["SuccessMessage"]</div>}
+    @if (TempData["ErrorMessage"] != null)
+    {<div class="alert alert-danger">@TempData["ErrorMessage"]</div>}
+
+    <div class="filter-container">
+        <div class="btn-group" role="group" aria-label="Filter Status">
+            <input type="radio" class="btn-check" name="filterStatus" id="filterAll" value="all" checked>
+            <label class="btn btn-outline-primary" for="filterAll">Tất cả</label>
+
+            <input type="radio" class="btn-check" name="filterStatus" id="filterWait" value="wait">
+            <label class="btn btn-outline-danger" for="filterWait">
+                <i class="bi bi-hourglass"></i> Chờ tiêm
+            </label>
+
+            <input type="radio" class="btn-check" name="filterStatus" id="filterMonitor" value="monitor">
+            <label class="btn btn-outline-warning" for="filterMonitor">
+                <i class="bi bi-clock-history"></i> Chờ theo dõi (30p)
+            </label>
+
+            <input type="radio" class="btn-check" name="filterStatus" id="filterDone" value="done">
+            <label class="btn btn-outline-success" for="filterDone">
+                <i class="bi bi-check2-all"></i> Đã xong
+            </label>
+        </div>
+    </div>
+
+    <section class="view-section">
+        <h5 class="section-title">Danh sách bệnh nhân (Hôm nay, @DateTime.Now.ToString("dd/MM/yyyy"))</h5>
+
+        <div class="table-responsive">
+            <table class="table align-middle table-hover vaccine-list-table">
+                <thead class="align-middle table-light">
+                    <tr>
+                        <th class="text-center" style="width: 10%;">STT</th>
+                        <th style="width: 35%;">Bệnh Nhân (Mã Phiếu)</th>
+                        <th style="width: 25%;" class="text-center">Tiến độ</th>
+                        <th style="width: 30%;">Trạng thái chi tiết</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            // Logic xác định class dòng (như cũ)
+                            string rowTypeClass = "";
+                            string rowStyleClass = "";
+                            string statusBadge = "";
+
+                            if (item.SoMuiChuaTiem > 0)
+                            {
+                                rowTypeClass = "type-wait";
+                                rowStyleClass = "row-waiting";
+                                statusBadge = $"<span class='badge bg-danger'>Chờ tiêm: {item.SoMuiChuaTiem} mũi</span>";
+                            }
+                            else if (item.SoMuiChoTheoDoi > 0)
+                            {
+                                rowTypeClass = "type-monitor";
+                                rowStyleClass = "row-monitoring";
+                                statusBadge = $"<span class='badge bg-warning text-dark'>Đang theo dõi: {item.SoMuiChoTheoDoi} mũi</span>";
+                            }
+                            else
+                            {
+                                rowTypeClass = "type-done";
+                                rowStyleClass = "row-completed";
+                                statusBadge = "<span class='badge bg-success'><i class='bi bi-check-lg'></i> Hoàn tất</span>";
+                            }
+
+                            <tr class="filter-row @rowTypeClass @rowStyleClass"
+                                onclick="location.href='@Url.Action("ChiTietTiem", new { id = item.MaPhieuTiem })'"
+                                style="cursor: pointer;">
+
+                                <td class="text-center">
+                                    <span class="badge bg-primary rounded-pill fs-6 px-3">@item.STT</span>
+                                </td>
+                                <td>
+                                    <div class="fw-bold">@item.HoTenBenhNhan</div>
+                                    <div class="small text-muted">Mã KH: @item.MaKH (Phiếu #@item.MaPhieuTiem)</div>
+                                </td>
+                                <td class="text-center">
+                                    <div class="progress" style="height: 6px; width: 80%; margin: 0 auto 5px auto;">
+                                        @{
+                                            var percent = (item.TongSoMui > 0) ? (item.SoMuiHoanThanh * 100 / item.TongSoMui) : 0;
+                                        }
+                                        <div class="progress-bar bg-success" role="progressbar" style="width: @percent%"></div>
+                                    </div>
+                                    <small class="text-muted">@item.SoMuiHoanThanh / @item.TongSoMui mũi</small>
+                                </td>
+                                <td>
+                                    @Html.Raw(statusBadge)
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center p-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+                                Không có bệnh nhân nào đang chờ.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Xử lý lọc (như cũ)
+            $('input[name="filterStatus"]').on('change', function () {
+                var selected = $(this).val();
+                var rows = $('.filter-row');
+
+                if (selected === 'all') {
+                    rows.show();
+                } else {
+                    rows.hide();
+                    $('.filter-row.type-' + selected).show();
+                }
+            });
+        });
+    </script>
+}

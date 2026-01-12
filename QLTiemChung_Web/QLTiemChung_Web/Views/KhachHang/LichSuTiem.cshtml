@@ -1,0 +1,72 @@
+﻿@model QLTiemChung_Web.Models.LichSuTiemViewModel
+@{
+    ViewBag.Title = "Lịch sử tiêm chủng";
+    ViewBag.ActiveMenu = "history"; // để sidebar highlight đúng mục
+    Layout = "~/Views/Shared/_LayoutProfile.cshtml";
+}
+
+@section PageHeader {
+    <div class="content-header">
+        <div>
+            <h2>Lịch sử tiêm chủng</h2>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <span class="text-muted me-2">Xem lịch sử của:</span>
+            @using (Html.BeginForm("LichSuTiem", "KhachHang", FormMethod.Get, new { @class = "d-flex" }))
+            {
+                @Html.DropDownListFor(m => m.SelectedMaKH,
+                    Model.NguoiTiemList,
+                    new { @class = "form-select", onchange = "this.form.submit()" })
+            }
+        </div>
+    </div>
+
+    @if (ViewBag.Success != null)
+    {
+        <div class="alert alert-success">
+            @ViewBag.Success
+        </div>
+    }
+}
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Vắc xin</th>
+                <th>Ngày tiêm</th>
+                <th>Mũi thứ</th>
+                <th>Địa điểm tiêm</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.LichSu != null && Model.LichSu.Any())
+            {
+                foreach (var item in Model.LichSu)
+                {
+                    <tr>
+                        <td>@item.TenVaccine</td>
+                        <td>@item.NgayTiem.ToString("dd/MM/yyyy")</td>
+                        <td>@(string.IsNullOrEmpty(item.MuiThu) ? "-" : item.MuiThu)</td>
+                        <td>@item.DiaDiemTiem</td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="4" class="text-center text-muted py-4">
+                        Chưa có lịch sử tiêm.
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="d-flex justify-content-end mt-3">
+    <button type="button" class="btn btn-save-profile" onclick="window.print()">
+        <i class="fas fa-print me-2"></i> In sổ tiêm
+    </button>
+</div>

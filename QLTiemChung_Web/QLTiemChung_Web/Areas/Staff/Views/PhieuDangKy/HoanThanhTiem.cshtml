@@ -1,0 +1,95 @@
+﻿@model IEnumerable<QLTiemChung_Web.Models.DaHoanThanhViewModel>
+@using QLTiemChung_Web.Models
+
+@{
+    ViewBag.Title = "Phiếu đã hoàn thành hôm nay";
+    Layout = "~/Areas/Staff/Views/Shared/_Layout_Staff.cshtml";
+
+    // Lấy thông tin phân trang
+    int page = ViewBag.Page ?? 1;
+    int pageSize = ViewBag.PageSize ?? 10;
+    int totalCount = ViewBag.TotalCount ?? 0;
+}
+
+@section Styles {
+    <style>
+        .view-section {
+            background-color: #fff;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.07);
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            color: #0056b3; /* Màu xanh đậm */
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .table th {
+            font-weight: 600;
+            color: #0056b3;
+            vertical-align: middle;
+            background-color: #f8f9fa;
+        }
+
+        .table td {
+            vertical-align: middle;
+            font-size: 0.95rem;
+        }
+    </style>
+}
+
+<div class="container-fluid py-4">
+    <h3 class="fw-bold text-success mb-4"><i class="bi bi-check2-circle me-2"></i> Phiếu Đã Hoàn Thành (Hôm nay)</h3>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <section class="view-section">
+        <h5 class="section-title">Danh sách phiếu tiêm đã hoàn thành ngày @DateTime.Today.ToString("dd/MM/yyyy")</h5>
+
+        <p class="small text-muted">Hiển thị @Model.Count() / @totalCount phiếu.</p>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th class="text-center" style="width: 8%;">STT</th>
+                        <th style="width: 25%;">Bệnh Nhân (SĐT)</th>
+                        <th style="width: 15%;">Mã Phiếu ĐK</th>
+                        <th style="width: 20%;">Phòng Khám Sàng Lọc</th>
+                        <th style="width: 18%;">Phòng Tiêm</th>
+                        <th class="text-center" style="width: 14%;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="table-data-container">
+                    @* Gọi Partial View để hiển thị bảng *@
+                    @Html.Partial("_HoanThanhTiemTable", Model)
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    @* PHÂN TRANG *@
+    @Html.Partial("~/Views/Shared/_Layout_Pagination.cshtml", new PagerViewModel
+    {
+        Page = page,
+        PageSize = pageSize,
+        TotalCount = totalCount,
+        DisplayPages = 5,
+        ActionName = "HoanThanhTiem", // Tên Action
+        RouteValues = new { } // Không có filter
+    })
+
+
+</div>

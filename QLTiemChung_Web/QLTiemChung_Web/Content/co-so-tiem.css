@@ -1,0 +1,135 @@
+﻿/* co-so-tiem.css - phong cách hiện đại cho trang quản lý cơ sở tiêm */
+
+body { background: #f6f9fc; }
+
+/* header */
+.header-wrap .page-title {
+    font-size: 1.45rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-add {
+    background: linear-gradient(90deg,#0d6efd,#2b8bff);
+    color: #fff;
+    border-radius: 8px;
+    padding: 8px 14px;
+    box-shadow: 0 6px 18px rgba(43,139,255,0.12);
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+.btn-add:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(43,139,255,0.18); }
+
+/* search box */
+.search-box {
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid rgba(16,24,40,0.06);
+    background: #fff;
+}
+.search-box .input-group-text { background: transparent; border: none; }
+.search-box input { min-width: 260px; }
+
+/* table */
+.table-head th {
+    background: linear-gradient(180deg,#f1f7ff,#e9f2ff);
+    border-bottom: 0;
+    color: #073763;
+    font-weight: 700;
+}
+.table tbody tr { transition: background .12s ease; }
+.table tbody tr:hover { background: #fbfdff; }
+
+/* badges */
+.badge { padding: .45rem .65rem; border-radius: 12px; font-size: .86rem; display:inline-flex; align-items:center; gap:6px; }
+.badge-success { background: #e9f8ef; color: #0b7a3a; border: 1px solid rgba(11,122,58,0.06); }
+.badge-warn { background: #fff8e6; color: #b46b00; border: 1px solid rgba(180,107,0,0.06); }
+.badge-neutral { background: #f3f4f6; color: #495057; border: 1px solid rgba(73,80,87,0.04); }
+
+/* small screens: stack rows into card-like blocks */
+@media (max-width: 767px) {
+    .table thead { display: none; }
+    .table tbody tr { display: block; margin-bottom: 12px; background: #fff; border-radius: 10px; box-shadow: 0 6px 16px rgba(2,6,23,0.04); padding: 12px; }
+    .table tbody tr td { display: block; border: none; padding: 6px 0; }
+    .table tbody tr td.text-center { text-align: left; }
+    .search-box input { min-width: 120px; }
+}
+/* ===============================
+   PHẦN THÔNG TIN CƠ SỞ - STYLE MỚI
+   =============================== */
+
+.co-so-info {
+    background: linear-gradient(135deg, #f9fafc, #eef4ff);
+    border-radius: 16px;
+    border: 1px solid #dee2e6;
+    padding: 25px 30px;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease-in-out;
+}
+
+    .co-so-info:hover {
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+.section-title {
+    color: #0d6efd;
+    font-weight: 600;
+    font-size: 1.3rem;
+    border-left: 5px solid #0d6efd;
+    padding-left: 10px;
+    margin-bottom: 25px;
+}
+
+.info-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: #f8f9fa;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid #e1e5eb;
+    transition: background 0.3s ease-in-out, transform 0.3s ease-in-out;
+}
+
+    .info-item:hover {
+        background: #edf4ff;
+        transform: translateY(-2px);
+    }
+
+.info-icon {
+    font-size: 1.4rem;
+    color: #0d6efd;
+    flex-shrink: 0;
+}
+
+.info-label {
+    display: block;
+    font-weight: 600;
+    color: #495057;
+    font-size: 0.95rem;
+}
+
+.info-value {
+    display: block;
+    color: #0d6efd;
+    font-weight: 500;
+    font-size: 1rem;
+}
+
+.status-badge {
+    font-size: 0.85rem;
+    padding: 6px 10px;
+    border-radius: 12px;
+}

@@ -1,0 +1,276 @@
+﻿@model QLTiemChung_Web.Models.Vaccine
+@{
+    ViewBag.Title = Model.TenVacXin;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <style>
+        /* ... (Toàn bộ CSS của bạn giữ nguyên) ... */
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #0056b3;
+            --accent-color: #ff6b35;
+            --dark-text: #2c3e50;
+        }
+
+        .vaccine-detail-section {
+            background-color: #fff;
+            padding: 2.5rem;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+
+        .vaccine-image {
+            border-radius: 10px;
+            border: 1px solid #eee;
+            padding: 1rem;
+            background-color: #f8f9fa;
+        }
+
+        .vaccine-info h1 {
+            font-weight: 700;
+            color: var(--secondary-color);
+            font-size: 2.2rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .vaccine-price-detail {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-bottom: 1.5rem;
+        }
+
+            .vaccine-price-detail small {
+                font-size: 1rem;
+                color: #6c757d;
+                font-weight: 400;
+                margin-left: 5px;
+            }
+
+        .vaccine-short-info {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 2rem;
+        }
+
+            .vaccine-short-info li {
+                margin-bottom: 0.75rem;
+                color: #495057;
+                font-size: 1rem;
+            }
+
+            .vaccine-short-info i {
+                color: var(--primary-color);
+                margin-right: 10px;
+                width: 20px;
+                text-align: center;
+            }
+
+        .btn-cta {
+            padding: 0.8rem 1.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+            transition: all 0.3s ease;
+        }
+
+        .vaccine-tabs {
+            margin-top: 3rem;
+        }
+
+        .nav-tabs {
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+            .nav-tabs .nav-link {
+                color: var(--secondary-color);
+                font-weight: 500;
+                border: none;
+                border-bottom: 2px solid transparent;
+                padding: 0.8rem 1.2rem;
+                margin-bottom: -2px;
+                transition: all 0.2s ease;
+            }
+
+                .nav-tabs .nav-link.active {
+                    color: var(--primary-color);
+                    font-weight: 600;
+                    background-color: transparent;
+                    border-color: transparent transparent var(--primary-color) transparent;
+                }
+
+        .tab-content {
+            background-color: #fff;
+            padding: 2rem;
+            border: 1px solid #dee2e6;
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .tab-pane h5 {
+            color: var(--secondary-color);
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px dashed #ccc;
+            display: inline-block;
+        }
+
+        .tab-pane p, .tab-pane li {
+            color: #495057;
+            line-height: 1.7;
+            font-size: 0.95rem;
+        }
+
+        .tab-pane strong {
+            color: var(--dark-text);
+        }
+
+        .schedule-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+    </style>
+}
+
+<main class="container py-4 mt-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("DanhSachVaccine", "Vaccine")">Vắc xin lẻ</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.TenVacXin</li>
+        </ol>
+    </nav>
+
+    <div class="vaccine-detail-section">
+        <div class="row g-4 g-lg-5">
+            <div class="col-lg-5">
+                <div class="vaccine-image text-center">
+                    <img src="https://placehold.co/400x400/e0f2fe/0056b3?text=@(Model.MaVaccine.Trim())"
+                         alt="@Model.TenVacXin"
+                         class="img-fluid">
+                </div>
+            </div>
+
+            <div class="col-lg-7 vaccine-info d-flex flex-column">
+                <h1>@Model.TenVacXin</h1>
+                <div class="vaccine-price-detail">
+                    @Model.Gia.ToString("N0") đ <small>/ Mũi</small>
+                </div>
+
+                <ul class="vaccine-short-info">
+                    <li><i class="fas fa-barcode"></i> <strong>Mã:</strong> @Model.MaVaccine.Trim()</li>
+                    <li><i class="fas fa-globe"></i> <strong>Nguồn gốc:</strong> @(Model.NhaSanXuat?.TenNSX ?? "Không rõ") (@(Model.NhaSanXuat?.QuocGia ?? "N/A"))</li>
+                    <li><i class="fas fa-syringe"></i> <strong>Số mũi khuyến nghị:</strong> @(Model.SoMuiKhuyenNghi.HasValue ? Model.SoMuiKhuyenNghi.Value.ToString() : "Chưa rõ")</li>
+                    <li><i class="fas fa-tag"></i> <strong>Loại Vắc xin:</strong> @(Model.LoaiVaccine?.TenLoaiVaccine ?? "Chưa phân loại")</li>
+                </ul>
+
+                <a href="@Url.Action("Create", "DatLich", new { vaccineId = Model.MaVaccine.Trim() })" class="btn btn-cta btn-lg text-white mt-auto align-self-start">
+                    <i class="fas fa-calendar-check me-2"></i> Đặt lịch tiêm Vắc xin này
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="vaccine-tabs mt-4">
+        <ul class="nav nav-tabs" id="vaccineTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="details-tab" data-bs-toggle="tab" data-bs-target="#details-pane" type="button" role="tab" aria-controls="details-pane" aria-selected="true">Mô tả chi tiết</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="schedule-tab" data-bs-toggle="tab" data-bs-target="#schedule-pane" type="button" role="tab" aria-controls="schedule-pane" aria-selected="false">Phác đồ tiêm</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="audience-tab" data-bs-toggle="tab" data-bs-target="#audience-pane" type="button" role="tab" aria-controls="audience-pane" aria-selected="false">Đối tượng</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="contra-tab" data-bs-toggle="tab" data-bs-target="#contra-pane" type="button" role="tab" aria-controls="contra-pane" aria-selected="false">Chống chỉ định</button>
+            </li>
+        </ul>
+        <div class="tab-content" id="vaccineTabContent">
+
+            @* --- TAB 1: MÔ TẢ CHI TIẾT --- *@
+            <div class="tab-pane fade show active" id="details-pane" role="tabpanel" aria-labelledby="details-tab" tabindex="0">
+                <h5>Công dụng chính và Mô tả Vắc xin</h5>
+                <p>@(string.IsNullOrWhiteSpace(Model.MoTa) ? "Hiện chưa có mô tả chi tiết cho loại vắc xin này." : Model.MoTa)</p>
+            </div>
+
+            @* --- TAB 2: PHÁC ĐỒ TIÊM (DỮ LIỆU ĐỘNG) --- *@
+            <div class="tab-pane fade" id="schedule-pane" role="tabpanel" aria-labelledby="schedule-tab" tabindex="0">
+                <h5>Lịch tiêm chủng Vắc xin</h5>
+
+                @if (Model.PhacDo != null && Model.PhacDo.Any())
+                {
+                    <p>Vắc xin này có **@(Model.PhacDo.Count + 1) mũi** khuyến nghị. Mũi 1 là mũi cơ sở, các mũi còn lại là mũi nhắc lại:</p>
+
+                    <table class="table table-bordered schedule-table">
+                        <thead>
+                            <tr>
+                                <th>Mũi thứ</th>
+                                <th>Khoảng cách so với mũi trước</th>
+                                <th>Ghi chú</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="fw-bold text-success">Mũi 1</span> (Cơ sở)</td>
+                                <td>Lần tiêm đầu tiên</td>
+                                <td></td>
+                            </tr>
+                            @foreach (var pd in Model.PhacDo.OrderBy(p => p.MuiThu))
+                            {
+                                <tr>
+                                    <td><span class="fw-bold">Mũi thứ @(pd.MuiThu)</span></td>
+                                    <td>@(pd.KhoangCachNgay) ngày</td>
+                                    <td>@(string.IsNullOrWhiteSpace(pd.GhiChu) ? "-" : pd.GhiChu)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <p class="alert alert-info">Vắc xin này hiện chưa có phác đồ tiêm nhắc lại cụ thể (Chỉ cần tiêm Mũi 1).</p>
+                }
+            </div>
+
+            @* --- TAB 3: ĐỐI TƯỢNG (NỘI DUNG TĨNH) --- *@
+            <div class="tab-pane fade" id="audience-pane" role="tabpanel" aria-labelledby="audience-tab" tabindex="0">
+                <h5>Đối tượng sử dụng Vắc xin</h5>
+                <p>Vắc xin được chỉ định tiêm cho các đối tượng có nguy cơ mắc bệnh theo khuyến cáo của nhà sản xuất và Bộ Y tế.</p>
+                <p>Độ tuổi và đối tượng tiêm chủng cụ thể có thể thay đổi tùy theo loại vắc xin. Vui lòng tham khảo ý kiến bác sĩ hoặc chuyên gia y tế tại trung tâm tiêm chủng để được tư vấn chính xác nhất.</p>
+                <ul>
+                    <li>Tiêm chủng cho trẻ em và người lớn giúp tạo miễn dịch chủ động phòng ngừa bệnh.</li>
+                    <li>Cần tuân thủ đúng độ tuổi và hướng dẫn của bác sĩ khi tiêm.</li>
+                </ul>
+                <p><strong>Lưu ý:</strong> Luôn thông báo cho bác sĩ về độ tuổi và tình trạng sức khỏe (nếu có bệnh lý nền) trước khi tiêm.</p>
+            </div>
+
+            @* --- TAB 4: CHỐNG CHỈ ĐỊNH (NỘI DUNG TĨNH) --- *@
+            <div class="tab-pane fade" id="contra-pane" role="tabpanel" aria-labelledby="contra-tab" tabindex="0">
+                <h5>Chống chỉ định chung</h5>
+                <p>Không tiêm vắc xin cho các trường hợp sau (cần tham khảo ý kiến bác sĩ):</p>
+                <ul>
+                    <li>Người có tiền sử phản ứng dị ứng nặng (như sốc phản vệ) với bất kỳ thành phần nào của vắc xin hoặc với liều tiêm trước đó.</li>
+                    <li>Người đang sốt cao cấp tính hoặc có bệnh nhiễm trùng nặng. Nên hoãn tiêm cho đến khi hồi phục.</li>
+                </ul>
+                <p><strong>Thận trọng khi sử dụng:</strong></p>
+                <ul>
+                    <li>Phụ nữ có thai hoặc đang cho con bú cần tham khảo ý kiến bác sĩ chuyên khoa trước khi tiêm bất kỳ loại vắc xin nào.</li>
+                    <li>Người có tình trạng suy giảm miễn dịch hoặc đang sử dụng thuốc ức chế miễn dịch cần được tư vấn kỹ.</li>
+                </ul>
+                <p>Luôn thông báo cho bác sĩ về tình trạng sức khỏe, tiền sử dị ứng và các loại thuốc đang sử dụng trước khi tiêm chủng.</p>
+            </div>
+
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+}

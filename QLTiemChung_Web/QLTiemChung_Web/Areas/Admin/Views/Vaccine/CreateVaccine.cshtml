@@ -1,0 +1,202 @@
+﻿@using QLTiemChung_Web.Models
+@model QLTiemChung_Web.Models.VaccineManageModel
+@{
+    ViewBag.Title = "Thêm Vaccine Mới";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout_Admin.cshtml";
+
+    // Get dropdown lists from ViewBag
+    var loaiVaccineList = ViewBag.LoaiVaccineList as List<LoaiVaccine> ?? new List<LoaiVaccine>();
+    var nhaSanXuatList = ViewBag.NhaSanXuatList as List<NhaSanXuat> ?? new List<NhaSanXuat>();
+}
+
+<div class="container py-4">
+    <h2 class="fw-bold text-primary text-uppercase mb-4"><i class="bi bi-plus-circle me-2"></i>Thêm Vaccine Mới</h2>
+
+    @using (Html.BeginForm("CreateVaccine", "Vaccine", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+
+        if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <strong>Lỗi!</strong> Vui lòng kiểm tra lại thông tin đã nhập.
+                @Html.ValidationSummary(false, "", new { @class = "mb-0" })
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        if (ViewBag.ErrorMessage != null)
+        {
+            <div class="alert alert-danger">@ViewBag.ErrorMessage</div>
+        }
+
+        <div class="card shadow-sm border-0 rounded-3 mb-4">
+            <div class="card-header bg-light fw-semibold">Thông tin cơ bản</div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="MaVaccine" class="form-label">Mã Vaccine</label>
+                        @Html.TextBoxFor(m => m.MaVaccine, new { @class = "form-control", @readonly = "readonly", style = "background-color: #f8f9fa;" })
+                        @Html.HiddenFor(m => m.MaVaccine)
+                        @Html.ValidationMessageFor(m => m.MaVaccine, "", new { @class = "text-danger small" })
+                    </div>
+                    <div class="col-md-6">
+                        <label for="TenVacXin" class="form-label">Tên Vaccine <span class="text-danger">*</span></label>
+                        @Html.TextBoxFor(m => m.TenVacXin, new { @class = "form-control", placeholder = "VD: Vaccine 6 trong 1 Infanrix Hexa" })
+                        @Html.ValidationMessageFor(m => m.TenVacXin, "", new { @class = "text-danger small" })
+                    </div>
+                    <div class="col-md-6">
+                        <label for="MaLoaiVaccine" class="form-label">Loại Vaccine <span class="text-danger">*</span></label>
+                        @Html.DropDownListFor(m => m.MaLoaiVaccine,
+                            new SelectList(loaiVaccineList, "MaLoaiVaccine", "TenLoaiVaccine"),
+                            "-- Chọn Loại Vaccine --",
+                            new { @class = "form-select" })
+                        @Html.ValidationMessageFor(m => m.MaLoaiVaccine, "", new { @class = "text-danger small" })
+                    </div>
+                    <div class="col-md-6">
+                        <label for="MaNSX" class="form-label">Nhà sản xuất <span class="text-danger">*</span></label>
+                        @Html.DropDownListFor(m => m.MaNSX,
+                            new SelectList(nhaSanXuatList.Select(n => new
+                            {
+                                Value = n.MaNSX,
+                                Text = $"{n.TenNSX} {(string.IsNullOrEmpty(n.QuocGia) ? "" : $"({n.QuocGia})")}"
+                            }), "Value", "Text"),
+                            "-- Chọn Nhà Sản Xuất --",
+                            new { @class = "form-select" })
+                        @Html.ValidationMessageFor(m => m.MaNSX, "", new { @class = "text-danger small" })
+                    </div>
+                    <div class="col-md-6">
+                        <label for="Gia" class="form-label">Giá vaccine</label>
+                        @Html.TextBoxFor(m => m.Gia, new
+                        {
+                            @class = "form-control",
+                            type = "number",
+                            step = "1000",
+                            min = "0",
+                            placeholder = "Nhập giá (VNĐ)..."
+                        })
+                        @Html.ValidationMessageFor(m => m.Gia, "", new { @class = "text-danger small" })
+                    </div>
+                    <div class="col-12">
+                        <label for="MoTa" class="form-label">Mô tả</label>
+                        @Html.TextAreaFor(m => m.MoTa, new { @class = "form-control", rows = 3, placeholder = "Mô tả về vaccine, công dụng, chỉ định..." })
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-light fw-semibold d-flex justify-content-between align-items-center">
+                Phác đồ tiêm (Tùy chọn)
+                <button type="button" id="add-phacdo-row" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-plus-lg"></i> Thêm mũi tiêm
+                </button>
+            </div>
+            <div class="card-body">
+                <div id="phacdo-container">
+                    @if (Model.PhacDo == null || !Model.PhacDo.Any())
+                    {
+                        <p id="no-phacdo-msg" class="text-muted text-center">Chưa có mũi tiêm nào trong phác đồ.</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 text-end">
+            <a href="@Url.Action("DanhSachVaccine", "Vaccine", new { area = "Admin" })" class="btn btn-secondary me-2">
+                <i class="bi bi-x-lg"></i> Hủy
+            </a>
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save"></i> Lưu Vaccine
+            </button>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            let phacDoIndex = 0;
+            const container = $('#phacdo-container');
+            let noPhacDoMsg = $('#no-phacdo-msg');
+
+            const initialRows = container.find('.phacdo-row');
+            if (initialRows.length > 0) {
+                if (noPhacDoMsg.length) noPhacDoMsg.hide();
+                phacDoIndex = initialRows.length;
+            }
+
+            // Function to add a new schedule row
+            function addPhacDoRow() {
+                if (noPhacDoMsg.length) noPhacDoMsg.hide();
+
+                // Lấy số lượng row HIỆN TẠI (0, 1, 2...)
+                const currentRowsCount = container.find('.phacdo-row').length;
+
+                // Mũi tiêm hiển thị: Bắt đầu từ Mũi 2 (0 + 2 = 2)
+                const muiThuHienThi = currentRowsCount + 2;
+
+                const newRow = `
+                                <div class="row g-3 mb-3 align-items-center phacdo-row border-bottom pb-3">
+                                    <div class="col-auto">
+                                        <span class="badge bg-secondary fs-6">Mũi ${muiThuHienThi}</span>
+                                    </div>
+                                    <div class="col">
+                                        <label class="form-label small mb-1">Cách mũi trước (ngày) <span class="text-danger">*</span></label>
+                                        <input type="number" name="PhacDo[${phacDoIndex}].KhoangCachNgay" class="form-control form-control-sm" value="0" min="0" required />
+                                        <div class="invalid-feedback">Vui lòng nhập số ngày hợp lệ (>= 0).</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small mb-1">Ghi chú (tùy chọn)</label>
+                                        <input type="text" name="PhacDo[${phacDoIndex}].GhiChu" class="form-control form-control-sm" placeholder="VD: Tiêm nhắc lại..." />
+                                    </div>
+                                    <div class="col-auto">
+                                        <label class="form-label small mb-1 d-block">&nbsp;</label>
+                                        <button type="button" class="btn btn-sm btn-outline-danger remove-phacdo-row" title="Xóa mũi này">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>`;
+
+                container.append(newRow);
+                phacDoIndex++;
+            }
+
+            // Function to re-index rows after deletion
+            function reindexPhacDoRows() {
+                let currentIndex = 0;
+                container.find('.phacdo-row').each(function () {
+                    // Mũi tiêm hiển thị: currentIndex (0, 1, 2...) + 2 = Mũi 2, Mũi 3, Mũi 4...
+                    const muiThuHienThi = currentIndex + 2;
+
+                    $(this).find('.badge').text(`Mũi ${muiThuHienThi}`);
+
+                    $(this).find('input[name^="PhacDo"]').each(function () {
+                        const oldName = $(this).attr('name');
+                        const newName = oldName.replace(/PhacDo\[\d+\]/, `PhacDo[${currentIndex}]`);
+                        $(this).attr('name', newName);
+                    });
+                    currentIndex++;
+                });
+                phacDoIndex = currentIndex;
+
+                if (currentIndex === 0) {
+                    if (noPhacDoMsg.length === 0) {
+                        container.append('<p id="no-phacdo-msg" class="text-muted text-center">Chưa có mũi tiêm nào trong phác đồ.</p>');
+                        noPhacDoMsg = $('#no-phacdo-msg');
+                    }
+                    noPhacDoMsg.show();
+                } else {
+                    if (noPhacDoMsg.length) noPhacDoMsg.hide();
+                }
+            }
+
+            $('#add-phacdo-row').on('click', addPhacDoRow);
+
+            container.on('click', '.remove-phacdo-row', function () {
+                $(this).closest('.phacdo-row').remove();
+                reindexPhacDoRows();
+            });
+        });
+    </script>
+}

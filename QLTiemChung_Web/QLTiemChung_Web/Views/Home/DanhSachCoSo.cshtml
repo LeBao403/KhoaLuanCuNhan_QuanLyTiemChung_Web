@@ -1,0 +1,231 @@
+﻿@* File: ~/Views/Home/DanhSachCoSo.cshtml - Tích hợp Map và Danh sách *@
+@using QLTiemChung_Web.Models
+@model List<QLTiemChung_Web.Models.CoSoTiem>
+
+@{
+    ViewBag.Title = "Tìm kiếm Cơ sở Tiêm chủng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string apiKey = ViewBag.GoogleMapsApiKey;
+    var tinhThanhPhoList = ViewBag.TinhThanhPhoList as List<string> ?? new List<string>();
+}
+
+<div class="container py-5 mt-5">
+    <h2 class="text-primary mb-4">📍 Tìm kiếm và Định vị Cơ sở Tiêm chủng</h2>
+    <hr />
+
+    @* --- BỘ LỌC AJAX (Gửi request lên Server) --- *@
+    <div class="filter-section mb-4 p-3 bg-light rounded">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <input type="text" id="search-name" class="form-control" placeholder="Tìm theo Tên Cơ sở...">
+            </div>
+            <div class="col-md-4">
+                <select id="filter-province" class="form-control">
+                    <option value="">-- Chọn Tỉnh/Thành phố --</option>
+                    @* (SỬA) Dùng Razor để điền dữ liệu Tỉnh/Thành phố *@
+                    @foreach (var province in tinhThanhPhoList)
+                    {
+                        <option value="@province">@province</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button class="btn btn-primary w-100" id="filter-reset-btn" onclick="resetFilters()">
+                    <i class="fas fa-redo me-2"></i>Làm mới bộ lọc
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @* --- KHU VỰC CHỨA BẢN ĐỒ VÀ DANH SÁCH --- *@
+    <div class="row g-4">
+
+        <div class="col-lg-7">
+            <div id="map" style="height: 600px; width: 100%; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);"></div>
+        </div>
+
+        <div class="col-lg-5">
+            <h4 class="mb-3" id="list-title">Danh sách Cơ sở Tiêm chủng (@(Model?.Count ?? 0) địa điểm)</h4>
+            <div id="co-so-list" style="max-height: 550px; overflow-y: auto;">
+                @* (SỬA) Tải nội dung ban đầu bằng Partial View *@
+                @Html.Partial("_CoSoCardList", Model)
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        // Khởi tạo biến toàn cục
+        var coSoTiemChung = @Html.Raw(ViewBag.CoSoJson);
+        var map;
+        var markers = {};
+        let currentTimeout = null; // Biến debounce
+
+        // Hàm Tương tác: Center bản đồ khi click vào item trong danh sách (Giữ nguyên)
+        function centerMapOnCoSo(lat, lng, maCoSo) {
+             if (map && lat && lng) {
+                map.setCenter({ lat: parseFloat(lat), lng: parseFloat(lng) });
+                map.setZoom(14);
+
+                if (markers[maCoSo]) {
+                     google.maps.event.trigger(markers[maCoSo], 'click');
+                }
+
+                $('.co-so-item').removeClass('border border-primary shadow-sm');
+                $('#co-so-' + maCoSo).addClass('border border-primary shadow-sm');
+                // Cần đảm bảo biến 'coSo' được định nghĩa hoặc thay thế bằng maCoSo để scroll chính xác
+                const item = document.getElementById('co-so-' + maCoSo);
+                if (item) {
+                     document.getElementById('co-so-list').scrollTo({
+                         top: item.offsetTop - 20,
+                         behavior: 'smooth'
+                     });
+                }
+             }
+        }
+
+        // Hàm VẼ LẠI MAP DỰA TRÊN LIST HTML MỚI (Giữ nguyên)
+        function redrawMapFromList() {
+            // Xóa tất cả Markers cũ trên Map
+            Object.values(markers).forEach(marker => marker.setMap(null));
+            markers = {};
+
+            const bounds = new google.maps.LatLngBounds();
+            const infoWindow = new google.maps.InfoWindow();
+            let hasMarkers = false;
+
+            // Lặp qua TẤT CẢ các card vừa được render lại trong #co-so-list
+            $('.co-so-item').each(function() {
+                const coSo = $(this);
+                const maCoSo = coSo.attr('id').replace('co-so-', '');
+                const lat = coSo.data('lat');
+                const lng = coSo.data('lng');
+                const tenCoSo = coSo.find('.card-title').text();
+                // Sửa lỗi: đảm bảo chỉ lấy text của phần tử con đầu tiên để tránh lỗi khi phần tử con có các element khác
+                const diaChiElement = coSo.find('.card-text').filter(function() {
+                    return $(this).text().includes('📍');
+                }).first();
+                const diaChi = diaChiElement.length ? diaChiElement.text().trim().replace('📍', '') : '';
+
+                if (lat != null && lng != null && !isNaN(parseFloat(lat)) && !isNaN(parseFloat(lng))) {
+                    const latLng = { lat: parseFloat(lat), lng: parseFloat(lng) };
+                    bounds.extend(latLng);
+                    hasMarkers = true;
+
+                    const marker = new google.maps.Marker({
+                        position: latLng,
+                        map: map,
+                        title: tenCoSo,
+                    });
+                    markers[maCoSo] = marker;
+
+                    marker.addListener("click", () => {
+                        infoWindow.setContent(
+                            `<div style="font-weight: bold; color: #0056b3;">${tenCoSo}</div>` +
+                            `<div>Địa chỉ: ${diaChi}</div>`
+                        );
+                        infoWindow.open(map, marker);
+                        $('.co-so-item').removeClass('border border-primary shadow-sm');
+                        coSo.addClass('border border-primary shadow-sm');
+                    });
+                }
+            });
+
+            // Zoom Map
+            $('#list-title').html(`Danh sách Cơ sở Tiêm chủng (${$('.co-so-item').length} địa điểm)`);
+            if (hasMarkers && map) {
+                 map.fitBounds(bounds);
+            } else if (map) {
+                 map.setZoom(6);
+                 map.setCenter({ lat: 16.0, lng: 108.0 });
+            }
+        }
+
+        // Hàm điền dữ liệu vào dropdown (Giữ nguyên)
+        function populateProvinceFilter() {
+             const provinces = coSoTiemChung
+                .map(coSo => coSo.TinhThanhPho)
+                .filter(name => name)
+                .filter((value, index, self) => self.indexOf(value) === index);
+
+            const select = $('#filter-province');
+            select.empty();
+            select.append('<option value="">-- Chọn Tỉnh/Thành phố --</option>');
+
+            provinces.sort().forEach(province => {
+                select.append(`<option value="${province}">${province}</option>`);
+            });
+        }
+
+        // === HÀM AJAX LIVE SEARCH (Được gọi khi gõ phím/thay đổi) ===
+        function performLiveSearch() {
+            const searchName = $('#search-name').val().trim();
+            const filterProvince = $('#filter-province').val();
+
+            if (currentTimeout) {
+                clearTimeout(currentTimeout);
+            }
+
+            // Gửi request sau khi gõ xong (delay 300ms)
+            currentTimeout = setTimeout(function() {
+                $.ajax({
+                    url: '@Url.Action("SearchCoSoAjax", "Home")',
+                    type: 'GET',
+                    data: {
+                        q: searchName,
+                        tinhThanhPho: filterProvince
+                    },
+                    beforeSend: function() {
+                        $('#co-so-list').html('<p class="text-center text-muted">Đang tìm kiếm...</p>');
+                    },
+                    success: function(data) {
+                        $('#co-so-list').html(data);
+                        redrawMapFromList(); // Vẽ lại Map
+                    },
+                    error: function() {
+                        $('#co-so-list').html('<p class="text-danger text-center">Lỗi khi tải kết quả tìm kiếm.</p>');
+                    }
+                });
+            }, 300);
+        }
+
+        // Hàm khởi tạo bản đồ (Giữ nguyên)
+        function initMap() {
+            populateProvinceFilter();
+
+            const centerPosition = { lat: 16.0, lng: 108.0 };
+            map = new google.maps.Map(document.getElementById("map"), { zoom: 6, center: centerPosition });
+
+            performLiveSearch(); // Khởi tạo ban đầu
+        }
+
+        // Hàm reset filters (Đã sửa)
+        function resetFilters() {
+             $('#search-name').val('');
+             $('#filter-province').val('');
+             performLiveSearch(); // Gọi AJAX search để hiển thị lại tất cả
+        }
+
+        // Gán sự kiện cho các ô nhập liệu khi DOM đã tải xong
+        $(document).ready(function() {
+            // === LIVE SEARCH EVENT (Khi gõ phím) ===
+            $('#search-name').on('keyup', function() {
+                if (window.searchTimeout) { clearTimeout(window.searchTimeout); }
+                window.searchTimeout = setTimeout(performLiveSearch, 300);
+            });
+
+            // Lắng nghe sự kiện thay đổi trên dropdown Tỉnh/Thành phố (Dùng cho AJAX)
+            $('#filter-province').on('change', function() {
+                performLiveSearch();
+            });
+
+            // (ĐÃ XÓA) Xóa sự kiện gán lại cho nút Tìm kiếm (btn-secondary) cũ. Nút reset dùng onclick="resetFilters()"
+        });
+    </script>
+
+    <script src="https://maps.googleapis.com/maps/api/js?key=@apiKey&callback=initMap"
+            async defer>
+    </script>
+}

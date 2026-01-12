@@ -1,0 +1,215 @@
+﻿@model QLTiemChung_Web.Models.LoVaccine
+@using System.Web
+
+@{
+    ViewBag.Title = "Chi tiết lô " + Model.MaLo;
+    Layout = "~/Areas/Admin/Views/Shared/_Layout_Admin.cshtml";
+
+    Func<string, IHtmlString> ShowOrNA = s =>
+        new HtmlString(string.IsNullOrWhiteSpace(s)
+            ? "<span class='not-available'>Chưa cung cấp</span>"
+            : HttpUtility.HtmlEncode(s));
+
+    var conLai = Model.SoLuongNhap - Model.DaSuDung;
+
+    // 💰 DonGia đang lưu TỔNG GIÁ TRỊ LÔ
+    var tongTienLo = Model.DonGia;
+    var giaMotLieu = Model.SoLuongNhap > 0 ? Model.DonGia / Model.SoLuongNhap : 0;
+}
+
+<style>
+    .profile-card {
+        background: linear-gradient(135deg, #e3f2fd, #ffffff);
+        border-radius: 15px;
+        padding: 25px 30px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        transition: all .3s ease;
+    }
+
+        .profile-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+        }
+
+    .profile-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 25px;
+    }
+
+    .profile-icon {
+        font-size: 60px;
+        color: #0d6efd;
+        background: #eaf2ff;
+        border-radius: 50%;
+        padding: 15px;
+    }
+
+    .edit-btn {
+        background: #0d6efd;
+        border: none;
+        color: #fff;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: .3s;
+    }
+
+        .edit-btn:hover {
+            background: #0b5ed7;
+        }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit,minmax(250px,1fr));
+        gap: 15px;
+    }
+
+    .info-box {
+        background: #fff;
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+        padding: 15px;
+        box-shadow: 0 2px 6px rgba(0,0,0,.05);
+        transition: .3s;
+    }
+
+        .info-box:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,.08);
+            transform: translateY(-2px);
+        }
+
+        .info-box strong {
+            color: #0d6efd;
+            display: block;
+            margin-bottom: 5px;
+            font-size: 15px;
+        }
+
+        .info-box span {
+            font-size: 16px;
+            color: #333;
+        }
+
+    .section-title {
+        color: #0d6efd;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+        .section-title i {
+            margin-right: 8px;
+        }
+
+    .not-available {
+        font-style: italic;
+        color: #888;
+        font-size: 15px;
+    }
+</style>
+
+<div class="container mt-4">
+    <h4 class="section-title">
+        <i class="bi bi-box-seam"></i> Thông tin lô vaccine
+    </h4>
+
+    <div class="profile-card">
+        <div class="profile-header">
+            <i class="bi bi-box-seam profile-icon"></i>
+
+            <a href="@Url.Action("EditLo", "Kho", new { area = "Admin", id = Model.MaLo.Trim() })"
+               class="edit-btn">
+                <i class="bi bi-pencil-square"></i> Chỉnh sửa lô
+            </a>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-box">
+                <strong>Mã lô</strong>
+                <span>@Model.MaLo</span>
+            </div>
+
+            <div class="info-box">
+                <strong>Vaccine</strong>
+                <span>@Html.Raw(ShowOrNA(Model.TenVacXin)) (@Model.MaVaccine)</span>
+            </div>
+
+            <div class="info-box">
+                <strong>Loại vaccine</strong>
+                <span>@Html.Raw(ShowOrNA(Model.TenLoaiVaccine))</span>
+            </div>
+
+            <div class="info-box">
+                <strong>Tình trạng</strong>
+                <span>
+                    @if (string.Equals(Model.TinhTrang, "Hết hạn sử dụng", StringComparison.OrdinalIgnoreCase))
+                    {
+                        <span class="badge bg-danger">Hết hạn sử dụng</span>
+                    }
+                    else if (string.Equals(Model.TinhTrang, "Đã hết vaccine", StringComparison.OrdinalIgnoreCase))
+                    {
+                        <span class="badge bg-secondary">Đã hết vaccine</span>
+                    }
+                    else if (string.Equals(Model.TinhTrang, "Lỗi", StringComparison.OrdinalIgnoreCase))
+                    {
+                        <span class="badge bg-warning text-dark">Lỗi</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success">@Model.TinhTrang</span>
+                    }
+                </span>
+            </div>
+
+            <div class="info-box">
+                <strong>Hạn sử dụng</strong>
+                <span>@Model.HanSuDung.ToString("dd/MM/yyyy")</span>
+            </div>
+
+            <div class="info-box">
+                <strong>Số lượng nhập</strong>
+                <span>@Model.SoLuongNhap</span>
+            </div>
+
+            <div class="info-box">
+                <strong>Đã sử dụng</strong>
+                <span>@Model.DaSuDung</span>
+            </div>
+
+            <div class="info-box">
+                <strong>Còn lại</strong>
+                <span class="fw-bold text-@(conLai <= 0 ? "danger" : "success")">
+                    @conLai
+                </span>
+            </div>
+
+            <!-- 💰 GIÁ 1 LIỀU = DonGia (tổng) / Số lượng nhập -->
+            <div class="info-box">
+                <strong>Giá 1 liều</strong>
+                <span>@String.Format("{0:N0} đ", giaMotLieu)</span>
+            </div>
+
+            <!-- 💰 TỔNG GIÁ TRỊ LÔ = DonGia -->
+            <div class="info-box">
+                <strong>Tổng giá trị lô</strong>
+                <span>@String.Format("{0:N0} đ", tongTienLo)</span>
+            </div>
+
+            <div class="info-box" style="grid-column: span 2;">
+                <strong>Mô tả</strong>
+                <span>
+                    @Html.Raw(ShowOrNA(Model.MoTa))
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-3 mb-5">
+        <a href="@Url.Action("Index", "Kho", new { area = "Admin" })" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Quay lại danh sách
+        </a>
+    </div>
+</div>

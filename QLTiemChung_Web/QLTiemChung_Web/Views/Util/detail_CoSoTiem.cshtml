@@ -1,0 +1,386 @@
+﻿<link href="~/Content/co-so-tiem.css" rel="stylesheet" />
+
+@{
+    ViewBag.Title = "Chi tiết cơ sở tiêm";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout_Admin.cshtml";
+}
+
+@model QLTiemChung_Web.Models.CoSoTiemDetailsViewModel
+
+<style>
+    /* Kiểu dáng cho trang Chi tiết cơ sở tiêm
+      Bao gồm các lớp tùy chỉnh cho thẻ thông tin,
+      và thẻ nhân viên mới.
+    */
+
+    /* --- Kiểu dáng cho phần Thông tin cơ sở (Đã có trong file .cshtml) --- */
+    .co-so-info .section-title {
+        color: var(--bs-primary);
+        border-bottom: 2px solid var(--bs-primary-border-subtle);
+        padding-bottom: 0.5rem;
+        margin-bottom: 1.5rem;
+        font-weight: 600;
+        font-size: 1.5rem; /* Làm tiêu đề to rõ hơn */
+    }
+
+    .info-card {
+        /* Sử dụng màu nền xanh nhạt chủ đạo */
+        background-color: var(--bs-primary-bg-subtle);
+        border: 1px solid var(--bs-primary-border-subtle);
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        box-shadow: 0 0.25rem 0.75rem rgba(0,0,0,0.04);
+    }
+
+    .info-grid {
+        display: grid;
+        /* Hiển thị 2 cột trên màn hình vừa và 3 cột trên màn hình lớn */
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    /* Responsive cho lưới thông tin */
+    @@media (min-width: 768px) {
+        .info-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @@media (min-width: 992px) {
+        .info-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+
+    .info-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        background-color: #fff; /* Nổi bật item trên nền xanh nhạt */
+        padding: 1rem;
+        border-radius: 0.5rem;
+        border: 1px solid #dee2e6;
+    }
+
+    .info-icon {
+        font-size: 1.5rem; /* Điều chỉnh kích thước icon */
+        color: var(--bs-primary);
+        background-color: var(--bs-primary-bg-subtle);
+        padding: 0.75rem;
+        border-radius: 50%;
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0; /* Không cho icon bị co lại */
+    }
+
+    .info-item > div {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .info-label {
+        font-size: 0.875rem;
+        color: #6c757d;
+        font-weight: 500;
+    }
+
+    .info-value {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #212529;
+    }
+
+    .status-badge {
+        font-size: 0.9rem;
+        padding: 0.5em 0.75em;
+    }
+
+    /* --- Kiểu dáng MỚI cho Thẻ Nhân viên --- */
+    .nhan-vien-card {
+        border: 1px solid var(--bs-primary-border-subtle);
+        transition: all 0.3s ease;
+        border-radius: 0.75rem; /* Đồng bộ với info-card */
+        background-color: #fff;
+    }
+
+        .nhan-vien-card:hover {
+            transform: translateY(-5px); /* Hiệu ứng nhấc lên khi hover */
+            box-shadow: 0 0.5rem 1.5rem rgba(0, 80, 200, 0.1) !important;
+            border-color: var(--bs-primary);
+        }
+
+        .nhan-vien-card .card-body {
+            padding: 1.5rem;
+        }
+
+    /* Icon cho nhân viên */
+    .nhan-vien-icon {
+        font-size: 3rem; /* Icon to, rõ ràng */
+        color: var(--bs-primary);
+        background-color: var(--bs-primary-bg-subtle);
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem auto; /* Căn giữa và tạo khoảng cách */
+    }
+
+    .nhan-vien-card .card-title {
+        margin-bottom: 0.5rem;
+        font-size: 1.1rem;
+    }
+
+    /* Kiểu dáng cho chức vụ */
+    .nhan-vien-chuc-vu {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: var(--bs-primary-emphasis);
+        background-color: var(--bs-primary-bg-subtle);
+        border-radius: 0.25rem;
+        padding: 0.25rem 0.5rem;
+        display: inline-block; /* Hiển thị đẹp hơn */
+    }
+
+    /* Kiểu dáng cho SĐT */
+    .nhan-vien-sdt {
+        color: #6c757d; /* Màu xám cho thông tin phụ */
+    }
+</style>
+<div class="container mt-4 mb-5">
+    <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+        <div class="card-header bg-gradient bg-primary text-white text-center fs-4 fw-semibold py-3">
+            <i class="bi bi-hospital me-2"></i> Chi tiết cơ sở tiêm
+        </div>
+
+        <div class="card-body p-4 p-md-5">
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger text-center fw-semibold">
+                    @TempData["Error"]
+                </div>
+            }
+
+            <!-- Thông tin cơ sở -->
+            <div class="co-so-info mb-5">
+                <h5 class="section-title">
+                    <i class="bi bi-building me-2"></i> Thông tin cơ sở
+                </h5>
+
+                <div class="info-card">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <i class="bi bi-hash info-icon"></i>
+                            <div>
+                                <span class="info-label">Mã cơ sở</span>
+                                <span class="info-value">@Model.CoSo.MaCoSo</span>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="bi bi-hospital info-icon"></i>
+                            <div>
+                                <span class="info-label">Tên cơ sở</span>
+                                <span class="info-value">@Model.CoSo.TenCoSo</span>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="bi bi-geo-alt info-icon"></i>
+                            <div>
+                                <span class="info-label">Địa chỉ</span>
+                                <span class="info-value">@Model.CoSo.DiaChi</span>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="bi bi-telephone info-icon"></i>
+                            <div>
+                                <span class="info-label">Số điện thoại</span>
+                                <span class="info-value">@Model.CoSo.SDT</span>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="bi bi-envelope info-icon"></i>
+                            <div>
+                                <span class="info-label">Email</span>
+                                <span class="info-value">@Model.CoSo.Email</span>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="bi bi-toggles2 info-icon"></i>
+                            <div>
+                                <span class="info-label">Trạng thái</span>
+                                <span class="info-value">
+                                    @if (Model.CoSo.TrangThai is bool)
+                                    {
+                                        if ((bool)Model.CoSo.TrangThai)
+                                        {
+                                            <span class="badge bg-success status-badge">Hoạt động</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary status-badge">Ngừng hoạt động</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-info status-badge">@Model.CoSo.TrangThai</span>
+                                    }
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <!-- ----------------Thông tin nhân viên (Styled as Cards) ------------------------------ -->
+            <div class="mt-5">
+                <h5 class="section-title">
+                    <i class="bi bi-people-fill me-2"></i> Nhân viên đang làm việc tại cơ sở
+                </h5>
+
+                @if (Model.NhanVienList != null && Model.NhanVienList.Any())
+                {
+                    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                        @foreach (var nv in Model.NhanVienList)
+                        {
+                            <div class="col">
+                                <div class="card h-100 shadow-sm nhan-vien-card">
+                                    <div class="card-body text-center">
+                                        <div class="nhan-vien-icon">
+                                            <i class="bi bi-person-workspace"></i>
+                                        </div>
+                                        <h6 class="card-title text-primary fw-bold">@nv.HoTen</h6>
+                                        <p class="card-text nhan-vien-chuc-vu mb-2">@nv.TenChucVu</p>
+                                        <p class="card-text nhan-vien-sdt small">
+                                            <i class="bi bi-telephone-fill me-1"></i> @nv.SDT
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info text-center mt-3">
+                        <i class="bi bi-info-circle me-2"></i>Hiện chưa có nhân viên nào làm việc tại cơ sở này.
+                    </div>
+                }
+            </div>
+
+            <!-- Bảng tồn kho -->
+            <div class="mt-5">
+                <h5 class="section-title">
+                    <i class="bi bi-box-seam me-2"></i> Tồn kho vaccine
+                </h5>
+
+                @if (Model.TonKhoList != null && Model.TonKhoList.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped align-middle shadow-sm rounded-3 overflow-hidden">
+                            <thead class="table-primary text-center">
+                                <tr>
+                                    <th>Mã lô</th>
+                                    <th>Số lượng hiện tại</th>
+                                    <th>Ngày cập nhật</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var tk in Model.TonKhoList)
+                                {
+                                    <tr class="text-center">
+                                        <td>@tk.MaLo</td>
+                                        <td>
+                                            @using (Html.BeginForm("UpdateTonKho", "CoSoTiem", FormMethod.Post, new { @class = "d-flex justify-content-center align-items-center gap-2" }))
+                                            {
+                                                @Html.Hidden("MaCoSo", tk.MaCoSo)
+                                                @Html.Hidden("MaLo", tk.MaLo)
+                                                @Html.TextBox("SoLuongHienTai", tk.SoLuongHienTai, new
+                                                {
+                                                    @type = "number",
+                                                    @min = "0",
+                                                    @class = "form-control form-control-sm text-center border-primary-subtle",
+                                                    @style = "max-width:100px",
+                                                    @required = "required"
+                                                })
+                                                <button type="submit" class="btn btn-sm btn-success shadow-sm">
+                                                    <i class="bi bi-save"></i> Lưu
+                                                </button>
+                                            }
+                                        </td>
+                                        <td>@tk.NgayCapNhat.ToString("dd/MM/yyyy")</td>
+                                        <td>
+                                            <div class="d-flex justify-content-center gap-2">
+                                                <a href="@Url.Action("ChiTietLoVaccine", "CoSoTiem", new { maLo = tk.MaLo })"
+                                                   class="btn btn-sm btn-outline-info">
+                                                    <i class="bi bi-eye"></i> Xem chi tiết
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning text-center mt-3">
+                        Chưa có dữ liệu tồn kho.
+                    </div>
+                }
+            </div>
+
+
+            @* ------------------------- PHÂN TRANG ------------------------- *@
+            @{
+                var currentPage = Convert.ToInt32(ViewBag.CurrentPage ?? 1);
+                var totalPages = Convert.ToInt32(ViewBag.TotalPages ?? 1);
+            }
+
+            @if (totalPages > 1)
+            {
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                            <a class="page-link"
+                               href="@Url.Action("Details", new { id = Model.CoSo.MaCoSo, page = currentPage - 1 })">«</a>
+                        </li>
+
+                        @for (int i = 1; i <= totalPages; i++)
+                        {
+                            <li class="page-item @(i == currentPage ? "active" : "")">
+                                <a class="page-link"
+                                   href="@Url.Action("Details", new { id = Model.CoSo.MaCoSo, page = i })">@i</a>
+                            </li>
+                        }
+
+                        <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                            <a class="page-link"
+                               href="@Url.Action("Details", new { id = Model.CoSo.MaCoSo, page = currentPage + 1 })">»</a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+
+            <!-- Nút quay lại -->
+            <div class="mt-4 text-center">
+                @Html.ActionLink("← Quay lại danh sách cơ sở", "DanhSachCoSoTiem", new { area = "Admin" },
+                    new { @class = "btn btn-outline-primary px-4 py-2 rounded-pill fw-semibold shadow-sm" })
+            </div>
+        </div>
+    </div>
+</div>

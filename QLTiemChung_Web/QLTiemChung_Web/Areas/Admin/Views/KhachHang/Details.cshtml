@@ -1,0 +1,330 @@
+﻿@model QLTiemChung_Web.Models.KhachHangDetailsViewModel
+@{
+    ViewBag.Title = "Chi tiết khách hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout_Admin.cshtml";
+}
+
+<style>
+    /* --- Phần thông tin cá nhân --- */
+    .profile-card {
+        background: linear-gradient(135deg, #e3f2fd, #ffffff);
+        border-radius: 15px;
+        padding: 25px 30px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+    }
+
+        .profile-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+
+    .profile-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 25px;
+    }
+
+    .profile-icon {
+        font-size: 60px;
+        color: #0d6efd;
+        background-color: #eaf2ff;
+        border-radius: 50%;
+        padding: 15px;
+    }
+
+    .edit-btn {
+        background-color: #0d6efd;
+        border: none;
+        color: white;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: 0.3s;
+    }
+
+        .edit-btn:hover {
+            background-color: #0b5ed7;
+        }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 15px;
+    }
+
+    .info-box {
+        background-color: #ffffff;
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+        padding: 15px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+    }
+
+        .info-box:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .info-box strong {
+            color: #0d6efd;
+            display: block;
+            margin-bottom: 5px;
+            font-size: 15px;
+        }
+
+        .info-box span {
+            font-size: 16px;
+            color: #333;
+        }
+
+    .section-title {
+        color: #0d6efd;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+        .section-title i {
+            margin-right: 8px;
+        }
+
+    /* --- Phần bảng hồ sơ tiêm chủng --- */
+    .table-custom {
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .table thead th {
+        background-color: #0d6efd;
+        color: white;
+        border: none;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    /* === CSS Dùng để hiển thị text "Chưa cung cấp" === */
+    .not-available {
+        font-style: italic;
+        color: #888; /* Màu xám nhạt */
+        font-size: 15px; /* Giảm kích thước font một chút */
+    }
+</style>
+
+<div class="container mt-4">
+    <h4 class="section-title"><i class="bi bi-person-badge"></i> Thông tin cá nhân</h4>
+
+    <div class="profile-card">
+        <div class="profile-header">
+            <i class="bi bi-person-circle profile-icon"></i>
+
+            <a href="@Url.Action("Edit_KH", "KhachHang", new { area = "Admin", id = Model.KhachHang.MaKH.Trim() })" class="edit-btn">
+                <i class="bi bi-pencil-square"></i> Chỉnh sửa thông tin
+            </a>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-box">
+                <strong>Mã KH</strong>
+                <span>@Model.KhachHang.MaKH</span>
+            </div>
+            <div class="info-box">
+                <strong>Họ tên</strong>
+                <span>@Model.KhachHang.HoTen</span>
+            </div>
+
+            <div class="info-box">
+                <strong>CCCD</strong>
+                <span>
+                    @if (string.IsNullOrWhiteSpace(Model.KhachHang.CCCD))
+                    {
+                        <span class="not-available">Chưa cung cấp</span>
+                    }
+                    else
+                    {
+                        @Model.KhachHang.CCCD
+                    }
+                </span>
+            </div>
+
+            <div class="info-box">
+                <strong>Giới tính</strong>
+                <span>@Model.KhachHang.GioiTinh</span>
+            </div>
+            <div class="info-box">
+                <strong>Ngày sinh</strong>
+                <span>@Model.KhachHang.NgaySinh.ToString("dd/MM/yyyy")</span>
+            </div>
+            <div class="info-box">
+                <strong>SĐT</strong>
+                <span>
+                    @if (string.IsNullOrWhiteSpace(Model.KhachHang.SDT))
+                    {
+                        <span class="not-available">Chưa cung cấp</span>
+                    }
+                    else
+                    {
+                        @Model.KhachHang.SDT
+                    }
+                </span>
+            </div>
+            <div class="info-box">
+                <strong>Email</strong>
+                <span>
+                    @if (string.IsNullOrWhiteSpace(Model.KhachHang.Email))
+                    {
+                        <span class="not-available">Chưa cung cấp</span>
+                    }
+                    else
+                    {
+                        @Model.KhachHang.Email
+                    }
+                </span>
+            </div>
+            <div class="info-box" style="grid-column: span 2;">
+                <strong>Địa chỉ</strong>
+                <span>@Model.KhachHang.DiaChi</span>
+            </div>
+
+            @if (Model.NguoiGiamHo != null)
+            {
+                <div class="info-box" style="grid-column: span 2;">
+                    <strong>Thông tin người giám hộ</strong>
+                    <p class="mb-1">
+                        Họ tên:
+                        @if (string.IsNullOrWhiteSpace(Model.NguoiGiamHo.HoTen))
+                        {
+                            <span class="not-available">Chưa cung cấp</span>
+                        }
+                        else
+                        {
+                            @Model.NguoiGiamHo.HoTen
+                        }
+                    </p>
+                    <p class="mb-1">
+                        SĐT:
+                        @if (string.IsNullOrWhiteSpace(Model.NguoiGiamHo.SDT))
+                        {
+                            <span class="not-available">Chưa cung cấp</span>
+                        }
+                        else
+                        {
+                            @Model.NguoiGiamHo.SDT
+                        }
+                    </p>
+                    <p class="mb-0">
+                        Địa chỉ:
+                        @if (string.IsNullOrWhiteSpace(Model.NguoiGiamHo.DiaChi))
+                        {
+                            <span class="not-available">Chưa cung cấp</span>
+                        }
+                        else
+                        {
+                            @Model.NguoiGiamHo.DiaChi
+                        }
+                    </p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <h4 class="section-title mt-5"><i class="bi bi-key-fill"></i> Thông tin tài khoản</h4>
+    @if (Model.TaiKhoan != null)
+    {
+        <div class="profile-card">
+            <div class="info-grid">
+                <div class="info-box">
+                    <strong>Username</strong>
+                    <span>@Model.TaiKhoan.Username</span>
+                </div>
+
+                <div class="info-box">
+                    <strong>Mật khẩu</strong>
+                    <span>@Model.TaiKhoan.PasswordHash</span>
+                </div>
+
+                <div class="info-box">
+                    <strong>Trạng thái</strong>
+                    <span>
+                        @if (Model.TaiKhoan.IsActive)
+                        {
+                            <span class="badge bg-success">Đang hoạt động</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Đã khóa</span>
+                        }
+                    </span>
+                </div>
+
+                <div class="info-box">
+                    <strong>Ngày tạo TK</strong>
+                    <span>@Model.TaiKhoan.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-secondary">
+            <i class="bi bi-info-circle"></i> Khách hàng này không có tài khoản.
+        </div>
+    }
+    <h4 class="section-title mt-5"><i class="bi bi-clipboard2-pulse"></i> Hồ sơ tiêm chủng</h4>
+    <div class="table-responsive table-custom shadow-sm">
+        <table class="table table-bordered table-hover bg-white">
+            <thead>
+                <tr>
+                    <th>Ngày tiêm</th>
+                    <th>Tên vắc xin</th>
+                    <th>Mũi thứ</th>
+                    <th>Cơ sở tiêm</th>
+                    <th>Tình trạng sau tiêm</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.HoSoTiemList != null && Model.HoSoTiemList.Any())
+                {
+                    foreach (var item in Model.HoSoTiemList)
+                    {
+                        <tr>
+                            <td>@item.NgayTiem.ToString("dd/MM/yyyy")</td>
+                            <td>@item.TenVacXin</td>
+                            <td>@item.MuiThuMay</td>
+                            <td>@item.CoSoTiem</td>
+                            <td>
+                                @if (string.IsNullOrWhiteSpace(item.TinhTrangSauTiem))
+                                {
+                                    <span class="not-available">Không ghi nhận</span>
+                                }
+                                else
+                                {
+                                    @item.TinhTrangSauTiem
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="5" class="text-center text-muted">Chưa có dữ liệu tiêm chủng</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-3 mb-5">
+        <a href="@Url.Action("Index", "KhachHang", new { Area = "Admin" })" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Quay lại danh sách
+        </a>
+    </div>
+</div>

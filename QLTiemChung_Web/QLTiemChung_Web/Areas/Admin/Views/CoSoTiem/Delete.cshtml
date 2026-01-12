@@ -1,0 +1,18 @@
+﻿
+@{
+    ViewBag.Title = "Delete";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout_Admin.cshtml";
+}
+
+@model QLTiemChung_Web.Models.CoSoTiem
+<h2>Xóa cơ sở tiêm</h2>
+<p>Bạn có chắc muốn xóa cơ sở <strong>@Model.TenCoSo</strong> không?</p>
+
+@using (Html.BeginForm("DeleteConfirmed", "CoSoTiem", FormMethod.Post))
+{
+    @Html.HiddenFor(m => m.MaCoSo)
+    <input type="submit" value="Xóa" />
+    @Html.ActionLink("Hủy", "DanhSachCoSoTiem")
+}
+
+

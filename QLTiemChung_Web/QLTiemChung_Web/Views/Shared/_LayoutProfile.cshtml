@@ -1,0 +1,452 @@
+﻿@{
+    Layout = null;
+    var active = ViewBag.ActiveMenu as string ?? "info";
+
+    // Lấy thông tin user từ ViewBag (dùng chung cho mọi Model)
+    string hoTen = ViewBag.HoTen as string ?? "Khách hàng";
+    string sdt = ViewBag.SDT as string ?? "Chưa có số điện thoại";
+    string maKH = ViewBag.MaKH as string ?? "";
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewBag.Title - VNVC</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #00a0e3;
+            --secondary-color: #0056b3;
+            --accent-color: #ff6b35;
+            --light-bg: #f8f9fa;
+            --dark-text: #2c3e50;
+            --border-color: #e9ecef;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+        }
+
+        .navbar-custom {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            padding: 10px 0;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            transition: transform 0.6s ease-in-out;
+        }
+
+            .navbar-custom.hidden {
+                transform: translateY(-100%);
+            }
+
+        .navbar-brand {
+            font-size: 26px;
+            font-weight: bold;
+            color: white !important;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+            .navbar-brand i {
+                font-size: 30px;
+            }
+
+        .user-menu .nav-link {
+            color: white !important;
+            font-weight: 500;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+        }
+
+        main {
+            padding-top: 120px;
+            padding-bottom: 4rem;
+        }
+
+        .dashboard-page {
+            min-height: calc(100vh - 140px);
+            align-items: stretch;
+        }
+
+        .dashboard-sidebar,
+        .dashboard-content {
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            padding: 1.5rem;
+            height: 100%;
+        }
+
+        .dashboard-content {
+            padding: 2rem;
+        }
+
+        .user-profile-card {
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+            .user-profile-card img {
+                width: 80px;
+                height: 80px;
+                border-radius: 50%;
+                margin-bottom: 1rem;
+                border: 3px solid var(--primary-color);
+                padding: 3px;
+            }
+
+            .user-profile-card h5 {
+                font-weight: 600;
+                color: var(--secondary-color);
+                margin-bottom: 0.25rem;
+            }
+
+            .user-profile-card p {
+                font-size: 0.9rem;
+                color: #6c757d;
+            }
+
+        .sidebar-nav {
+            padding-left: 0;
+            list-style: none;
+        }
+
+            .sidebar-nav .nav-item {
+                margin-bottom: 0.5rem;
+            }
+
+            .sidebar-nav .nav-link {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                padding: 0.85rem 1rem;
+                border-radius: 8px;
+                color: var(--dark-text);
+                font-weight: 500;
+                transition: all 0.3s ease;
+                text-decoration: none;
+            }
+
+                .sidebar-nav .nav-link i {
+                    width: 20px;
+                    text-align: center;
+                    font-size: 1.1rem;
+                    color: #6c757d;
+                    transition: all 0.3s ease;
+                }
+
+                .sidebar-nav .nav-link:hover {
+                    background-color: var(--light-bg);
+                    color: var(--primary-color);
+                }
+
+                    .sidebar-nav .nav-link:hover i {
+                        color: var(--primary-color);
+                    }
+
+                .sidebar-nav .nav-link.active {
+                    background-color: var(--primary-color);
+                    color: white;
+                    box-shadow: 0 4px 15px rgba(0, 160, 227, 0.3);
+                }
+
+                    .sidebar-nav .nav-link.active i {
+                        color: white;
+                    }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+            .content-header h2 {
+                font-weight: 700;
+                color: var(--secondary-color);
+                margin: 0;
+            }
+
+        .btn-save-profile {
+            background: var(--primary-color);
+            color: white;
+            border-radius: 999px;
+            padding: 10px 28px;
+            font-weight: 600;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0,160,227,0.35);
+            transition: all .3s ease;
+        }
+
+            .btn-save-profile:hover {
+                background: var(--secondary-color);
+                transform: translateY(-1px);
+            }
+
+        .offcanvas-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+            .offcanvas-header .btn-close {
+                opacity: 1;
+            }
+
+        @@media (max-width: 991.98px) {
+            .dashboard-page {
+                min-height: auto;
+            }
+
+            .dashboard-sidebar,
+            .dashboard-content {
+                height: auto;
+            }
+        }
+    </style>
+
+    @* ==== CHO PHÉP TRANG CON THÊM CSS RIÊNG ==== *@
+    @RenderSection("PageStyles", required: false)
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="@Url.Action("Index", "Home")">
+                <i class="fas fa-syringe"></i>
+                VNVC
+            </a>
+
+            <button class="navbar-toggler d-lg-none" type="button"
+                    data-bs-toggle="offcanvas" data-bs-target="#mobileMenuOffcanvas"
+                    style="background: white;">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse d-none d-lg-flex justify-content-end">
+                <ul class="navbar-nav user-menu">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center"
+                           href="#" id="userDropdown" data-bs-toggle="dropdown">
+                            <img src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=80&q=80"
+                                 class="user-avatar me-2" alt="Avatar" />
+                            Xin chào, @hoTen
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                            <li>
+                                <a class="dropdown-item" href="@Url.Action("Profile", "KhachHang")">
+                                    <i class="fas fa-user-edit me-2"></i> Thông tin tài khoản
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="@Url.Action("HoSoTiemChung", "KhachHang")">
+                                    <i class="fas fa-file-medical me-2"></i> Hồ sơ tiêm chủng
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="@Url.Action("LichSuTiem", "KhachHang")">
+                                    <i class="fas fa-clipboard-list me-2"></i> Lịch sử tiêm chủng
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="@Url.Action("LichHenSapToi", "KhachHang")">
+                                    <i class="fas fa-calendar-check me-2"></i> Lịch hẹn sắp tới
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li>
+                                <a class="dropdown-item" href="@Url.Action("Logout", "Account")">
+                                    <i class="fas fa-sign-out-alt me-2"></i> Đăng xuất
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+    </nav>
+
+    <!-- MAIN -->
+    <main>
+        <div class="container">
+            <div class="row g-4 dashboard-page">
+                <!-- SIDEBAR (PC) -->
+                <div class="col-lg-3 d-none d-lg-block">
+                    <div class="dashboard-sidebar">
+                        <div class="user-profile-card">
+                            <img src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=80&q=80" alt="Avatar" />
+                            <h5>@hoTen</h5>
+                            <p>@sdt</p>
+                        </div>
+
+                        <ul class="sidebar-nav">
+                            <li class="nav-item">
+                                <a class="nav-link @(active == "info" ? "active" : "")"
+                                   href="@Url.Action("Profile", "KhachHang")">
+                                    <i class="fas fa-user-edit"></i>
+                                    <span>Thông tin tài khoản</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(active == "record" ? "active" : "")"
+                                   href="@Url.Action("HoSoTiemChung", "KhachHang")">
+                                    <i class="fas fa-file-medical"></i>
+                                    <span>Hồ sơ tiêm chủng</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(active == "history" ? "active" : "")"
+                                   href="@Url.Action("LichSuTiem", "KhachHang")">
+                                    <i class="fas fa-clipboard-list"></i>
+                                    <span>Lịch sử tiêm chủng</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(active == "upcoming" ? "active" : "")"
+                                   href="@Url.Action("LichHenSapToi", "KhachHang")">
+                                    <i class="fas fa-calendar-check"></i>
+                                    <span>Lịch hẹn sắp tới</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(active == "password" ? "active" : "")"
+                                   href="@Url.Action("DoiMatKhau", "KhachHang")">
+                                    <i class="fas fa-key"></i>
+                                    <span>Đổi mật khẩu</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="@Url.Action("Logout", "Account")">
+                                    <i class="fas fa-sign-out-alt"></i>
+                                    <span>Đăng xuất</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- CONTENT -->
+                <div class="col-lg-9">
+                    <div class="dashboard-content">
+                        @RenderSection("PageHeader", required: false)
+                        @RenderBody()
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- OFFCANVAS MENU (MOBILE) -->
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileMenuOffcanvas">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title">Menu</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body p-0">
+            <div class="dashboard-sidebar">
+                <div class="user-profile-card">
+                    <img src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=80&q=80" alt="Avatar" />
+                    <h5>@hoTen</h5>
+                    <p>@sdt</p>
+                </div>
+
+                <ul class="sidebar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link @(active == "info" ? "active" : "")"
+                           href="@Url.Action("Profile", "KhachHang")">
+                            <i class="fas fa-user-edit"></i>
+                            <span>Thông tin tài khoản</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(active == "record" ? "active" : "")"
+                           href="@Url.Action("HoSoTiemChung", "KhachHang")">
+                            <i class="fas fa-file-medical"></i>
+                            <span>Hồ sơ tiêm chủng</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(active == "history" ? "active" : "")"
+                           href="@Url.Action("LichSuTiem", "KhachHang")">
+                            <i class="fas fa-clipboard-list"></i>
+                            <span>Lịch sử tiêm chủng</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(active == "upcoming" ? "active" : "")"
+                           href="@Url.Action("LichHenSapToi", "KhachHang")">
+                            <i class="fas fa-calendar-check"></i>
+                            <span>Lịch hẹn sắp tới</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(active == "password" ? "active" : "")"
+                           href="@Url.Action("DoiMatKhau", "KhachHang")">
+                            <i class="fas fa-key"></i>
+                            <span>Đổi mật khẩu</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="@Url.Action("Logout", "Account")">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Đăng xuất</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let lastScroll = 0;
+        const navbar = document.querySelector('.navbar-custom');
+
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.pageYOffset;
+            if (currentScroll <= 0) {
+                navbar.classList.remove('hidden'); return;
+            }
+            if (currentScroll > lastScroll && currentScroll > 100) {
+                navbar.classList.add('hidden');
+            } else {
+                navbar.classList.remove('hidden');
+            }
+            lastScroll = currentScroll;
+        });
+    </script>
+
+    @* ==== CHO PHÉP TRANG CON THÊM SCRIPT RIÊNG ==== *@
+    @RenderSection("PageScripts", required: false)
+</body>
+</html>

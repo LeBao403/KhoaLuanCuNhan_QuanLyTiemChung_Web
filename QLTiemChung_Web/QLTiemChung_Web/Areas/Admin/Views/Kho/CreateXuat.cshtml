@@ -1,0 +1,253 @@
+﻿@using QLTiemChung_Web.Models.Kho
+@model PhieuXuatCreateViewModel
+
+@{
+    ViewBag.Title = "Tạo phiếu xuất kho";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout_Admin.cshtml";
+}
+
+<div class="container mt-4">
+    <h4 class="text-primary mb-3">
+        <i class="bi bi-box-arrow-up"></i> Tạo phiếu xuất kho
+    </h4>
+
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    @using (Html.BeginForm("CreateXuat", "Kho", FormMethod.Post, new { area = "Admin" }))
+    {
+        @Html.AntiForgeryToken()
+
+        <!-- THÔNG TIN CHUNG -->
+        <div class="card p-3 shadow-sm mb-4">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Cơ sở nhận</label>
+                    @Html.DropDownListFor(
+                        m => m.MaCoSoNhan,
+                        (SelectList)ViewBag.CoSoList,
+                        "-- Chọn cơ sở nhận --",
+                        new { @class = "form-select" })
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Ngày xuất</label>
+                    @Html.TextBoxFor(
+                        m => m.NgayXuat,
+                        "{0:yyyy-MM-dd}",
+                        new { @class = "form-control", type = "date" })
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Mã nhân viên xuất</label>
+                    @Html.TextBoxFor(
+                        m => m.MaNV,
+                        new { @class = "form-control", @readonly = "readonly" })
+                </div>
+            </div>
+        </div>
+
+        <h5 class="text-primary mb-2">
+            <i class="bi bi-box-seam"></i> Chọn lô vaccine để xuất (từ kho tổng)
+        </h5>
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="col-md-4">
+                <input id="searchLo" class="form-control" placeholder="Tìm theo mã lô / tên vaccine..." />
+            </div>
+            <div class="small text-muted">
+                Hiển thị <span id="loPageInfo"></span>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover bg-white" id="tblLoXuat">
+                <thead class="table-secondary">
+                    <tr>
+                        <th style="width:60px;">Chọn</th>
+                        <th style="width:120px;">Mã lô</th>
+                        <th>Tên vaccine</th>
+                        <th style="width:140px;">HSD</th>
+                        <th style="width:140px;">Đơn giá</th>
+                        <th style="width:100px;">Tồn kho</th>
+                        <th style="width:140px;">Số lượng xuất</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyLoXuat">
+                    @if (Model.DanhSachLo != null && Model.DanhSachLo.Any())
+                    {
+                        for (int i = 0; i < Model.DanhSachLo.Count; i++)
+                        {
+                            <tr class="row-lo">
+                                <td class="text-center">
+                                    @Html.CheckBoxFor(m => m.DanhSachLo[i].Chon, new { @class = "chk-lo" })
+                                    @Html.HiddenFor(m => m.DanhSachLo[i].MaLo)
+                                    @Html.HiddenFor(m => m.DanhSachLo[i].DonGia, new { @class = "don-gia" })
+                                    @Html.HiddenFor(m => m.DanhSachLo[i].TonKho)
+                                </td>
+                                <td>@Model.DanhSachLo[i].MaLo</td>
+                                <td>@Model.DanhSachLo[i].TenVacXin</td>
+                                <td>@Model.DanhSachLo[i].HanSuDung.ToString("dd/MM/yyyy")</td>
+                                <td>@String.Format("{0:N0} đ", Model.DanhSachLo[i].DonGia)</td>
+                                <td>@Model.DanhSachLo[i].TonKho</td>
+                                <td>
+                                    @Html.TextBoxFor(m => m.DanhSachLo[i].SoLuongXuat,
+                                        new
+                                        {
+                                            @class = "form-control form-control-sm so-luong-xuat",
+                                            type = "number",
+                                            min = "0",
+                                            max = Model.DanhSachLo[i].TonKho
+                                        })
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr class="no-data-row">
+                            <td colspan="7" class="text-center text-muted">
+                                Không có lô nào trong kho tổng.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-center mt-2" id="loPagination"></div>
+
+        <div class="mt-2 text-end">
+            <strong>Tổng tiền xuất:</strong>
+            <span id="tongTienXuat" class="fw-bold text-primary">0 đ</span>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-3">
+            <i class="bi bi-save"></i> Tạo phiếu xuất
+        </button>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function formatCurrencyVND(value) {
+            return value.toLocaleString('vi-VN') + ' đ';
+        }
+
+        function tinhTongTienXuat() {
+            var tong = 0;
+            $('#tbodyLoXuat tr.row-lo:visible').each(function () {
+                var row = $(this);
+                var chk = row.find('.chk-lo');
+                if (!chk.is(':checked')) return;
+
+                var donGiaStr = row.find('.don-gia').val() || "0";
+                var donGia = parseFloat(donGiaStr.toString().replace(',', '.')) || 0;
+
+                var soLuongStr = row.find('.so-luong-xuat').val() || "0";
+                var soLuong = parseInt(soLuongStr) || 0;
+
+                tong += donGia * soLuong;
+            });
+
+            $('#tongTienXuat').text(formatCurrencyVND(tong));
+        }
+
+        // ==== PHÂN TRANG + TÌM KIẾM CHO BẢNG LÔ ====
+        (function () {
+            var pageSize = 10;
+            var currentPage = 1;
+
+            function getAllRows() {
+                return $('#tbodyLoXuat tr.row-lo');
+            }
+
+            function applySearch() {
+                var keyword = ($('#searchLo').val() || '').toLowerCase().trim();
+                var rows = getAllRows();
+
+                if (!keyword) {
+                    rows.show().attr('data-match', '1');
+                } else {
+                    rows.each(function () {
+                        var text = $(this).text().toLowerCase();
+                        var match = text.indexOf(keyword) >= 0;
+                        $(this).toggle(match);
+                        $(this).attr('data-match', match ? '1' : '0');
+                    });
+                }
+                currentPage = 1;
+                renderPage();
+            }
+
+            function renderPage() {
+                var rows = getAllRows().filter('[data-match!="0"]');
+                var total = rows.length;
+
+                if (total === 0) {
+                    $('#loPageInfo').text('0/0 lô');
+                    $('#loPagination').html('');
+                    $('.no-data-row').show();
+                    return;
+                } else {
+                    $('.no-data-row').hide();
+                }
+
+                var totalPages = Math.ceil(total / pageSize);
+                if (currentPage > totalPages) currentPage = totalPages;
+
+                rows.hide();
+                var start = (currentPage - 1) * pageSize;
+                var end = start + pageSize;
+
+                rows.slice(start, end).show();
+
+                $('#loPageInfo').text('Trang ' + currentPage + '/' + totalPages + ' — ' + total + ' lô');
+
+                var html = '<ul class="pagination pagination-sm mb-0">';
+                html += '<li class="page-item ' + (currentPage === 1 ? 'disabled' : '') + '">';
+                html += '<a class="page-link" href="#" data-page="' + (currentPage - 1) + '">&laquo;</a></li>';
+
+                for (var i = 1; i <= totalPages; i++) {
+                    html += '<li class="page-item ' + (i === currentPage ? 'active' : '') + '">';
+                    html += '<a class="page-link" href="#" data-page="' + i + '">' + i + '</a></li>';
+                }
+
+                html += '<li class="page-item ' + (currentPage === totalPages ? 'disabled' : '') + '">';
+                html += '<a class="page-link" href="#" data-page="' + (currentPage + 1) + '">&raquo;</a></li>';
+                html += '</ul>';
+
+                $('#loPagination').html(html);
+            }
+
+            $(document).ready(function () {
+                // đánh dấu mặc định để search/paging dùng
+                getAllRows().attr('data-match', '1');
+
+                // search live
+                $('#searchLo').on('input', function () {
+                    applySearch();
+                    tinhTongTienXuat();
+                });
+
+                // click phân trang
+                $('#loPagination').on('click', 'a.page-link', function (e) {
+                    e.preventDefault();
+                    var p = parseInt($(this).data('page'));
+                    if (!p || p < 1) return;
+                    currentPage = p;
+                    renderPage();
+                    tinhTongTienXuat();
+                });
+
+                // khi tick chọn lô hoặc đổi số lượng thì tính lại tiền
+                $('#tbodyLoXuat')
+                    .on('change', '.chk-lo', tinhTongTienXuat)
+                    .on('input', '.so-luong-xuat', tinhTongTienXuat);
+
+                // render lần đầu
+                renderPage();
+                tinhTongTienXuat();
+            });
+        })();
+    </script>
+}
